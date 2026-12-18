@@ -8,7 +8,7 @@ from sqlalchemy import text
 from app.agents.jobs import Requirement, Suggestions, analyze
 from app.repositories.usage import QuotaExceeded, Usage
 from app.security.session import DB, User
-from app.services.gateway import Gateway, Unavailable
+from app.services.gateway import Gateway, Unavailable, permitted
 
 router = APIRouter(prefix="/api/jobs")
 
@@ -21,7 +21,7 @@ class Posting(BaseModel):
 
 
 class Submission(Posting):
-    provider: Literal["groq", "gemini"] | None = None
+    provider: Literal["groq", "gemini", "auto"] | None = None
 
 
 class Job(Posting):
@@ -33,7 +33,9 @@ class Job(Posting):
 def create(data: Submission, user: User, db: DB, request: Request) -> Job:
     def classify(lines: str):
         gateway = Gateway(request.app.state.settings, Usage(request.app.state.engine))
-        return gateway.generate(user.id, "jobs", lines, (data.provider,), Suggestions)
+        return gateway.generate(
+            user.id, "jobs", lines, permitted(data.provider), Suggestions
+        )
 
     try:
         items = analyze(data.description, classify if data.provider else None)

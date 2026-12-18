@@ -12,7 +12,7 @@ import type { components } from "../../lib/schema";
 import "./jobs.css";
 
 type S = components["schemas"];
-type Provider = "groq" | "gemini";
+type Provider = "auto";
 type Result = { context: S["Context"]; comparison: S["Comparison"] };
 
 async function compare(job_id: string, provider?: Provider): Promise<Result> {
@@ -240,22 +240,18 @@ export default function JobsPage() {
                 placeholder="Paste requirements, responsibilities and preferred skills…"
               />
             </label>
-            <label>
-              Analysis method
-              <select
-                value={provider ?? ""}
-                onChange={(e) =>
-                  select((e.target.value || undefined) as Provider | undefined)
-                }
-              >
-                <option value="">Local analysis</option>
-                <option value="groq">Groq</option>
-                <option value="gemini">Gemini</option>
-              </select>
+            <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <input
+                style={{ width: "auto" }}
+                type="checkbox"
+                checked={!!provider}
+                onChange={(e) => select(e.target.checked ? "auto" : undefined)}
+              />{" "}
+              Use AI to refine my matches
             </label>
             <p>
               {provider
-                ? "By continuing, you send the posting and selected career excerpts to this provider for classification and ranking. Remove private information first. Free services may use inputs for training."
+                ? "By continuing, you send the posting and selected career excerpts to Groq or Google Gemini for classification and ranking. Remove private information first. Free services may use inputs for training."
                 : "No text leaves Meritloom for AI processing in local mode."}{" "}
               This saves the posting in your workspace.
             </p>

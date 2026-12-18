@@ -1,0 +1,265 @@
+.intake,
+.interview {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 10% 32%, #e1f1e7, transparent 48%),
+    radial-gradient(ellipse at 93% 75%, #e9e6fa, transparent 48%), #f8f9f6;
+  padding: 0 20px 26px;
+}
+.intakeTop,
+.interviewTop {
+  max-width: 1080px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 82px;
+}
+.intakeTop > a:last-child,
+.leave,
+.intake .quiet {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #365951;
+  font-size: 14px;
+  font-weight: 600;
+}
+.intakeCard,
+.conversation {
+  border: 1px solid #ffffff;
+  border-radius: 28px;
+  box-shadow:
+    0 22px 65px #142d3210,
+    0 2px 6px #142d3208;
+  background: #fff;
+  margin: clamp(10px, 4vh, 52px) auto 8px;
+}
+.intakeCard {
+  width: min(100%, 580px);
+  padding: clamp(20px, 4vw, 36px);
+}
+.intakeCard h1 {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: clamp(34px, 4vw, 45px);
+}
+.intakeCard > p {
+  text-align: center;
+  color: var(--sub);
+  font-size: 15px;
+}
+.intakeCard fieldset {
+  min-width: 0;
+}
+.inputMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f4f3;
+  border-radius: 14px;
+  padding: 4px;
+  margin: 24px 0 18px;
+}
+.inputMode button,
+.intake .quiet,
+.readyFile button {
+  border: 0;
+  background: none;
+  padding: 6px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.inputMode button[aria-pressed="true"] {
+  background: white;
+  color: #086449;
+  box-shadow: 0 2px 6px #18322715;
+}
+.dropResume {
+  background: linear-gradient(160deg, #f4fbf7, #f6fafc);
+  border: 2px dashed #77b49b;
+  border-radius: 20px;
+  flex-direction: column;
+  width: 100%;
+  padding: 30px 10px 26px;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.dropResume:hover,
+.dropResume[data-drag="true"] {
+  border-color: #086449;
+  background: #e7f7ef;
+}
+.dropResume > * {
+  pointer-events: none;
+}
+.dropResume strong {
+  color: var(--ink);
+  font-size: 19px;
+  margin-top: 10px;
+}
+.fileArt {
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  background: white;
+  width: 57px;
+  height: 68px;
+  border-radius: 10px;
+  position: relative;
+  transform: rotate(-6deg);
+  box-shadow:
+    0 6px 12px #132c2815,
+    8px 3px #c9e7d7,
+    -7px 3px #dde1f6;
+}
+.fileArt svg:last-child {
+  position: absolute;
+  bottom: -4px;
+  right: -8px;
+  background: #0b7258;
+  color: white;
+  border-radius: 50%;
+  padding: 5px;
+}
+.browse,
+.analyze {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 13px;
+  padding: 0 22px;
+  border-radius: 13px;
+  background: #09694f;
+  color: white;
+  font-weight: 600;
+}
+.analyze {
+  width: 100%;
+}
+.privacy,
+.busyFile {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 18px;
+}
+.privacy svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.readyFile {
+  border: 1px solid #cfe2da;
+  border-radius: 16px;
+  padding: 14px 16px 0;
+  background: #f6fbf8;
+}
+.readyFile > div,
+.readyFile span span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green);
+}
+.readyFile > div > span {
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+.readyFile b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.readyFile span span {
+  font-size: 13px;
+  gap: 4px;
+}
+.readyFile > button {
+  margin-top: 10px;
+  border-top: 1px solid #d9e6e0;
+  border-radius: 0;
+  width: 100%;
+  justify-content: space-between;
+}
+.pasteArea {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.pasteArea textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #9fb9af;
+  border-radius: 14px;
+  font-weight: 400;
+  font-size: 16px;
+  margin: 6px 0;
+  resize: vertical;
+}
+.pasteArea span {
+  display: block;
+  text-align: right;
+  color: var(--sub);
+  font-size: 12px;
+}
+.intake .quiet {
+  margin: 6px auto 0;
+}
+.intake .quiet:hover,
+.intakeTop > a:last-child:hover {
+  text-decoration: underline;
+}
+.intake button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.intake [role="alert"] {
+  color: #922b29;
+  margin-top: 12px;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: fileSpin 1s linear infinite;
+  }
+  @keyframes fileSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 540px) {
+  .intake,
+  .interview {
+    padding: 0 12px 12px;
+  }
+  .intakeTop,
+  .interviewTop {
+    height: 64px;
+  }
+  .intakeTop > a:last-child {
+    font-size: 12px;
+  }
+  .inputMode button {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .intakeCard {
+    margin-top: 14px;
+    padding: 20px 15px;
+  }
+  .intakeCard > p {
+    font-size: 14px;
+  }
+}

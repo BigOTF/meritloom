@@ -18,6 +18,12 @@ MODELS = {"groq": "openai/gpt-oss-20b", "gemini": "gemini-3.1-flash-lite"}
 OUTPUT_LIMIT = 1024
 
 
+def permitted(provider: str | None) -> tuple[str, ...]:
+    if provider == "auto":
+        return ("groq", "gemini")
+    return (provider,) if provider else ()
+
+
 class Unavailable(Exception):
     pass
 

@@ -8,7 +8,7 @@ from app.agents.interview import Followup, Question, Turn, advance, facts
 from app.repositories.usage import QuotaExceeded, Usage
 from app.schemas.profile import Fact
 from app.security.session import DB, User
-from app.services.gateway import Gateway, Unavailable
+from app.services.gateway import Gateway, Unavailable, permitted
 
 router = APIRouter(prefix="/api/interview")
 turns = TypeAdapter(list[Turn])
@@ -17,7 +17,7 @@ turns = TypeAdapter(list[Turn])
 class Answer(BaseModel):
     cursor: int
     answer: str | None = Field(max_length=1500)
-    provider: Literal["groq", "gemini"] | None = None
+    provider: Literal["groq", "gemini", "auto"] | None = None
 
 
 class Progress(BaseModel):
@@ -68,7 +68,7 @@ def reply(data: Answer, user: User, db: DB, request: Request) -> Progress:
         gateway = Gateway(request.app.state.settings, Usage(request.app.state.engine))
         try:
             result.question.text = gateway.generate(
-                user.id, "interview", answer, (data.provider,), Followup
+                user.id, "interview", answer, permitted(data.provider), Followup
             ).question
             history[-1].followup = result.question.text
             db.execute(

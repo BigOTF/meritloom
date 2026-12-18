@@ -8,7 +8,7 @@ from app.repositories.metrics import record
 from app.repositories.usage import Usage
 from app.routes.matching import retrieve
 from app.security.session import DB, User
-from app.services.gateway import Gateway
+from app.services.gateway import Gateway, permitted
 
 router = APIRouter(prefix="/api/jobs")
 
@@ -21,7 +21,7 @@ def compare(
     user: User,
     db: DB,
     request: Request,
-    provider: Literal["groq", "gemini"] | None = None,
+    provider: Literal["groq", "gemini", "auto"] | None = None,
 ) -> Comparison:
     context = retrieve(job_id, user, db)
     if revision != context.revision or context.profile_id != profile_id:
@@ -29,7 +29,9 @@ def compare(
 
     def select(payload: str) -> Plan:
         gateway = Gateway(request.app.state.settings, Usage(request.app.state.engine))
-        return gateway.generate(user.id, "tailoring", payload, (provider,), Plan)
+        return gateway.generate(
+            user.id, "tailoring", payload, permitted(provider), Plan
+        )
 
     result = tailor(context, select if provider else None)
     record(db, user.id, "generation")

@@ -76,7 +76,7 @@ Use your email as a login identifier and a unique Meritloom password. Email owne
 
 ![Career profile review](docs/dashboard.png)
 
-After building the web app, start the API and open [Meritloom](http://localhost:8000/). Choose Get started, create an account and open your career profile. Add a skill or role, save the draft, then review and approve it. You can also import a resume or start a resumable interview.
+After building the web app, start the API and open [Meritloom](http://localhost:8000/). Start an interview, upload a resume or sign in to open a saved profile. Add a skill or role, save the draft, then review and approve it. You can also import a resume or start a resumable interview.
 
 ## Career records
 
@@ -102,7 +102,7 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 
 ## Review an import
 
-Open /import/ after signing in. Inspect and shorten the extracted text before choosing an AI provider. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
+On /import/ drop a file, browse or paste text. Preview the text and remove private details before analysis. The AI action permits Groq and Google Gemini in that order. Each batch of up to 20 lines uses the existing daily budget. Choose import without AI for local section detection based on standard headings. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
 
 In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.
 
@@ -112,7 +112,7 @@ Use /interview/ to answer one question at a time. Submitted answers and skipped 
 
 ## Job analysis
 
-Authenticated POST /api/jobs accepts description, optional title and company, and an optional provider. Local analysis uses headings and language cues. AI analysis sends only the description after filtering, with an explicit provider selection. Both modes retain exact excerpts for review. Unknown terms remain keywords. GET or DELETE /api/jobs/{job_id} is owner-scoped. Treat automatic labels as suggestions, especially when a sentence mixes requirements and preferences.
+Authenticated POST /api/jobs accepts description, optional title and company, and an optional provider. Local analysis uses headings and language cues. AI analysis sends only the description after filtering, after opt-in. Both modes retain exact excerpts for review. Unknown terms remain keywords. GET or DELETE /api/jobs/{job_id} is owner-scoped. Treat automatic labels as suggestions, especially when a sentence mixes requirements and preferences.
 
 ## Matching and follow-up
 
@@ -132,7 +132,7 @@ POST /api/jobs/{job_id}/tailor requires the profile ID and approved revision sho
 
 ## Job workspace
 
-Sign in and open **My profile → Match a job**. Save a job to compare your approved profile with a temporary tailored proposal. The default mode keeps analysis local. Selecting Groq or Gemini shares job text and selected career excerpts with that provider. Expand rows for formulas, filter gaps, follow a source link, or submit an answer for review. Saving a draft and approving it are separate actions.
+Sign in and open **My profile → Match a job**. Save a job to compare your approved profile with a temporary tailored proposal. The default mode keeps analysis local. Enabling AI permits Groq and Google Gemini to process job text and selected career excerpts. Expand rows for formulas, filter gaps, follow a source link, or submit an answer for review. Saving a draft and approving it are separate actions.
 
 Bookmark the comparison URL to reopen the saved job. Refresh uses the latest approved revision and local ranking. It does not preserve a historical AI proposal. Document history and exports remain later milestones.
 
@@ -177,4 +177,4 @@ Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the iso
 
 Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency checks. Audit results describe known advisories at the time of each run.
 
-[Desktop conversation](docs/chat.png) · [Mobile conversation](docs/chat-mobile.png)
+[Resume import](docs/import.png) · [Desktop conversation](docs/chat.png) · [Mobile conversation](docs/chat-mobile.png)

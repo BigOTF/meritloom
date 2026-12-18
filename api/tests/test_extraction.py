@@ -27,3 +27,33 @@ def test_grounded_extraction():
     )
     assert metrics.precision == metrics.recall == 1
     assert result.facts[0].source == "resume"
+
+
+def test_long_resume():
+    lines = [f"Project {i} " + "é" * 120 for i in range(53)]
+    calls = []
+
+    def classify(payload):
+        calls.append(payload)
+        assert len(payload.encode()) <= 3600
+        count = len(payload.splitlines())
+        return Labels(
+            items=[Label(line=i, section="project") for i in range(count + 1)]
+        )
+
+    result = extract("Sample Candidate\n" + "\n".join(lines), classify)
+    assert len(calls) > 1
+    assert [f.evidence for f in result.facts] == lines
+
+
+def test_local_sections_and_consent():
+    from app.agents.extraction import local_labels
+    from app.services.gateway import permitted
+
+    assert permitted("groq") == ("groq",)
+    assert permitted("auto") == ("groq", "gemini")
+    assert permitted(None) == ()
+    result = extract(
+        "Ada Example\nSkills: Python\nEducation\nBSc Physics", local_labels
+    )
+    assert [f.section for f in result.facts] == ["skill", "education"]

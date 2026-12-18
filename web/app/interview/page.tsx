@@ -3,7 +3,6 @@ import { useState, useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import {
   ArrowUp,
-  Check,
   ChevronRight,
   CloudCheck,
   Pause,
@@ -17,6 +16,7 @@ import { api } from "../../lib/api";
 import { Brand } from "../../components/Landing";
 import ProfileEditor from "../../components/ProfileEditor";
 import type { components } from "../../lib/schema";
+import "../import/import.css";
 import "./chat.css";
 
 type Progress = components["schemas"]["Progress"];
@@ -56,7 +56,7 @@ export default function Interview() {
   const [state, set] = useState<Progress>();
   const [profile, review] = useState<Profile | null>();
   const [answer, write] = useState("");
-  const [provider, choose] = useState<"groq" | "gemini">();
+  const [provider, choose] = useState<"auto">();
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [retry, connect] = useState(0);
@@ -200,63 +200,28 @@ export default function Interview() {
           </Link>
         </header>
         <div className="conversation">
-          <aside className="roadmap">
-            <p className="chapter">Career interview</p>
-            <h1>
-              Tell your <em>story.</em>
-            </h1>
-            <div className="stepMeter">
-              <span>
-                {count} of {topics.length} topics
-              </span>
-              <span>{current?.[1]}</span>
-            </div>
-            <progress
-              aria-label="Interview progress"
-              max={topics.length}
-              value={count}
-            />
-            <ol>
-              {topics.map(([key, label], i) => (
-                <li
-                  key={key}
-                  aria-current={key === question?.topic ? "step" : undefined}
-                >
-                  <span>
-                    {i < count ? (
-                      state?.history[i].answer ? (
-                        <Check size={15} />
-                      ) : (
-                        "–"
-                      )
-                    ) : (
-                      i + 1
-                    )}
-                  </span>
-                  {label}
-                </li>
-              ))}
-            </ol>
-            <p className="savedNote">
-              <CloudCheck size={19} />
-              {guest ? "Guest session · 7 days" : "Replies save as you go"}
-            </p>
-          </aside>
           <section className="chatPane" aria-label="Career interview chat">
             <header className="chatHead">
               <span className="guideMark">
                 <Sparkles size={21} />
               </span>
               <div>
-                <h2>Meritloom guide</h2>
+                <h1>Meritloom guide</h1>
                 <p>
-                  {busy
-                    ? state
-                      ? "Saving…"
-                      : "Connecting…"
-                    : state
-                      ? "Career interview"
-                      : "Connection paused"}
+                  {busy ? (
+                    state ? (
+                      "Saving…"
+                    ) : (
+                      "Connecting…"
+                    )
+                  ) : state ? (
+                    <>
+                      <CloudCheck size={14} />{" "}
+                      {guest ? "Guest · Saved for 7 days" : "Answers saved"}
+                    </>
+                  ) : (
+                    "Connection paused"
+                  )}
                 </p>
               </div>
               {!!state?.entries.length && (
@@ -265,6 +230,20 @@ export default function Interview() {
                 </button>
               )}
             </header>
+            <div className="topicLine">
+              <span>{current?.[1] ?? "Career interview"}</span>
+              <div aria-hidden>
+                {topics.map(([key], i) => (
+                  <i
+                    key={key}
+                    className={i < count ? "done" : i === count ? "now" : ""}
+                  />
+                ))}
+              </div>
+              <span>
+                {Math.min(count + 1, topics.length)} of {topics.length}
+              </span>
+            </div>
             <div
               ref={log}
               className="messages"
@@ -273,8 +252,8 @@ export default function Interview() {
               aria-live="polite"
             >
               <Bubble>
-                Hi! I’ll help you build your resume, one question at a time. You
-                can skip anything that doesn’t apply.
+                Hi! Let’s build your resume together. I’ll ask one question at a
+                time.
               </Bubble>
               {state?.history.map((t) => (
                 <Fragment key={t.id}>
@@ -338,27 +317,45 @@ export default function Interview() {
               >
                 {question.topic === "transfer" && (
                   <label className="follow">
-                    Optional AI follow-up. Providers may use this answer for
-                    training. Leave out private details.
-                    <select
+                    <input
+                      type="checkbox"
                       disabled={busy}
-                      value={provider ?? ""}
+                      checked={!!provider}
                       onChange={(e) =>
-                        choose((e.target.value || undefined) as typeof provider)
+                        choose(e.target.checked ? "auto" : undefined)
                       }
-                    >
-                      <option value="">Keep questions local</option>
-                      <option value="groq">Groq</option>
-                      <option value="gemini">Gemini</option>
-                    </select>
+                    />{" "}
+                    Personalize the next question with AI. Groq or Google Gemini
+                    may use this reply for training.
                   </label>
+                )}
+                {!count && !answer && (
+                  <div className="starters">
+                    {[
+                      "I’m looking for…",
+                      "I’m switching from…",
+                      "I’m exploring…",
+                    ].map((hint) => (
+                      <button
+                        key={hint}
+                        disabled={busy}
+                        type="button"
+                        onClick={() => {
+                          write(hint.slice(0, -1) + " ");
+                          input.current?.focus();
+                        }}
+                      >
+                        {hint}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 <div className="messageBox">
                   <textarea
                     aria-label="Your answer"
                     ref={input}
-                    rows={2}
-                    placeholder="Type your answer…"
+                    rows={1}
+                    placeholder="Message Meritloom…"
                     readOnly={busy}
                     maxLength={1500}
                     value={answer}

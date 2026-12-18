@@ -1,183 +1,48 @@
-.interview {
-  background:
-    radial-gradient(ellipse at top right, #deede5, transparent 60%), #f7f8f4;
-  min-height: 100dvh;
-  padding: 0 max(4vw, 16px) 32px;
-}
-.interviewTop,
 .conversation {
-  max-width: 1120px;
-  margin: auto;
+  width: min(100%, 690px);
+  overflow: hidden;
+  margin-top: clamp(8px, 4vh, 54px);
 }
-.interviewTop,
-.chatHead,
+.chatPane {
+  height: clamp(500px, 72dvh, 610px);
+  display: flex;
+  flex-direction: column;
+}
+.chatHead {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 26px;
+  background:
+    radial-gradient(circle at top right, #35685b, transparent 55%), #113c36;
+  color: white;
+}
+.chatHead h1 {
+  font: 600 18px Arial;
+  letter-spacing: -0.4px;
+  margin: 0 0 4px;
+}
+.chatHead p,
+.topicLine,
 .chatTools,
-.stepMeter,
+.chatTools span,
+.starters,
+.follow,
 .chatAlert {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.interviewTop {
-  height: 92px;
-}
-.leave,
-.savedNote,
-.chatTools span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
-.leave {
-  font-weight: 600;
-  padding: 10px 0;
-}
-.leave:hover {
-  text-decoration: underline;
-}
-.conversation {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  height: clamp(630px, calc(100dvh - 132px), 850px);
-  border: 1px solid #d6e3dc;
-  border-radius: 26px;
-  overflow: hidden;
-  background: white;
-  box-shadow: 0 18px 60px #1a382d0e;
-}
-.roadmap {
-  background:
-    radial-gradient(ellipse at bottom right, #146552, transparent 55%), #123833;
-  color: #fff;
-  padding: 38px 30px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.roadmap:after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  bottom: -120px;
-  left: -80px;
-  width: 500px;
-  height: 220px;
-  background: repeating-radial-gradient(
-    ellipse,
-    transparent 0 8px,
-    #c6f9c930 9px,
-    transparent 10px
-  );
-  transform: rotate(-23deg);
-}
-.chapter {
-  text-transform: uppercase;
-  font: 600 11px Arial;
-  letter-spacing: 2px;
-  color: #b3dfc9;
-}
-.roadmap h1 {
-  font-size: 42px;
-  margin: 12px 0 26px;
-}
-.roadmap em {
-  color: #c3e9b3;
-}
-.stepMeter {
-  font-size: 13px;
-  color: #dcece5;
-}
-.stepMeter span + span {
-  display: none;
-}
-.roadmap progress {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 5px;
-  border: 0;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ffffff32;
-  margin: 10px 0 22px;
-}
-.roadmap progress::-webkit-progress-bar {
-  background: transparent;
-}
-.roadmap progress::-webkit-progress-value {
-  background: #bcecb9;
-}
-.roadmap progress::-moz-progress-bar {
-  background: #bcecb9;
-}
-.roadmap ol {
-  display: grid;
-  gap: clamp(4px, 1vh, 12px);
-  margin: 0 -10px;
-}
-.roadmap li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  color: #cae1d9;
-  padding: 6px 10px;
-  border-radius: 11px;
-}
-.roadmap li span {
-  display: grid;
-  place-items: center;
-  border: 1px solid #ffffff4a;
-  font-size: 12px;
-  border-radius: 50%;
-  width: 27px;
-  height: 27px;
-}
-.roadmap [aria-current] {
-  background: #ffffff17;
-  color: #fff;
-  font-weight: 600;
-}
-.roadmap [aria-current] span {
-  background: #c3e9b3;
-  color: #123833;
-}
-.savedNote {
-  margin-top: auto;
-  color: #d5ecdf;
-  font-size: 13px;
-}
-.chatPane {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  background: linear-gradient(#fff, #fcfdfb);
-}
-.chatHead {
-  justify-content: flex-start;
-  padding: 20px 5%;
-  border-bottom: 1px solid #e2eae6;
-}
-.chatHead h2 {
-  font: 600 17px Arial;
-  letter-spacing: -0.4px;
-  margin: 0 0 3px;
+  gap: 7px;
 }
 .chatHead p {
-  color: var(--sub);
-  font-size: 13px;
+  font-size: 12px;
+  color: #d2ebe1;
 }
 .guideMark {
-  background: #0a654e;
-  color: white;
+  background: linear-gradient(135deg, #e6ffc9, #a9e6cd);
+  color: #155541;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 15px;
   width: 44px;
   height: 44px;
   flex-shrink: 0;
@@ -185,21 +50,53 @@
 .chatHead button,
 .chatTools button {
   margin-left: auto;
-  color: #056045;
+  color: var(--green);
   background: transparent;
   border: 0;
-  padding: 6px 0;
+  padding: 6px;
   gap: 4px;
   font-size: 14px;
+}
+.chatHead button {
+  color: white;
+  background: #ffffff15;
+  border: 1px solid #ffffff40;
+  padding: 8px 12px;
+  border-radius: 24px;
+  font-size: 13px;
 }
 .chatHead button:hover,
 .chatTools button:hover {
   text-decoration: underline;
 }
+.topicLine {
+  padding: 13px 5%;
+  font: 600 12px Arial;
+  color: #40635b;
+  border-bottom: 1px solid #edf1ee;
+  gap: 18px;
+}
+.topicLine div {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.topicLine i {
+  height: 4px;
+  background: #e7eeeb;
+  border-radius: 6px;
+  flex: 1;
+}
+.topicLine i.done {
+  background: #09805e;
+}
+.topicLine i.now {
+  background: #80cab0;
+}
 .messages {
   flex: 1;
   overflow: auto;
-  padding: 32px 5%;
+  padding: 22px 5%;
   overscroll-behavior: contain;
 }
 .fromGuide {
@@ -222,11 +119,12 @@
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-width: min(80%, 500px);
+  max-width: min(80%, 405px);
+  font-size: 15px;
   border-radius: 19px;
 }
 .bubble {
-  background: #eef3ef;
+  background: #f0f4f2;
   border-bottom-left-radius: 5px;
 }
 .reply {
@@ -278,7 +176,7 @@
   border: 1px solid #a6beb4;
   background: white;
   border-radius: 20px;
-  padding: 12px;
+  padding: 9px;
   box-shadow: 0 5px 20px #12423709;
 }
 .messageBox:focus-within {
@@ -291,11 +189,11 @@
   resize: none;
   flex: 1;
   min-width: 0;
-  padding: 5px 7px;
+  padding: 10px 7px;
   font-size: 16px;
   field-sizing: content;
-  min-height: 54px;
-  max-height: 140px;
+  min-height: 44px;
+  max-height: 100px;
 }
 .sendReply {
   padding: 0;
@@ -328,96 +226,92 @@
 .chatAlert button {
   padding: 8px 12px;
 }
+
+.chatTools span,
 .follow {
-  display: block;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--sub);
+}
+.follow {
   margin-bottom: 12px;
+  align-items: flex-start;
 }
-.follow select {
-  display: block;
-  font-size: 16px;
-  border: 1px solid #b6cec3;
-  border-radius: 8px;
-  padding: 6px;
-  margin-top: 6px;
+.follow input {
+  margin-top: 3px;
+  accent-color: var(--green);
 }
-@media (max-width: 800px), (max-height: 690px) {
-  .interview {
-    padding: 0;
-    min-height: 0;
-  }
-  .interviewTop {
-    height: 64px;
-    padding: 0 5%;
-  }
-  .conversation {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    height: calc(100dvh - 64px);
-    min-height: 430px;
-    border: 0;
-    border-radius: 0;
-  }
-  .roadmap {
-    padding: 11px 5% 4px;
-  }
-  .roadmap h1 {
-    position: absolute;
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-    margin: 0;
-  }
-  .roadmap ol,
-  .savedNote,
-  .chapter,
-  .roadmap:after {
-    display: none;
-  }
-  .stepMeter span + span {
-    display: block;
-  }
-  .roadmap progress {
-    margin: 7px 0;
+.starters {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.starters button {
+  font-size: 13px;
+  border-radius: 20px;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: #175e4b;
+  border-color: #cfe3d9;
+  background: #f8fcfa;
+}
+.starters button:hover {
+  background: #dbf2e6;
+}
+.leave:hover {
+  text-decoration: underline;
+}
+.chatAlert {
+  justify-content: space-between;
+}
+@media (max-width: 600px) {
+  .chatPane {
+    height: clamp(470px, calc(100dvh - 105px), 630px);
   }
   .chatHead {
-    padding: 12px 5%;
-    gap: 9px;
+    padding: 14px;
+    gap: 8px;
   }
-  .chatHead .guideMark {
-    width: 34px;
-    height: 34px;
-  }
-  .chatHead h2 {
+  .chatHead h1 {
     font-size: 15px;
   }
   .chatHead button {
-    font-size: 13px;
+    padding: 5px;
+    font-size: 12px;
+    min-height: 38px;
   }
-  .messages {
-    padding: 20px 4%;
-  }
-  .bubble,
-  .reply {
-    font-size: 15px;
-    padding: 11px 14px;
-    max-width: 85%;
-  }
-  .composer {
-    padding: 6px 4% max(env(safe-area-inset-bottom), 4px);
-  }
+  .chatHead button svg,
   .chatTools span {
     display: none;
   }
-  .messageBox {
-    padding: 8px 9px;
+  .chatHead .guideMark {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px;
   }
-  .messageBox textarea {
-    min-height: 44px;
-    max-height: 90px;
+  .topicLine {
+    gap: 8px;
   }
-  .chatAlert {
-    flex-wrap: wrap;
+  .messages {
+    padding: 18px 12px;
+  }
+  .bubble,
+  .reply {
+    font-size: 14px;
+    max-width: 85%;
+    padding: 11px 14px;
+  }
+  .starters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .starters button {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .composer {
+    padding: 8px 12px;
+  }
+  .chatTools button {
+    font-size: 13px;
   }
 }

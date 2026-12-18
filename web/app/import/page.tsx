@@ -1,10 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../lib/api";
 import type { components } from "../../lib/schema";
 import ProfileEditor from "../../components/ProfileEditor";
-import { Feedback } from "../../components/Feedback";
+import {
+  CloudUpload,
+  ClipboardPaste,
+  FileText,
+  FileUp,
+  ArrowRight,
+  ShieldCheck,
+  LoaderCircle,
+  X,
+  ChevronDown,
+  Check,
+} from "lucide-react";
+import Link from "next/link";
+import "./import.css";
 import { Brand } from "../../components/Landing";
 
 async function ensureWorkspace() {
@@ -16,7 +29,13 @@ type Profile = components["schemas"]["Profile"];
 export default function ImportPage() {
   const router = useRouter();
   const [text, setText] = useState("");
-  const [provider, setProvider] = useState<"groq" | "gemini">();
+  const picker = useRef<HTMLInputElement>(null);
+  const [paste, mode] = useState(false);
+  const [fileName, name] = useState("");
+  const [drag, highlight] = useState(false);
+  const [expanded, expand] = useState(false);
+  const [local, keepLocal] = useState(false);
+  const [stage, status] = useState("");
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [result, show] = useState<{
@@ -26,14 +45,14 @@ export default function ImportPage() {
   async function upload(file: File) {
     wait(true);
     fail("");
-    setText("");
+    status("Reading your file…");
     try {
-      await ensureWorkspace();
       const kind = file.name.split(".").pop()?.toLowerCase();
       if (!["pdf", "docx"].includes(kind ?? "") || file.size > 5242880) {
         fail("Use PDF or DOCX up to 5 MiB.");
         return;
       }
+      await ensureWorkspace();
       const r = await fetch("/api/ingest/" + kind, {
         method: "POST",
         body: file,
@@ -54,6 +73,8 @@ export default function ImportPage() {
         return;
       }
       setText((await r.json()).text);
+      name(file.name);
+      expand(false);
     } catch {
       fail("Upload unavailable. Try pasting your text.");
     } finally {
@@ -61,7 +82,8 @@ export default function ImportPage() {
     }
   }
   async function review() {
-    if (!provider) return;
+    if (!text.trim()) return;
+    status("Organizing your experience…");
     wait(true);
     fail("");
     try {
@@ -71,12 +93,21 @@ export default function ImportPage() {
         fail("Please refresh to reconnect.");
         return;
       }
-      const r = await api.POST("/api/extract", { body: { text, provider } });
+      const r = await api.POST("/api/extract", {
+        body: { text, provider: local ? null : "auto" },
+      });
       if (!r.data) {
+        const code = r.response.status;
         fail(
-          r.response.status === 429
-            ? "Daily limit reached."
-            : "Try a shorter excerpt or enter your details manually.",
+          code === 429
+            ? "Daily AI limit reached. You can still import without AI."
+            : code === 503
+              ? "AI analysis is unavailable. Try importing without AI."
+              : code === 422
+                ? local
+                  ? "Add section headings like Skills or Education, or enter details manually."
+                  : "Check for readable career entries. For a very long resume, import one section at a time."
+                : "Couldn’t analyze this resume. Your text is still here.",
         );
         return;
       }
@@ -85,6 +116,10 @@ export default function ImportPage() {
       for (const k of ["name", "phone", "location", "email"] as const) {
         const v = old?.contact[k];
         if (v) contact[k] = v;
+      }
+      if ((old?.facts.length ?? 0) + r.data.facts.length > 150) {
+        fail("This would exceed 150 profile entries. Import fewer sections.");
+        return;
       }
       show({
         profile: existing.data ?? null,
@@ -96,78 +131,212 @@ export default function ImportPage() {
       wait(false);
     }
   }
-  return (
-    <main className={result ? "wrap" : "workspace"}>
-      <Brand />
-      {result ? (
+
+  if (result)
+    return (
+      <main className="wrap">
+        <Brand />
         <ProfileEditor initial={result.profile} proposal={result.proposal} />
-      ) : (
-        <section className="panel">
-          <h1>Import a resume</h1>
-          <fieldset disabled={busy}>
-            <p>
-              Your first download is free. Remove private information before
-              analysis.
-            </p>
-            <label>
-              PDF or DOCX
-              <input
-                type="file"
-                accept=".pdf,.docx"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) upload(file);
-                }}
-              />
-            </label>
-            <label>
-              Resume text
-              <textarea
-                rows={10}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-              />
-            </label>
-            <p>
-              Send this excerpt to your chosen AI service for classification.
-              Personal details may remain. Free services may use inputs to
-              improve models.
-            </p>
-            <select
-              aria-label="AI provider"
-              value={provider ?? ""}
-              onChange={(e) => setProvider(e.target.value as typeof provider)}
-            >
-              <option value="">Select a provider</option>
-              <option value="groq">Groq</option>
-              <option value="gemini">Gemini</option>
-            </select>
+      </main>
+    );
+  const invalid = text.length > 32000;
+  const clear = () => {
+    name("");
+    setText("");
+    expand(false);
+    fail("");
+  };
+  return (
+    <main className="intake">
+      <header className="intakeTop">
+        <Brand />
+        <Link href="/interview/">
+          Start from scratch <ArrowRight size={16} />
+        </Link>
+      </header>
+      <section className="intakeCard">
+        <h1>Bring your resume</h1>
+        <p>We’ll organize your experience into a profile you can review.</p>
+        <fieldset disabled={busy}>
+          <div className="inputMode">
             <button
-              className="primary"
-              disabled={!provider || !text.trim()}
-              onClick={review}
-            >
-              Analyze and review
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                wait(true);
-                try {
-                  await ensureWorkspace();
-                  router.push("/dashboard/");
-                } catch {
-                  fail("Unable to start a workspace. Please retry.");
-                  wait(false);
-                }
+              aria-pressed={!paste}
+              onClick={() => {
+                mode(false);
+                fail("");
               }}
             >
-              Enter manually instead
+              <FileUp size={17} />
+              Upload file
             </button>
-          </fieldset>
-          <Feedback busy={busy} error={error} />
-        </section>
-      )}
+            <button
+              aria-pressed={paste}
+              onClick={() => {
+                mode(true);
+                fail("");
+              }}
+            >
+              <ClipboardPaste size={17} />
+              Paste text
+            </button>
+          </div>
+          <input
+            ref={picker}
+            hidden
+            type="file"
+            aria-label="Choose resume file"
+            accept=".pdf,.docx"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void upload(f);
+            }}
+          />
+          {!paste &&
+            (!fileName ? (
+              <button
+                type="button"
+                className="dropResume"
+                data-drag={drag}
+                onClick={() => picker.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  highlight(true);
+                }}
+                onDragLeave={() => highlight(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  highlight(false);
+                  if (busy) return;
+                  const files = e.dataTransfer.files;
+                  if (files.length !== 1) {
+                    fail("Drop one PDF or Word file.");
+                    return;
+                  }
+                  void upload(files[0]);
+                }}
+              >
+                <span className="fileArt">
+                  <FileText size={38} />
+                  <CloudUpload size={28} />
+                </span>
+                <strong>
+                  {drag ? "Release to upload" : "Drop your resume here"}
+                </strong>
+                <span>PDF or DOCX · Up to 5 MB</span>
+                <span className="browse">
+                  Browse files <ArrowRight size={16} />
+                </span>
+              </button>
+            ) : (
+              <div className="readyFile">
+                <div>
+                  <FileText />
+                  <span>
+                    <b>{fileName}</b>
+                    <span>
+                      <Check size={14} />
+                      Ready to review
+                    </span>
+                  </span>
+                  <button onClick={clear} aria-label="Remove file">
+                    <X size={18} />
+                  </button>
+                </div>
+                <button
+                  aria-expanded={expanded}
+                  onClick={() => expand(!expanded)}
+                >
+                  {expanded ? "Hide text" : "Preview and edit text"}
+                  <ChevronDown size={16} />
+                </button>
+              </div>
+            ))}
+          {(paste || expanded) && (
+            <label className="pasteArea">
+              Resume text
+              <textarea
+                value={text}
+                rows={paste ? 7 : 4}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Paste your resume here, including your experience, education and skills…"
+              />
+              <span>{text.length.toLocaleString()} / 32,000</span>
+            </label>
+          )}
+          {invalid && (
+            <p role="alert">Import up to 32,000 characters at a time.</p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {(paste || fileName) && (
+            <>
+              <p className="privacy">
+                <ShieldCheck size={17} />
+                {local
+                  ? "Only standard section headings are used. No text goes to an AI service."
+                  : "Analyze and review sends resume text to Groq or Google Gemini. Remove private details first. These services may use inputs for training."}
+              </p>
+              <button
+                disabled={invalid || !text.trim()}
+                className="primary analyze"
+                onClick={review}
+              >
+                {busy ? (
+                  <>
+                    <LoaderCircle className="spin" size={18} />
+                    {stage}
+                  </>
+                ) : (
+                  <>
+                    {local ? "Import without AI" : "Analyze and review"}
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+              <button
+                className="quiet"
+                onClick={() => {
+                  keepLocal(!local);
+                  fail("");
+                }}
+              >
+                {local
+                  ? "Use AI analysis instead"
+                  : "Prefer to import without AI?"}
+              </button>
+            </>
+          )}
+          {busy && !(paste || fileName) && (
+            <div className="busyFile" role="status">
+              <LoaderCircle className="spin" />
+              {stage}
+            </div>
+          )}
+          {!paste && !fileName && (
+            <p className="privacy">
+              <ShieldCheck size={17} />
+              You can check the extracted text before analysis.
+            </p>
+          )}
+        </fieldset>
+      </section>
+      <button
+        className="quiet"
+        disabled={busy}
+        onClick={async () => {
+          status("Opening workspace…");
+          wait(true);
+          try {
+            await ensureWorkspace();
+            router.push("/dashboard/");
+          } catch {
+            fail("Unable to start a workspace. Please retry.");
+            wait(false);
+          }
+        }}
+      >
+        Enter manually instead <ArrowRight size={15} />
+      </button>
     </main>
   );
 }

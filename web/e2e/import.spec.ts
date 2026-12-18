@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("import requires review before saving", async ({ page }) => {
+test("import requires review before saving", async ({ page }, info) => {
   let writes = 0;
   await page.route("**/api/profile", (route) => {
     if (route.request().method() !== "GET") writes++;
@@ -25,12 +25,61 @@ test("import requires review before saving", async ({ page }) => {
     route.fulfill({ json: { guest: true } }),
   );
   await page.goto("/import/");
+  await expect(
+    page.getByRole("button", { name: /Browse files/ }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("import.png"),
+    fullPage: true,
+  });
+  await page.getByText("Paste text").click();
   await page.getByLabel("Resume text").fill("Python");
-  await page.getByLabel("AI provider").selectOption("groq");
-  await page.getByText("Analyze and review").click();
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await page.getByRole("button", { name: "Analyze and review" }).click();
   await expect(page.getByText("Review your profile")).toBeVisible();
   await page.getByRole("button", { name: /Skills/ }).click();
   await page.getByLabel("Title or name").fill("Python 3");
   await expect(page.getByText("Save draft")).toBeVisible();
   expect(writes).toBe(0);
+});
+test("browse, preview and recover without sending to AI", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({ body: "null", contentType: "application/json" }),
+  );
+  await page.route("**/api/auth/guest", (r) =>
+    r.fulfill({ json: { guest: true } }),
+  );
+  await page.route("**/api/ingest/pdf", (r) =>
+    r.fulfill({ json: { text: "Skills: Python" } }),
+  );
+  await page.route("**/api/extract", (r) =>
+    r.request().postDataJSON().provider === "auto"
+      ? r.fulfill({ status: 503, json: {} })
+      : r.fulfill({ json: { contact: { name: "Sample" }, facts: [] } }),
+  );
+  await page.goto("/import/");
+  const choose = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /Browse files/ }).click();
+  await (
+    await choose
+  ).setFiles({
+    name: "Synthetic-application-for-the-role-of-software-engineer.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF"),
+  });
+  await page.getByText("Preview and edit text").click();
+  await expect(page.getByLabel("Resume text")).toHaveValue("Skills: Python");
+  await page.getByRole("button", { name: "Analyze and review" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("unavailable");
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
+  await page.screenshot({
+    path: info.outputPath("import-mobile.png"),
+    fullPage: true,
+  });
+  await page.getByText("Prefer to import without AI?").click();
+  await page.getByRole("button", { name: "Import without AI" }).click();
+  await expect(page.getByText("Review your profile")).toBeVisible();
 });

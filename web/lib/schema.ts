@@ -729,11 +729,8 @@ export interface components {
         Input: {
             /** Text */
             text: string;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "groq" | "gemini";
+            /** Provider */
+            provider?: ("groq" | "gemini" | "auto") | null;
         };
         /** Job */
         Job: {
@@ -927,7 +924,7 @@ export interface components {
              */
             title: string;
             /** Provider */
-            provider?: ("groq" | "gemini") | null;
+            provider?: ("groq" | "gemini" | "auto") | null;
         };
         /** Summary */
         Summary: {
@@ -1007,7 +1004,7 @@ export interface components {
             /** Answer */
             answer: string | null;
             /** Provider */
-            provider?: ("groq" | "gemini") | null;
+            provider?: ("groq" | "gemini" | "auto") | null;
         };
         /** Answer */
         app__routes__matching__Answer: {
@@ -1444,7 +1441,7 @@ export interface operations {
             query: {
                 revision: number;
                 profile_id: string;
-                provider?: ("groq" | "gemini") | null;
+                provider?: ("groq" | "gemini" | "auto") | null;
             };
             header?: never;
             path: {

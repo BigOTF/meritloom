@@ -1,5 +1,5 @@
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Literal, TypedDict
 from uuid import uuid4
 
@@ -24,13 +24,63 @@ class Label(BaseModel):
 
 
 class Labels(BaseModel):
-    items: list[Label] = Field(max_length=60)
+    items: list[Label] = Field(max_length=150)
 
 
 class State(TypedDict, total=False):
     lines: list[str]
     labels: list[Label]
     facts: list[Fact]
+
+
+def batches(lines: list[str]) -> Iterator[list[str]]:
+    # Leave room for the gateway schema, prompt and numbered prefixes.
+    group = []
+    size = 0
+    for line in lines:
+        cost = len(line.encode()) + 6
+        if group and (len(group) >= 20 or size + cost > 3600):
+            yield group
+            group = []
+            size = 0
+        group.append(line)
+        size += cost
+    if group:
+        yield group
+
+
+HEADINGS = {
+    "employment": r"(?:(?:professional|work|relevant) )?(?:experience|employment|work history)",
+    "education": r"education|academic background",
+    "project": r"(?:selected |personal )?projects?",
+    "skill": r"(?:technical |core |professional )?skills?|technologies|tools",
+    "achievement": r"achievements?|awards?|accomplishments?",
+    "certification": r"certifications?|certificates?",
+    "goal": r"(?:professional )?summary|objective|career goal",
+}
+
+
+def local_labels(payload: str) -> Labels:
+    section = None
+    items = []
+    for index, line in enumerate(payload.splitlines()):
+        source = line.partition(": ")[2]
+        title, _, rest = source.partition(":")
+        heading = next(
+            (
+                k
+                for k, pattern in HEADINGS.items()
+                if re.fullmatch(pattern, title.strip(), re.IGNORECASE)
+            ),
+            None,
+        )
+        if heading:
+            section = heading
+            if not rest.strip():
+                continue
+        if section:
+            items.append(Label(line=index, section=section))
+    return Labels(items=items)
 
 
 def extract(text: str, classify: Callable[[str], Labels]) -> Content:
@@ -62,12 +112,31 @@ def extract(text: str, classify: Callable[[str], Labels]) -> Content:
         )
     ]
 
+    # Split unusually long unbroken lines without rewriting their evidence.
+    safe = [
+        part
+        for line in safe
+        for i in range(0, len(line), 880)
+        if (part := line[i : i + 880].strip())
+    ]
+
     def label(state: State):
-        return {
-            "labels": classify(
-                "\n".join(f"{i}: {s}" for i, s in enumerate(state["lines"]))
-            ).items
-        }
+        labels = []
+        offset = 0
+        if classify is local_labels:
+            # Keep the current heading across local batches.
+            groups = [state["lines"]]
+        else:
+            groups = list(batches(state["lines"]))
+            if len(groups) > 16:
+                raise ValueError("Too many batches")
+        for group in groups:
+            payload = "\n".join(f"{i}: {line}" for i, line in enumerate(group))
+            for item in classify(payload).items:
+                if 0 <= item.line < len(group):
+                    labels.append(item.model_copy(update={"line": item.line + offset}))
+            offset += len(group)
+        return {"labels": labels}
 
     def verify(state: State):
         seen = set()
