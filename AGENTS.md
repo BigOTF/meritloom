@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 13.
+- Done — steps 0 through 14.
 - In progress — none.
-- Up next — step 14.
-- Handoff notes — Use pypdf and python-docx with a time-bounded subprocess and transient input.
+- Up next — step 15.
+- Handoff notes — Use line IDs and original excerpts, then pause at editable review before any write.
 
 ## Scope
 
@@ -92,7 +92,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Implement api/app/services/ingest.py, routes/ingest.py, main.py, dependencies, tests/test_ingest.py, web/lib/schema.ts. extract(name: str, data: bytes) -> str. Authenticated raw uploads, 5 MiB and 12 pages, bounded child process, no permanent files.
   - Test mislabeled or encrypted files, blank scans, path traversal, ZIP expansion, paste, synthetic PDF and DOCX and timeouts.
   - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
-- [ ] 14. Build extraction graph and import review flow. Parse, normalize, attach source spans, validate and pause for approval. Measure field precision and recall, verify corrections and prevent silent saves.
+- [x] 14. Build extraction graph and import review flow. Parse, normalize, attach source spans, validate and pause for approval. Measure field precision and recall, verify corrections and prevent silent saves.
+  - Add api/app/agents/extraction.py, routes/extraction.py, tests/test_extraction.py, prompt registry, profile schema, main and dependencies. Add web/app/import/page.tsx, navigation, web/lib/schema.ts and browser checks. extract(text: str, classify: Callable) -> Extraction uses numbered excerpts and local contacts. Return draft facts with evidence for correction and separate approval.
+  - Test forged indexes, instruction lines, contact filtering, duplicates, field precision and recall, rejection and review before merge.
+  - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
 - [ ] 15. Build adaptive interview graph and chat UI with one question per turn, optional prompts for overlooked achievements and resumable checkpoints. Verify skipped topics, no employment, branching, duplicate submissions and restart recovery.
 - [ ] 16. Build job intake and analysis graph for title, company, required and preferred skills, duties, experience and keywords. Verify source excerpts, ambiguous requirements, injection resistance and deletion.
 - [ ] 17. Retrieve approved facts, match skills and generate targeted follow-ups. Verify synonyms, negations, missing qualifications, skipped answers and approval before profile updates.
@@ -120,6 +123,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Use line IDs and original excerpts, then pause at editable review before any write.
 
 - Use pypdf and python-docx with a time-bounded subprocess and transient input.
 
@@ -172,3 +177,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
  - 2026-12-18 — Step 11. Seven cases with 11 labels checked. Bad predictions failed as expected. Ruff, ESLint, types, 15 API tests and two Vitest tests passed. Four opt-in Neon tests skipped for this offline change.
 - 2026-12-18 — Step 12. 24 live-inclusive API tests, Ruff, ESLint, typecheck, Vitest and both synthetic provider checks passed. Migration 0005 applied.
 - 2026-12-18 — Step 13. 21 offline API tests and two web tests passed with lint, formatting and type checks.
+- 2026-12-18 — Step 14. 22 API tests, two Vitest and six browser tests passed with lint, types and export. Both providers matched 2 of 2 synthetic labels.

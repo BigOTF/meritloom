@@ -92,3 +92,9 @@ The gateway accepts an ordered list of permitted providers. Each attempt consume
 ## Document ingestion
 
 Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} with the corresponding content type. Use pdf, docx or text for kind. Files are processed in memory with a 5 MiB upload limit, 12 PDF pages, 32,000 extracted characters and a 12-second parser deadline. DOCX has a decompressed size limit because pagination depends on layout. Scans require pasted text. The parser uses pypdf and python-docx and makes no AI calls.
+
+## Review an import
+
+Open /import/ after signing in. Inspect and shorten the extracted text before choosing an AI provider. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
+
+In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.

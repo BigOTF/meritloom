@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose */
+        post: operations["propose_api_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ingest/{kind}": {
         parameters: {
             query?: never;
@@ -373,9 +390,11 @@ export interface components {
             /**
              * Source
              * @default manual
-             * @constant
+             * @enum {string}
              */
-            source: "manual";
+            source: "manual" | "resume";
+            /** Evidence */
+            evidence?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -390,6 +409,16 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** Input */
+        Input: {
+            /** Text */
+            text: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "groq" | "gemini";
         };
         /** Profile */
         Profile: {
@@ -557,6 +586,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    propose_api_extract_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Content"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

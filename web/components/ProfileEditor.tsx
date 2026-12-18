@@ -33,13 +33,17 @@ const entries = Object.entries(sections) as [Fact["section"], string][];
 
 export default function ProfileEditor({
   initial,
+  proposal,
 }: {
   initial: Profile | null;
+  proposal?: Content;
 }) {
   const [saved, setSaved] = useState(initial);
-  const [data, setData] = useState<Content>(initial?.content ?? empty);
+  const [data, setData] = useState<Content>(
+    proposal ?? initial?.content ?? empty,
+  );
   const [section, select] = useState<Section>("contact");
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState(Boolean(proposal));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -240,6 +244,12 @@ export default function ProfileEditor({
                         <h3>{label}</h3>
                         {facts.map((f) => (
                           <article key={f.id}>
+                            {f.evidence && (
+                              <details>
+                                <summary>Original excerpt</summary>
+                                {f.evidence}
+                              </details>
+                            )}
                             <strong>{f.title || "Untitled entry"}</strong>
                             <p>
                               {[

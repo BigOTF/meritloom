@@ -141,6 +141,9 @@ export default function AccountPage() {
                 <Link href="/dashboard/" className="action primary">
                   Open career profile
                 </Link>
+                <Link href="/import/" className="action">
+                  Import a resume
+                </Link>
                 {!user?.verified ? (
                   <button value="verify">Send verification link</button>
                 ) : (
