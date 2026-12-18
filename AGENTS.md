@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 24.
+- Done — steps 0 through 25.
 - In progress — none.
-- Up next — step 25.
-- Handoff notes — Require verified database roles on every admin request. Keep recent API timings in process and publish synthetic evaluations with releases.
+- Up next — step 26.
+- Handoff notes — Keep provider probes synthetic and bounded. Require independent human review before production.
 
 ## Scope
 
@@ -136,7 +136,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add migration 0009_admin, api/app/{routes/admin,repositories/metrics}.py, update security, main, ingestion, tailoring, exports, tests/test_admin.py, test_database, schema and web/app/admin/page.tsx and e2e/admin.spec.ts. metrics(db) -> Metrics returns aggregate counts, daily usage, provider statistics, latest evaluations and health. Only verified administrators may load the page or API.
   - Verify 401/403, seeded counts, audit events and no contact data. Run uv run pytest --live-neon tests/test_admin.py tests/test_database.py and uv run alembic upgrade head in api/. In web/ run npm run build and npm run test:e2e.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 25. Run release evaluations across providers and prompts. Freeze thresholds before held-out runs. Report extraction, matching, unsupported claims, injection failures, latency, tokens and human review. Block release on any accepted unsupported claim in the suite. Verify regression detection and publish measured results.
+- [x] 25. Run release evaluations across providers and prompts. Freeze thresholds before held-out runs. Report extraction, matching, unsupported claims, injection failures, latency, tokens and human review. Block release on any accepted unsupported claim in the suite. Verify regression detection and publish measured results.
+  - Add api/evaluation/release.py, tests/test_release.py and app/repositories/metrics.py plus README. run(provider: str) -> dict compares held-out synthetic facts and job evidence against labeled pairs. gate(result: dict) -> bool requires both extraction and matching precision and recall at least 90 percent, no accepted unsupported claims or injection failures and successful provider responses for extract.v1 and jobs.v1. Report attempt latency and tokens separately.
+  - Test omissions, fabricated support, injection, empty output and provider failures. Run uv run python -m evaluation.release from api/. Review synthetic predictions manually and record pending independent human review before release.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
@@ -153,6 +156,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Keep provider probes synthetic and bounded. Require independent human review before production.
 
 - Require verified database roles on every admin request. Keep recent API timings in process and publish synthetic evaluations with releases.
 
@@ -238,3 +243,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 22. Ruff, formatting, 33 offline API tests, lint, types, Vitest, export and eleven browser tests passed.
 - 2026-12-18 — Step 23. 37 offline API tests, five live-inclusive export checks, both linters, types, build, Vitest and eleven browser tests passed. Inspected PDF and Word renderings of both templates.
 - 2026-12-18 — Step 24. 37 offline and six Neon checks passed. Migration 0009 applied. Ruff, web lint, types, Vitest, export and 12 browser tests passed.
+- 2026-12-18 — Step 25. Both providers passed the fixed extraction and job probe with three correct local links each. Ruff, 38 offline tests, ESLint, types and Vitest passed. Human review pending.

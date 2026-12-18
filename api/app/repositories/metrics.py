@@ -79,5 +79,10 @@ def metrics(db: Session) -> Metrics:
         **totals,
         daily=[Day(**r) for r in daily],
         providers=[Provider(**r) for r in providers],
-        evaluations=[],
+        evaluations=[
+            "18 Dec 2026 · Synthetic probe · extract.v1 and jobs.v1",
+            "Groq gpt-oss-20b · 6/6 facts · 4/4 requirements · 3/3 links · 1,261 tokens",
+            "Gemini 3.1 Flash Lite · 6/6 facts · 4/4 requirements · 3/3 links · 797 tokens",
+            "No unsupported items or injection failures on this fixture. Independent review pending.",
+        ],
     )

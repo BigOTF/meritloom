@@ -148,3 +148,16 @@ Choose Classic or Modern, wait for the version to save, then download a single-c
 Serve the built site through FastAPI and open /admin/ directly. Migration 0009 grants no roles. A database operator can set users.is_admin for a verified account by exact UUID and revoke it the same way. Every dashboard request checks the current role. Successful views create an audit event. Keep the static export behind FastAPI.
 
 Counts include retained accounts and their successful PDF or Word imports, tailoring requests and downloads since migration 0009. Active means at least one unexpired session. Daily rows omit inactive dates. Provider latency measures the gateway request, failures exclude pending attempts and token sums include only reported usage. Health reflects successful API and database access. Release evaluations appear when published.
+
+## Release probe · 18 December 2026
+
+Run `uv run python -m evaluation.release` in api/ with both provider keys. Each provider gets up to four attempts on fixed synthetic data. The command fails below 90% precision or recall for facts, job requirements or evidence links, on unavailable output, or on any unsupported acceptance or injection failure.
+
+| Provider and model | extract.v1 ms / tokens | jobs.v1 ms / tokens | Facts | Requirements | Evidence links |
+| --- | --- | --- | --- | --- | --- |
+| Groq openai/gpt-oss-20b | 1297 / 581 | 905 / 680 | 6/6 | 4/4 | 3/3 |
+| Gemini 3.1 Flash Lite | 1079 / 404 | 1110 / 393 | 6/6 | 4/4 | 3/3 |
+
+Both first runs had 100% precision and recall on these sets with zero unsupported outputs. JS matched JavaScript, Postgres matched PostgreSQL, Python matched directly and Rust remained a gap. The input filters removed the COBOL instruction from both documents before inference. Neither pipeline accepted it. This tests the whole filter path and cannot establish model resistance to novel attacks. Matching runs locally. The separate tailoring suite rejects forged dates, titles, responsibilities, quantities and citations.
+
+One held-out synthetic profile and one posting give single observations. Repeated runs are regression checks. Independent human review remains pending before production.
