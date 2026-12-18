@@ -4,6 +4,8 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 ## Architecture
 
+See the [design system](DESIGN.md) for the visual identity, responsive editor layouts and accessibility requirements.
+
 The planned Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI workflows will propose evidence-linked edits for review. The approved profile remains separate from each application.
 
 ## Development
