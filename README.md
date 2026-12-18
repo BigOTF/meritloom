@@ -44,3 +44,9 @@ Run `uv run pytest --live-neon tests/test_database.py` to verify migration rever
 From `web/` use Node 24 and npm. Run `npm ci` followed by `npm run dev` for local development. The production build produces static assets in `out/`.
 
 Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `npm run test:e2e` in order. Playwright uses installed Edge on Windows. On Linux install Chromium with `npx playwright install --with-deps chromium`.
+
+## Integration and CI
+
+From `api/` run `uv run python -m app.contract`, then from `web/` run `npm run contract`. Commit the generated TypeScript schema with API changes. CI checks schema drift and serves the static export and API from one origin. To run them together locally, build the web app before starting the API.
+
+From the root run `docker build -t meritloom .` and `docker run --rm -p 8000:8000 meritloom` for a smoke test without credentials. Use runtime secrets for database access. The image excludes environment files and runs under a non-root UID.
