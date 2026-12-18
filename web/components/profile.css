@@ -1,0 +1,289 @@
+.careerDesk {
+  margin: 24px auto;
+  max-width: 1120px;
+  font-size: 15px;
+}
+.careerDesk svg {
+  flex: none;
+}
+.careerDesk .profileTop {
+  padding: clamp(22px, 4vw, 38px);
+  margin-bottom: 24px;
+  color: white;
+  border-radius: 24px;
+  background:
+    repeating-radial-gradient(
+      ellipse 340px 260px at 78% 152%,
+      transparent 0 14px,
+      #bafcd11a 15px,
+      transparent 16px
+    ),
+    linear-gradient(112deg, #102f35 16%, #07594e 70%, #128064);
+}
+.careerDesk .kicker {
+  color: #a2efd0;
+}
+.careerDesk h1 {
+  font:
+    600 clamp(32px, 4vw, 46px)/1.15 Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.careerDesk .profileTop .draftState {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #effff8;
+  background: #ffffff16;
+  border: 1px solid #ffffff30;
+  padding: 4px 11px;
+  border-radius: 22px;
+  font-size: 13px;
+}
+.profileTop .dark {
+  background: #effff6;
+  color: #074c3d;
+  border-radius: 14px;
+}
+.profileTop .dark:hover {
+  background: #cbf6e0;
+}
+.careerDesk .profileGrid {
+  gap: 24px;
+  align-items: start;
+}
+.careerDesk aside,
+.careerDesk .record {
+  border-radius: 20px;
+  border: 1px solid #dfe8e4;
+  background: white;
+  box-shadow: 0 8px 30px #193e3309;
+}
+.careerDesk aside {
+  padding: 12px;
+  position: sticky;
+  top: 14px;
+}
+.careerDesk aside h2 {
+  font: 700 11px Arial;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #57716b;
+  padding: 12px;
+}
+.careerDesk aside button {
+  justify-content: flex-start;
+  padding: 10px;
+  font-size: 14px;
+  color: #334e50;
+  margin: 3px 0;
+}
+.careerDesk aside svg,
+.careerDesk .record h2 svg,
+.record h3 svg {
+  color: #087457;
+}
+.careerDesk aside span {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  line-height: 24px;
+  border-radius: 8px;
+  background: #edf4f1;
+  font-size: 12px;
+}
+.careerDesk aside span:empty {
+  display: none;
+}
+.careerDesk .record h2,
+.careerDesk .record h3,
+.contactRow span,
+.identity,
+.deskActions,
+.deskActions p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.careerDesk .record h2 {
+  font: 700 24px/1.25 Arial;
+  letter-spacing: -0.035em;
+}
+.careerDesk .record h3 {
+  font: 700 18px/1.4 Arial;
+  letter-spacing: -0.02em;
+  margin: 18px 0 12px;
+}
+.careerDesk .record p {
+  margin: 0;
+}
+.identity {
+  padding: 20px;
+  gap: 16px;
+  background: linear-gradient(115deg, #e4f6ed, #f3f8f7);
+  border-radius: 16px;
+  margin-top: 10px;
+}
+.identity > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #09644f;
+  color: white;
+  font-weight: bold;
+}
+.careerDesk .identity h3 {
+  margin: 0 0 4px;
+}
+.contactRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: #365454;
+}
+.contactRow span {
+  gap: 6px;
+  min-width: 0;
+}
+.careerDesk .record article {
+  padding: 18px;
+  margin: 10px 0;
+  border: 1px solid #e0e9e5;
+  border-radius: 14px;
+  gap: 6px;
+}
+.careerDesk article p:empty {
+  display: none;
+}
+.careerDesk article summary {
+  font-size: 13px;
+  color: #08654f;
+  gap: 6px;
+  min-height: 34px;
+  width: fit-content;
+}
+.careerDesk details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.careerDesk details[open] {
+  background: #f3f7f5;
+  padding: 10px;
+  border-radius: 10px;
+}
+.careerDesk .record input,
+.careerDesk .record textarea {
+  background: #f9fbfa;
+  border-color: #b8cac4;
+  border-radius: 10px;
+  font-size: 16px;
+  scroll-margin-bottom: 110px;
+}
+.careerDesk .deskActions {
+  position: sticky;
+  bottom: 10px;
+  background: white;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #dbe7e2;
+  box-shadow: 0 5px 25px #102f3514;
+}
+.deskActions:empty {
+  display: none;
+}
+.careerDesk .deskActions p {
+  margin-right: auto;
+  color: #07654c;
+  font-weight: 600;
+  font-size: 14px;
+}
+.careerDesk .deskActions .error {
+  color: #ac2839;
+}
+.deskActions :disabled {
+  cursor: wait;
+}
+@media (min-width: 781px) {
+  .careerDesk .profileGrid {
+    grid-template-columns: 254px minmax(0, 1fr);
+  }
+  .careerDesk aside {
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+}
+@media (max-width: 780px) {
+  .careerDesk aside {
+    position: static;
+    padding: 5px;
+    gap: 6px;
+  }
+  .careerDesk aside h2 {
+    display: none;
+  }
+  .careerDesk aside button {
+    flex: none;
+  }
+  .careerDesk .profileGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .identity {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+  }
+  .deskActions > * {
+    width: 100%;
+  }
+  .careerDesk .record h2 {
+    font-size: 20px;
+  }
+}
+.deskBar {
+  max-width: 1120px;
+  margin: auto;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 0;
+}
+.deskBar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.deskBar nav a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.deskBar nav a:hover {
+  color: var(--green);
+}
+.careerDesk .deskActions {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 6px;
+}
+@media (max-width: 780px) {
+  .deskBar nav {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .deskBar nav .action {
+    padding: 6px;
+  }
+  .careerDesk .deskActions {
+    width: 100%;
+  }
+}

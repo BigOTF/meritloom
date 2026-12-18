@@ -3,7 +3,38 @@ import { useState, useEffect, FormEvent } from "react";
 import { Plus, Trash2, Check, ArrowRight, PenLine } from "lucide-react";
 import { api } from "../lib/api";
 import type { components } from "../lib/schema";
-import { Feedback } from "./Feedback";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  UserRound,
+  BriefcaseBusiness,
+  GraduationCap,
+  FolderKanban,
+  Shapes,
+  Trophy,
+  Award,
+  Target,
+  Save,
+  LoaderCircle,
+  BadgeCheck,
+  FileText,
+  ChevronDown,
+  Mail,
+  Phone,
+  MapPin,
+  ClipboardCheck,
+} from "lucide-react";
+import "./profile.css";
+const icons = {
+  contact: UserRound,
+  employment: BriefcaseBusiness,
+  education: GraduationCap,
+  project: FolderKanban,
+  skill: Shapes,
+  achievement: Trophy,
+  certification: Award,
+  goal: Target,
+};
+type Action = "save" | "approve" | "delete";
 
 type Profile = components["schemas"]["Profile"];
 type Fact = components["schemas"]["Fact"];
@@ -44,7 +75,13 @@ export default function ProfileEditor({
   );
   const [section, select] = useState<Section>("contact");
   const [review, setReview] = useState(Boolean(proposal));
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Action | null>(null);
+  const busy = !!pending;
+  const reduced = useReducedMotion();
+  const HeadingIcon = review ? ClipboardCheck : icons[section];
+  const spinner = (
+    <LoaderCircle size={18} className="motion-safe:animate-spin" />
+  );
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const dirty = data !== (saved?.content ?? empty);
@@ -79,7 +116,7 @@ export default function ProfileEditor({
       ],
     });
   }
-  async function persist(action: "save" | "approve" | "delete") {
+  async function persist(action: Action) {
     const ref = saved ? { id: saved.id, version: saved.version } : null;
     if (action === "approve" && (!ref || dirty || !review)) return;
     if (
@@ -90,7 +127,7 @@ export default function ProfileEditor({
         ))
     )
       return;
-    setBusy(true);
+    setPending(action);
     setError("");
     setNotice("");
     try {
@@ -116,6 +153,7 @@ export default function ProfileEditor({
       );
       if (invalid) {
         select(invalid.section);
+        setReview(false);
         setError(
           "Give every entry a title and check the date range. Use YYYY or YYYY-MM.",
         );
@@ -146,7 +184,7 @@ export default function ProfileEditor({
     } catch {
       setError("Request failed. Please try again.");
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   function submit(event: FormEvent) {
@@ -154,12 +192,19 @@ export default function ProfileEditor({
     void persist("save");
   }
   return (
-    <>
+    <div className="careerDesk">
       <section className="profileTop">
         <div>
           <p className="kicker">Your workspace</p>
           <h1>Career profile</h1>
-          <p>
+          <p className="draftState">
+            {dirty ? (
+              <PenLine size={14} />
+            ) : approved ? (
+              <BadgeCheck size={16} />
+            ) : (
+              <FileText size={15} />
+            )}
             {dirty
               ? "Unsaved changes"
               : approved
@@ -187,69 +232,106 @@ export default function ProfileEditor({
       </section>
       <div className="profileGrid">
         <aside aria-label="Profile sections">
+          <h2>Profile sections</h2>
           {(
             [["contact", "Contact details"], ...entries] as [Section, string][]
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              disabled={busy}
-              aria-current={!review && key === section ? "true" : undefined}
-              onClick={() => {
-                select(key);
-                setReview(false);
-                setError("");
-                setNotice("");
-              }}
-            >
-              {label}
-              <span>
-                {key === "contact" ? (
-                  data.contact.name ? (
-                    <Check size={16} />
-                  ) : null
-                ) : (
-                  data.facts.filter((f) => f.section === key).length
-                )}
-              </span>
-            </button>
-          ))}
+          ).map(([key, label]) => {
+            const Icon = icons[key];
+            return (
+              <button
+                key={key}
+                disabled={busy}
+                aria-current={!review && key === section ? "true" : undefined}
+                onClick={() => {
+                  select(key);
+                  setReview(false);
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                <Icon size={18} />
+                {label}
+                <span>
+                  {key === "contact" ? (
+                    data.contact.name ? (
+                      <Check size={16} />
+                    ) : null
+                  ) : (
+                    data.facts.filter((f) => f.section === key).length
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </aside>
         <section className="panel record">
           <form onSubmit={submit}>
-            <fieldset disabled={busy}>
+            <motion.fieldset
+              key={review ? "review" : section}
+              initial={reduced ? false : { opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              disabled={busy}
+            >
+              <h2>
+                <HeadingIcon size={23} />
+                {review
+                  ? "Review your profile"
+                  : section === "contact"
+                    ? "Contact details"
+                    : sections[section]}
+              </h2>
               {review ? (
                 <>
-                  <h2>Review your profile</h2>
                   <p>
-                    Only approve information you can stand behind. You can keep
-                    editing a draft after approval.
+                    Check your details before approval. Select a section to edit
+                    it.
                   </p>
-                  <h3>{data.contact.name || "Contact details"}</h3>
-                  <p>
-                    {[
-                      data.contact.email,
-                      data.contact.phone,
-                      data.contact.location,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+                  <div className="identity">
+                    <span aria-hidden="true">
+                      {data.contact.name
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((word) => word.charAt(0))
+                        .join("")
+                        .toUpperCase() || <UserRound />}
+                    </span>
+                    <div>
+                      <h3>{data.contact.name || "Contact details"}</h3>
+                      <div className="contactRow">
+                        {(
+                          [
+                            ["email", Mail],
+                            ["phone", Phone],
+                            ["location", MapPin],
+                          ] as const
+                        ).map(
+                          ([key, Icon]) =>
+                            data.contact[key] && (
+                              <span key={key}>
+                                <Icon size={14} />
+                                {data.contact[key]}
+                              </span>
+                            ),
+                        )}
+                      </div>
+                    </div>
+                  </div>
                   {!data.facts.length && (
                     <p>Add at least one career entry before approval.</p>
                   )}
                   {entries.map(([key, label]) => {
+                    const Icon = icons[key];
                     const facts = data.facts.filter((f) => f.section === key);
                     return facts.length ? (
                       <section key={key}>
-                        <h3>{label}</h3>
+                        <h3>
+                          <Icon size={19} />
+                          {label}
+                        </h3>
                         {facts.map((f) => (
                           <article key={f.id}>
-                            {f.evidence && (
-                              <details>
-                                <summary>Original excerpt</summary>
-                                {f.evidence}
-                              </details>
-                            )}
                             <strong>{f.title || "Untitled entry"}</strong>
                             <p>
                               {[
@@ -260,24 +342,24 @@ export default function ProfileEditor({
                                 .join(" · ")}
                             </p>
                             <p className="detail">{f.details}</p>
+                            {f.evidence && (
+                              <details>
+                                <summary>
+                                  <FileText size={14} />
+                                  Original excerpt
+                                  <ChevronDown size={14} />
+                                </summary>
+                                {f.evidence}
+                              </details>
+                            )}
                           </article>
                         ))}
                       </section>
                     ) : null;
                   })}
-                  {!dirty && saved && !approved && data.facts.length > 0 && (
-                    <button
-                      type="button"
-                      className="primary"
-                      onClick={() => persist("approve")}
-                    >
-                      Approve this version
-                    </button>
-                  )}
                 </>
               ) : section === "contact" ? (
                 <>
-                  <h2>Contact details</h2>
                   <p>Choose the information you want on your resume.</p>
                   {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
                     <label key={k}>
@@ -302,7 +384,6 @@ export default function ProfileEditor({
                 </>
               ) : (
                 <>
-                  <h2>{sections[section]}</h2>
                   {!current.length && (
                     <p>
                       No entries yet. Add one now or leave this section blank.
@@ -385,25 +466,57 @@ export default function ProfileEditor({
                   </button>
                 </>
               )}
-              {dirty && <button className="primary">Save draft</button>}
               {review && saved && !dirty && (
                 <button
                   className="error"
                   type="button"
                   onClick={() => persist("delete")}
                 >
-                  Delete profile
+                  {pending === "delete" ? spinner : <Trash2 size={16} />}
+                  {pending === "delete"
+                    ? "Deleting profile…"
+                    : "Delete profile"}
                 </button>
               )}
-            </fieldset>
+            </motion.fieldset>
+            <div className="deskActions" aria-live="polite">
+              {error ? (
+                <p role="alert" className="error">
+                  {error}
+                </p>
+              ) : (
+                !dirty &&
+                notice && (
+                  <p role="status">
+                    <Check size={16} />
+                    {notice}
+                  </p>
+                )
+              )}
+              {dirty ? (
+                <button disabled={busy} className="primary">
+                  {pending === "save" ? spinner : <Save size={17} />}
+                  {pending === "save" ? "Saving draft…" : "Save draft"}
+                </button>
+              ) : approved ? (
+                <a className="action primary" href="/jobs/">
+                  Tailor to a job <ArrowRight size={17} />
+                </a>
+              ) : review && saved && data.facts.length > 0 ? (
+                <button
+                  disabled={busy}
+                  type="button"
+                  className="primary"
+                  onClick={() => persist("approve")}
+                >
+                  {pending === "approve" ? spinner : <BadgeCheck size={18} />}
+                  {pending === "approve"
+                    ? "Approving profile…"
+                    : "Approve this version"}
+                </button>
+              ) : null}
+            </div>
           </form>
-          <Feedback busy={busy} error={error} />
-          <p role="status">{!dirty && notice}</p>
-          {approved && !dirty && (
-            <a className="action primary" href="/jobs/">
-              Tailor to a job <ArrowRight size={17} />
-            </a>
-          )}
           {saved?.approved_version && !approved && (
             <small>
               Version {saved.approved_version} remains approved until you
@@ -412,6 +525,6 @@ export default function ProfileEditor({
           )}
         </section>
       </div>
-    </>
+    </div>
   );
 }

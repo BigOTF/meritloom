@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26d.
+- Done — steps 0 through 26 and revisions 26a through 26e.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -176,7 +176,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 35. Benchmark retrieval and scaling options. Adopt pgvector or background workers only when justified. Compare recall, latency, isolation and operating cost against baseline. Verify rollback.
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
+- [x] 26e. Refresh profile review and editing, keep save actions reachable for long imports and replace generic progress.
+  - web/components/ProfileEditor.tsx, profile.css, web/app/dashboard/page.tsx and web/e2e/profile.spec.ts. ProfileEditor({initial, proposal}) keeps Profile and Content, persist(action) tracks save, approve or delete. Use Lucide, reduced-motion-aware Framer transitions and inline pending labels.
+  - Test pending saves, narrow viewports, conflicts and approval. From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e.
+
 ## Technical decisions
+
+- Keep profile progress on the action itself. Respect reduced motion and share the same review layout across entry paths.
 
 - Preserve exact source lines. Budget extraction output by line count and keep completed batches in tab memory only to limit repeat model calls.
 
@@ -283,3 +289,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26b. Ruff, 44 offline tests, ESLint, types, Vitest, build and 13 browser checks passed. Edge verified guest replies, skip and reload on localhost:3000. Reviewed desktop and mobile screenshots.
 - 2026-12-18 — Step 26c. Ruff, 46 offline tests, two live Neon journeys, lint, types, Vitest, build and 14 browser checks passed. Verified a guest import and a 7,024-byte synthetic AI probe with 31 grounded entries. Reviewed both layouts.
 - 2026-12-18 — Step 26d. Both linters, formatting, contract, typecheck and build passed. API 48 passed and 17 skipped offline, two live journeys passed. Two web unit and 15 browser tests passed including interrupted retry. A synthetic three-batch import reached review with live AI.
+- 2026-12-18 — Step 26e. Reviewed synthetic dashboard screenshot. Both linters, Ruff formatting, typecheck and build passed. API 48 passed, 17 skipped. Two web unit and 16 browser tests passed including mobile save feedback.

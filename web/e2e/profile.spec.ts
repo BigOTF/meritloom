@@ -45,6 +45,7 @@ test("edit, review, approve and retain a conflicting draft", async ({
   await expect(page.getByText(/Approved · Version 2/)).toBeVisible();
   await page.getByText("Review profile").click();
   await expect(page.getByText("Product designer")).toBeVisible();
+  await expect(page.locator("fieldset")).toHaveCSS("opacity", "1");
   await page.screenshot({ path: info.outputPath("dashboard.png") });
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
@@ -65,4 +66,36 @@ test("anonymous dashboard", async ({ page }) => {
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "Sign in",
   );
+});
+test("save progress stays on the action for a long mobile review", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/profile", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ body: "null", contentType: "application/json" });
+    await wait;
+    return route.fulfill({ status: 409, json: {} });
+  });
+  await page.goto("/dashboard/");
+  await page.getByText("Projects").click();
+  for (let i = 0; i < 4; i++) {
+    await page.getByText("Add entry").click();
+    await page
+      .getByLabel("Title or name")
+      .last()
+      .fill("Demo " + i);
+  }
+  await page.getByText("Review profile").click();
+  await expect(page.getByText("Save draft")).toBeInViewport();
+  await page.getByText("Save draft").click();
+  await expect(
+    page.getByRole("button", { name: "Saving draft…" }),
+  ).toBeDisabled();
+  release();
+  await expect(page.getByText("Save draft")).toBeEnabled();
 });

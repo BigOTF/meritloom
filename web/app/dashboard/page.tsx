@@ -5,7 +5,7 @@ import { Brand } from "../../components/Landing";
 import ProfileEditor from "../../components/ProfileEditor";
 import { api } from "../../lib/api";
 import type { components } from "../../lib/schema";
-import { CircleUserRound } from "lucide-react";
+import { CircleUserRound, Files, BriefcaseBusiness } from "lucide-react";
 
 export default function Dashboard() {
   const [profile, setProfile] = useState<
@@ -33,11 +33,23 @@ export default function Dashboard() {
   }, []);
   return (
     <main className="wrap">
-      <header className="bar">
+      <header className="bar deskBar">
         <Brand />
-        <Link href="/account/" className="action">
-          <CircleUserRound size={18} /> Account
-        </Link>
+        <nav aria-label="Workspace">
+          {profile !== undefined && (
+            <>
+              <Link href="/jobs/">
+                <BriefcaseBusiness size={17} /> Match a job
+              </Link>
+              <Link href="/editor/">
+                <Files size={17} /> My resumes
+              </Link>
+            </>
+          )}
+          <Link href="/account/" className="action">
+            <CircleUserRound size={18} /> Account
+          </Link>
+        </nav>
       </header>
       {error ? (
         <section className="panel">
@@ -52,15 +64,7 @@ export default function Dashboard() {
           Loading your profile…
         </div>
       ) : (
-        <>
-          <Link href="/jobs/" className="action primary">
-            Match a job
-          </Link>
-          <Link href="/editor/" className="action">
-            My resumes
-          </Link>
-          <ProfileEditor initial={profile} />
-        </>
+        <ProfileEditor initial={profile} />
       )}
     </main>
   );
