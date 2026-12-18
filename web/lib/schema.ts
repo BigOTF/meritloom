@@ -177,6 +177,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{doc}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest */
+        post: operations["suggest_api_documents__doc__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{doc}/evidence": {
         parameters: {
             query?: never;
@@ -753,6 +770,20 @@ export interface components {
             version: number;
             content: components["schemas"]["Content"];
         };
+        /** DraftRequest */
+        DraftRequest: {
+            /**
+             * Fact Id
+             * Format: uuid
+             */
+            fact_id: string;
+            /** Term */
+            term: string;
+            /** Version */
+            version: number;
+            /** Provider */
+            provider?: "auto" | null;
+        };
         /** Edit */
         Edit: {
             /** Version */
@@ -773,6 +804,8 @@ export interface components {
              * Format: uuid
              */
             request_id: string;
+            /** Replace Index */
+            replace_index?: number | null;
             /**
              * Fact Id
              * Format: uuid
@@ -1094,6 +1127,18 @@ export interface components {
             title: string;
             /** Provider */
             provider?: ("groq" | "gemini" | "auto") | null;
+        };
+        /** Suggestion */
+        Suggestion: {
+            /** Text */
+            text: string;
+            /** Replace Index */
+            replace_index?: number | null;
+            /**
+             * Assisted
+             * @default false
+             */
+            assisted: boolean;
         };
         /** Summary */
         Summary: {
@@ -1481,6 +1526,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Generated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_documents__doc__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"];
                 };
             };
             /** @description Validation Error */

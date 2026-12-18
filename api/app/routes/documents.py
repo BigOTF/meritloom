@@ -1,11 +1,14 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.agents.alignment import Alignment, optimize, rescore
+from app.agents.drafting import Choice, Suggestion, draft
 from app.agents.tailoring import tailor
 from app.repositories import documents
+from app.repositories.usage import Usage
 from app.routes import jobs, tailoring
 from app.routes.matching import retrieve
 from app.schemas.document import (
@@ -18,6 +21,7 @@ from app.schemas.document import (
     VersionInfo,
 )
 from app.security.session import DB, User, throttle
+from app.services.gateway import Gateway, permitted
 from app.services.glossary import Explanation, Term, lookup
 
 router = APIRouter(prefix="/api/documents")
@@ -96,7 +100,41 @@ def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Gener
     return Generated(**doc.model_dump(), alignment=report)
 
 
+class DraftRequest(BaseModel):
+    fact_id: UUID
+    term: str = Field(min_length=1, max_length=300)
+    version: int = Field(ge=1)
+    provider: Literal["auto"] | None = None
+
+
+@router.post("/{doc}/draft")
+def suggest(
+    doc: UUID, data: DraftRequest, user: User, db: DB, request: Request
+) -> Suggestion:
+    current = documents.get(db, user.id, doc)
+    if current.version != data.version:
+        raise HTTPException(409, "Refresh this document.")
+    job = jobs.read_job(current.job_id, user, db)
+    content = current.body.content
+    fact = next((f for f in content.facts if f.id == data.fact_id), None)
+    if (
+        not fact
+        or fact.section not in {"employment", "project", "skill", "achievement"}
+        or data.term not in rescore(job, current.baseline, content).missing
+    ):
+        raise HTTPException(422, "Choose a current entry and missing term.")
+
+    def choose(payload: str) -> Choice:
+        gateway = Gateway(request.app.state.settings, Usage(request.app.state.engine))
+        return gateway.generate(
+            user.id, "gap_draft", payload, permitted(data.provider), Choice
+        )
+
+    return draft(fact, data.term, choose if data.provider else None)
+
+
 class Evidence(Mutation):
+    replace_index: int | None = Field(default=None, ge=0)
     fact_id: UUID
     term: str = Field(min_length=1, max_length=300)
     answer: str = Field(min_length=8, max_length=450, pattern=r"^[^\r\n]+$")
@@ -115,12 +153,21 @@ def answer(doc: UUID, data: Evidence, user: User, db: DB) -> Generated:
         or data.term not in before.missing
     ):
         raise HTTPException(422, "Choose an existing entry and an open gap.")
-    details = "\n".join(filter(None, [fact.details, data.answer]))
+    if "[describe what you did and the result]" in data.answer:
+        raise HTTPException(422, "Complete the example first.")
+    lines = fact.details.splitlines()
+    if data.replace_index is not None:
+        if data.replace_index >= len(lines):
+            raise HTTPException(422, "Unknown line")
+        lines[data.replace_index] = data.answer
+    else:
+        lines.append(data.answer)
+    details = "\n".join(lines)
     if len(details) > 3000 or len(data.answer.split()) < 3:
         raise HTTPException(422, "Use one short example.")
     fact.details = details
     report = rescore(job, current.baseline, body.content)
-    if data.term not in report.strong:
+    if data.term not in report.strong or not set(before.strong).issubset(report.strong):
         raise HTTPException(422, "Include a confirmed example with the requested term.")
     saved = documents.save(db, user.id, doc, data, body)
     return Generated(**saved.model_dump(), alignment=report)

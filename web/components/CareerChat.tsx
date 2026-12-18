@@ -76,7 +76,13 @@ export default function CareerChat({
   const [error, fail] = useState("");
   const [result, show] = useState<S["Generated"]>();
   const [skipped, skip] = useState<string[]>([]);
+  const draftSequence = useRef(0);
+  const [drafting, setDrafting] = useState(false);
+  const [suggestion, setSuggestion] = useState<S["Suggestion"]>();
+  const [draftHint, hint] = useState("");
+
   const [answer, setAnswer] = useState("");
+  const incomplete = answer.includes("[describe what you did and the result]");
   const [entry, select] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -189,15 +195,79 @@ export default function CareerChat({
       wait(false);
     }
   }
+  function cancelDraft() {
+    draftSequence.current++;
+    setDrafting(false);
+    hint("");
+  }
+  async function requestDraft(id: string) {
+    if (!result || !gap || saving) return;
+    const sequence = ++draftSequence.current;
+    setDrafting(true);
+    hint("");
+    fail("");
+    try {
+      const res = await api.POST("/api/documents/{doc}/draft", {
+        params: { path: { doc: result.id } },
+        body: {
+          fact_id: id,
+          term: gap,
+          version: result.version,
+          provider: ai ? "auto" : null,
+        },
+      });
+      if (sequence !== draftSequence.current) return;
+      if (!res.data) throw Error();
+      setSuggestion(res.data);
+      setAnswer(res.data.text);
+    } catch {
+      if (sequence === draftSequence.current)
+        hint("Couldn’t draft a line. Try again or write your own.");
+    } finally {
+      if (sequence === draftSequence.current) setDrafting(false);
+    }
+  }
+  function chooseEntry(id: string) {
+    if (entry === id) return;
+    const manual = answer && answer !== suggestion?.text;
+    cancelDraft();
+    select(id);
+    setSuggestion(undefined);
+    fail("");
+    if (manual) {
+      hint("Your edits were kept. Check that they fit this entry.");
+      return;
+    }
+    setAnswer("");
+    void requestDraft(id);
+  }
   function resetAnswer() {
+    cancelDraft();
+    setSuggestion(undefined);
     setAnswer("");
     select("");
     fail("");
     evidenceRetry.current = null;
   }
   async function confirmEvidence() {
-    if (!result || !gap || !entry || !answer.trim() || saving) return;
-    const key = JSON.stringify([result.id, result.version, entry, gap, answer]);
+    if (
+      !result ||
+      !gap ||
+      !entry ||
+      !answer.trim() ||
+      incomplete ||
+      drafting ||
+      saving
+    )
+      return;
+    const key = JSON.stringify([
+      result.id,
+      result.version,
+      entry,
+      gap,
+      answer,
+      suggestion?.replace_index,
+    ]);
     if (evidenceRetry.current?.key !== key)
       evidenceRetry.current = { key, id: crypto.randomUUID() };
     setSaving(true);
@@ -210,6 +280,7 @@ export default function CareerChat({
           version: result.version,
           fact_id: entry,
           answer: answer.trim(),
+          replace_index: suggestion?.replace_index ?? null,
           term: gap,
         },
       });
@@ -345,8 +416,46 @@ export default function CareerChat({
                       <EntryPicker
                         entries={entries}
                         value={entry}
-                        select={select}
+                        select={chooseEntry}
                       />
+                      {entry && (
+                        <div className="draftTools">
+                          <span role="status">
+                            {drafting
+                              ? "Preparing your draft…"
+                              : draftHint ||
+                                (incomplete
+                                  ? "Replace the bracketed text with a real example, or skip this question."
+                                  : suggestion?.replace_index != null
+                                    ? suggestion.assisted
+                                      ? "AI selected this edit"
+                                      : "Suggested edit from your resume"
+                                    : "")}
+                          </span>
+                          {!drafting && !answer && (
+                            <button
+                              type="button"
+                              onClick={() => void requestDraft(entry)}
+                            >
+                              <Sparkles size={15} /> Draft for me
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {suggestion?.replace_index != null && (
+                        <details className="originalLine">
+                          <summary>Line this will replace</summary>
+                          <p>
+                            {
+                              entries
+                                .find((f) => f.id === entry)
+                                ?.details.split(/\r?\n/)[
+                                suggestion.replace_index
+                              ]
+                            }
+                          </p>
+                        </details>
+                      )}
                       <label>
                         Your resume line
                         <textarea
@@ -354,9 +463,10 @@ export default function CareerChat({
                           required
                           maxLength={450}
                           value={answer}
-                          onChange={(e) =>
-                            setAnswer(e.target.value.replace(/[\r\n]+/g, " "))
-                          }
+                          onChange={(e) => {
+                            cancelDraft();
+                            setAnswer(e.target.value.replace(/[\r\n]+/g, " "));
+                          }}
                           placeholder={"Describe your work using " + gap + "…"}
                         />
                       </label>
@@ -369,7 +479,9 @@ export default function CareerChat({
                         <button
                           className="primary action"
                           type="submit"
-                          disabled={!entry || !answer.trim()}
+                          disabled={
+                            !entry || !answer.trim() || drafting || incomplete
+                          }
                         >
                           {saving ? "Saving…" : "Confirm & rescore"}
                         </button>
@@ -471,7 +583,7 @@ export default function CareerChat({
                       disabled={busy}
                       onChange={(e) => enable(e.target.checked)}
                     />{" "}
-                    AI matching
+                    AI matching and draft selection
                   </label>
                   <button
                     aria-label="Send message"
@@ -484,7 +596,7 @@ export default function CareerChat({
               </div>
               <small>
                 {ai
-                  ? "Sending shares posting text and selected resume excerpts with Groq or Gemini. Remove private data first. Free services may use inputs for training."
+                  ? "Matching and drafting share posting text and selected resume excerpts with Groq or Gemini. Remove private data first. Free services may use inputs for training."
                   : "Your posting is saved with your copy. Matching stays on Meritloom."}
               </small>
             </form>

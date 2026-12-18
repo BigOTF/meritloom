@@ -1,4 +1,8 @@
 PROMPTS = {
+    "gap_draft": (
+        "gap_draft.v1",
+        "Choose the strongest accurate resume line for the requested term. Prefer concrete work and outcomes. Return its zero-based index only. Return -1 for ambiguous, misleading, negative or unrelated examples. Never create a claim.",
+    ),
     "tailoring": (
         "tailoring.v2",
         """You are an expert technical resume writer and ATS optimization specialist.

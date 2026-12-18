@@ -3,13 +3,13 @@ from uuid import uuid4
 from sqlalchemy import text
 
 
-def seed(c, guest=False):
+def seed(c, guest=False, fact=None):
     account = {"email": "doc@example.com", "password": "A1!synthetic document"}
     if not guest:
         c.post("/api/auth/register", json=account)
     content = {
         "contact": {"name": "Ada"},
-        "facts": [{"id": str(uuid4()), "section": "skill", "title": "JS"}],
+        "facts": [fact or {"id": str(uuid4()), "section": "skill", "title": "JS"}],
     }
     p = c.post("/api/profile", json=content).json()
     c.post("/api/profile/approve", json={"id": p["id"], "version": 1})
@@ -24,6 +24,43 @@ def seed(c, guest=False):
     assert doc.status_code == 201
     assert c.post("/api/documents", json=request).json() == doc.json()
     return account, doc.json()
+
+
+def test_confirm_draft(live):
+    c, _ = live
+    fact = {
+        "id": str(uuid4()),
+        "section": "employment",
+        "title": "Developer",
+        "details": "Designed user interfaces for checkout.",
+    }
+    _, base = seed(c, fact=fact)
+    doc = c.post(
+        "/api/documents/generate",
+        json={
+            "description": "UI required.",
+            "request_id": str(uuid4()),
+            "profile_id": base["profile_id"],
+            "revision": 1,
+        },
+    ).json()
+    path = "/api/documents/" + doc["id"]
+    data = {"fact_id": fact["id"], "version": 1, "term": "UI"}
+    draft = c.post(path + "/draft", json=data).json()
+    assert draft["text"] == "Designed user interfaces (UI) for checkout."
+    assert c.get(path).json()["version"] == 1
+    update = c.post(
+        path + "/evidence",
+        json=data
+        | {
+            "request_id": str(uuid4()),
+            "answer": draft["text"],
+            "replace_index": draft["replace_index"],
+        },
+    ).json()
+    assert update["body"]["content"]["facts"][0]["details"] == draft["text"]
+    assert update["alignment"]["after"] == 100
+    assert c.post(path + "/draft", json=data).status_code == 409
 
 
 def test_documents(live):

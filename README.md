@@ -194,3 +194,5 @@ Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency che
 ## Optional job term help
 
 Open the question’s definition to look up a recognized skill. Create an API key at [Tavily](https://app.tavily.com/) and set MERITLOOM_TAVILY_API_KEY in api/.env, then restart the backend. Keep paid overages disabled. Opening a new definition uses one basic search when configured, limited to 20 requests per account per 15 minutes. Only a recognized vocabulary term and fixed question leave the server. No resume, posting or answer is included. Common terms have local definitions when search is unavailable. Search text is guidance only and never enters the resume automatically.
+
+Selecting a resume entry requests an editable draft. Recognized equivalents can update an existing line. With AI matching enabled, the model can select a supported candidate through the gateway. When support is missing, complete the bracketed prompt or skip it. Nothing is saved until confirmation.

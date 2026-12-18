@@ -627,3 +627,32 @@
 .entryPanel p {
   padding: 12px;
 }
+.draftTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #08664f;
+  font-weight: 650;
+}
+.draftTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #beded3;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.originalLine {
+  border-left: 3px solid #8ac6b5;
+  padding-left: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.originalLine summary {
+  cursor: pointer;
+  font-weight: 700;
+}

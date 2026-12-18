@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26p.
+- Done — steps 0 through 26 and revisions 26a through 26q.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -225,7 +225,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Implement api/app/services/glossary.py lookup(term, key) with public vocabulary only, app/routes/documents.py, config/settings.py, .env.example, tests/test_glossary.py and README. Add web/components/GapHelp.tsx, CareerChat.tsx, app/dashboard/chat.css, lib/schema.ts and e2e/chat.spec.ts. Test offline definitions, mocked Tavily, invalid terms, keyboard selection, wrapping and dismissal.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26q. Draft gap answers for review when an entry is selected.
+  - Add api/app/agents/drafting.py draft(fact, term, choose) and routes/documents.py POST draft, prompts/registry.py and tests/test_drafting.py. Return only evidence-backed candidate lines or incomplete templates. Update web/components/CareerChat.tsx, app/dashboard/chat.css, lib/schema.ts, e2e/chat.spec.ts and README. Test unsupported terms, aliases, no autosave, consent, stale responses and confirmation.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Offer bounded drafts with optional AI candidate selection and require completion of unsupported terms. Replace the source line only on confirmation.
 
 - Only recognized terms reach Tavily. Local definitions work without credentials and external content stays outside resume claims.
 
@@ -368,3 +374,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26n. 64 API tests passed, 18 integrations skipped. Ruff, web lint and types, production build, two unit and 17 browser tests passed.
 - 2026-12-18 — Step 26o. Ruff, 65 offline tests with 19 integrations skipped, three live Neon document tests including PDF evidence, lint, types, two unit tests, build and 18 browser tests passed.
 - 2026-12-18 — Step 26p. Ruff, 67 API tests with 19 skipped, lint, types, two unit tests, build and 18 browser tests passed. Tavily mocked because no key configured.
+- 2026-12-18 — Step 26q. 69 offline tests passed with 19 skipped, plus uv run pytest --live-neon tests/test_documents.py in api/ passed all four tests. Ruff, lint, types, two unit tests and build passed. All 18 browser tests passed on rerun after a browser startup failure. Model selection tested with stubs.

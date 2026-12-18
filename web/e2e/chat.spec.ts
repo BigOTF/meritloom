@@ -169,8 +169,24 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await search.press("Escape");
   await expect(search).toBeHidden();
   await page.getByText("Choose a resume entry").click();
+  await page.route("**/api/documents/d/draft", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      provider: null,
+      term: "SQL",
+      fact_id: "role",
+    });
+    return r.fulfill({
+      json: {
+        text: "Used SQL to [describe what you did and the result].",
+        replace_index: null,
+        assisted: false,
+      },
+    });
+  });
   await search.fill("dev");
   await search.press("Enter");
+  await expect(page.getByLabel("Your resume line")).toHaveValue(/Used SQL/);
+  await expect(page.getByText("Confirm & rescore")).toBeDisabled();
   await page.getByLabel("Your resume line").fill(example);
   await page.getByText("Confirm & rescore").click();
   await expect(page.getByText("Where have you used Rust?")).toBeVisible();
