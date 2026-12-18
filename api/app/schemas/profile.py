@@ -1,4 +1,5 @@
-from typing import Annotated, Literal, Self
+import re
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
@@ -32,12 +33,41 @@ class Fact(Strict):
     ]
     title: Short = Field(min_length=1)
     organization: Short = ""
+    degree: Short = ""
     stack: str = Field(default="", max_length=500)
     start: Date | None = None
     end: Date | Literal["Present"] | None = None
     details: str = Field(default="", max_length=3000)
     source: Literal["manual", "resume", "interview"] = "manual"
     evidence: str | None = Field(default=None, max_length=3000)
+
+    @model_validator(mode="before")
+    @classmethod
+    def split_education(cls, value: Any) -> Any:
+        if not isinstance(value, dict) or value.get("section") != "education":
+            return value
+        if any(value.get(k) for k in ("organization", "degree", "start", "end")):
+            return value
+        title = value.get("title")
+        if not isinstance(title, str):
+            return value
+        match = re.fullmatch(
+            r"([^|]+)\|([^|]+)\|\s*([12]\d{3})\s*[-–—]\s*([12]\d{3})\s*", title
+        )
+        if not match:
+            return value
+        program, school, start, end = (part.strip() for part in match.groups())
+        degree, sep, name = program.partition(",")
+        if not program or not school or start > end:
+            return value
+        return dict(
+            value,
+            title=name.strip() or program,
+            degree=degree.strip() if sep and name.strip() else "",
+            organization=school,
+            start=start,
+            end=end,
+        )
 
     @model_validator(mode="after")
     def dates(self) -> Self:

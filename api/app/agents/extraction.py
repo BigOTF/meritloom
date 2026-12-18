@@ -237,6 +237,7 @@ def group_sections(lines: list[str]) -> list[Fact]:
         bullet = BULLET.match(line)
         continuation = previous and (
             section in {"goal", "employment"}
+            or (section == "education" and bullet)
             or (
                 section == "skill"
                 and not sep

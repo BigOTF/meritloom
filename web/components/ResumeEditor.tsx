@@ -478,7 +478,9 @@ export default function ResumeEditor({
                             : ""
                         }
                       >
-                        <strong>{f.title}</strong>
+                        <strong>
+                          {[f.degree, f.title].filter(Boolean).join(", ")}
+                        </strong>
                         <p>
                           {[
                             f.organization,

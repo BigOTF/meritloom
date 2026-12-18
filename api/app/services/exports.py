@@ -79,7 +79,7 @@ def blocks(body: Body) -> list[tuple[str, str]]:
             dates = " – ".join(filter(None, [fact.start, fact.end]))
             rows.extend(
                 [
-                    ("title", fact.title),
+                    ("title", ", ".join(filter(None, [fact.degree, fact.title]))),
                     ("info", " · ".join(filter(None, [fact.organization, dates]))),
                 ]
             )

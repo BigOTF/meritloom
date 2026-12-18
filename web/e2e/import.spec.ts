@@ -95,7 +95,7 @@ test("file upload opens local preview and replaces broken imports on explicit sa
     if (r.request().method() === "GET") return r.fulfill({ json: previous });
     writes++;
     const { content } = r.request().postDataJSON();
-    expect(content.facts[0].stack).toBe("React");
+    expect(content.facts[0].stack).toBe("React, Go, Rust");
     expect(content.facts.map((f: typeof job) => f.title)).toEqual([
       "Engineer",
       "Analyst",
@@ -128,6 +128,12 @@ test("file upload opens local preview and replaces broken imports on explicit sa
   ).toBeVisible();
   await page.getByRole("button", { name: "Remove SQL" }).first().click();
   await expect(page.getByRole("button", { name: "Remove SQL" })).toHaveCount(1);
+  await expect(page.locator(".profileBullets").first().locator("li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Add technology" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").fill("Go, Rust");
+  await dialog.getByRole("textbox").press("Enter");
+  await expect(dialog).toBeHidden();
   expect(writes).toBe(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.getByText("Save resume & continue").click();

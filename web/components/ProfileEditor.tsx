@@ -133,6 +133,7 @@ export default function ProfileEditor({
                 section: "skill",
                 details: "",
                 organization: "",
+                degree: "",
                 stack: "",
                 source: "manual",
               },
@@ -175,6 +176,7 @@ export default function ProfileEditor({
           title: "",
           details: "",
           organization: "",
+          degree: "",
           stack: "",
           source: "manual",
         },
@@ -451,7 +453,11 @@ export default function ProfileEditor({
                         ) : (
                           facts.map((f) => (
                             <article key={f.id}>
-                              <strong>{f.title || "Untitled entry"}</strong>
+                              <strong>
+                                {[f.degree, f.title]
+                                  .filter(Boolean)
+                                  .join(", ") || "Untitled entry"}
+                              </strong>
                               <p>
                                 {[
                                   f.organization,
@@ -461,7 +467,22 @@ export default function ProfileEditor({
                                   .join(" · ")}
                               </p>
                               {f.stack && stackField(f)}
-                              <p className="detail">{f.details}</p>
+                              {["employment", "project", "education"].includes(
+                                f.section,
+                              ) && f.details ? (
+                                <ul className="profileBullets">
+                                  {f.details
+                                    .split("\n")
+                                    .filter((line) => line.trim())
+                                    .map((line, i) => (
+                                      <li key={i}>
+                                        {line.replace(/^\s*[-•*]\s+/, "")}
+                                      </li>
+                                    ))}
+                                </ul>
+                              ) : (
+                                <p className="detail">{f.details}</p>
+                              )}
                               {f.evidence && (
                                 <details>
                                   <summary>
@@ -522,7 +543,9 @@ export default function ProfileEditor({
                               ? "Job title"
                               : section === "project"
                                 ? "Project name"
-                                : "Title or name"}
+                                : section === "education"
+                                  ? "Name"
+                                  : "Title or name"}
                             <input
                               required
                               placeholder={
@@ -539,10 +562,25 @@ export default function ProfileEditor({
                           </label>
                           {section !== "goal" && (
                             <>
+                              {section === "education" && (
+                                <label>
+                                  Degree
+                                  <input
+                                    maxLength={180}
+                                    value={f.degree ?? ""}
+                                    placeholder="e.g. B.Tech"
+                                    onChange={(e) =>
+                                      update(f.id, { degree: e.target.value })
+                                    }
+                                  />
+                                </label>
+                              )}
                               <label>
                                 {section === "employment"
                                   ? "Company"
-                                  : "Organization or school"}
+                                  : section === "education"
+                                    ? "School"
+                                    : "Organization or school"}
                                 <input
                                   maxLength={180}
                                   value={f.organization}
@@ -594,7 +632,9 @@ export default function ProfileEditor({
                           <label>
                             {section === "employment"
                               ? "Job description"
-                              : "Details"}
+                              : section === "education"
+                                ? "Achievements"
+                                : "Details"}
                             <textarea
                               className={
                                 section === "employment"

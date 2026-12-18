@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26l.
+- Done — steps 0 through 26 and revisions 26a through 26m.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -209,7 +209,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - api/app/prompts/registry.py, agents/{tailoring,alignment}.py, routes/documents.py, repositories/documents.py, tests/test_{alignment,documents}.py, web/lib/schema.ts, components/CareerChat.tsx, app/dashboard/chat.css, e2e/chat.spec.ts and README. optimize(job, baseline, ranked, include_summary) -> tuple[Content, Alignment] uses only approved evidence and up to three passes. Generated(Document) includes alignment, grouped terms, five priorities, questions, changes and trace. Test no evidence, missing summary, unsupported numbers, bullet counts, score, retries and PDF. In api/ run uv run pytest --live-neon tests/test_documents.py.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26m. Polish profile review and education import.
+  - Update api/app/schemas/profile.py Fact.split_education(value) for packed legacy titles, services/exports.py and tests/test_exports.py for degree round trips. Update web/components/{ProfileEditor,ProfileFields,Landing}.tsx, app/{globals.css,icon.svg}, lib/schema.ts and e2e/import.spec.ts. SkillField uses a stack dialog with cancel and multi-tag commit. Verify bullets, dates and edits.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Parse packed education on read only when separate fields are empty. Keep the original excerpt.
 
 - Use versioned job and ranking prompts with deterministic selection, editing, iteration and scoring. Require opt-in to derive a missing summary and keep its original view separate in ResumeEditor.
 
@@ -340,3 +346,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26j. 54 API tests passed and 18 skipped offline, two live Neon document tests passed. Both linters, formatting, contract, types, build, two web unit and 16 browser tests passed. Verified synthetic guest generation, PDF download and second download gate.
 - 2026-12-18 — Step 26k. 57 API passed, 18 skipped. Both linters, format, build, types, two unit and 17 browser tests passed.
 - 2026-12-18 — Step 26l. 61 API passed, 18 skipped offline. Two live document tests, 17 browser tests, two unit tests, contract, types, build and both linters passed. Verified supplied PDF locally against a synthetic job in both export formats.
+- 2026-12-18 — Step 26m. Ruff and 62 API tests passed with 18 integrations skipped. Web lint, types, two unit tests, export build and 17 browser tests passed.

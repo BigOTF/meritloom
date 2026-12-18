@@ -142,6 +142,7 @@ export function SkillField({
   onChange: (id: string | null, value: string) => void;
   stack?: boolean;
 }) {
+  const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const [active, edit] = useState<{ group: string; index: number }>();
@@ -171,6 +172,11 @@ export function SkillField({
       input.current?.setCustomValidity(message);
       return;
     }
+    if (stack && modal.current?.open && !parts.length) {
+      fail("Enter at least one technology.");
+      return;
+    }
+    modal.current?.close();
     if (row || value) onChange(row?.id ?? null, value);
     write("");
     edit(undefined);
@@ -188,7 +194,7 @@ export function SkillField({
       <div
         className="tokenBox"
         onClick={(e) => {
-          if (e.target === e.currentTarget) input.current?.focus();
+          if (!stack && e.target === e.currentTarget) input.current?.focus();
         }}
       >
         {groups.flatMap((row) =>
@@ -203,6 +209,7 @@ export function SkillField({
                 onClick={() => {
                   edit({ group: row.id, index });
                   write(tag);
+                  if (stack) modal.current?.showModal();
                   input.current?.focus();
                 }}
               >
@@ -221,38 +228,105 @@ export function SkillField({
             </span>
           )),
         )}
-        <input
-          ref={input}
-          id={id}
-          value={draft}
-          placeholder={stack ? "Add technology" : "Add a skill"}
-          aria-describedby={id + "-hint"}
-          onChange={(e) => {
-            const text = e.target.value;
-            fail("");
-            e.target.setCustomValidity("");
-            write(text);
-            if (text.endsWith(",") && splitTags(text).at(-1) === "")
-              commit(active?.group, active?.index, text);
-          }}
-          onBlur={finish}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === "Enter") {
-              e.preventDefault();
-              finish();
-            }
-            if (e.key === "Escape") {
-              edit(undefined);
-              write("");
+        {stack ? (
+          <>
+            <button
+              className="stackAdd"
+              type="button"
+              onClick={() => modal.current?.showModal()}
+            >
+              ＋ Add technology
+            </button>
+            <dialog
+              className="stackModal"
+              ref={modal}
+              aria-labelledby={id + "-heading"}
+              onClick={(e) => {
+                if (e.target === e.currentTarget) modal.current?.close();
+              }}
+              onClose={() => {
+                edit(undefined);
+                write("");
+                fail("");
+                input.current?.setCustomValidity("");
+              }}
+            >
+              <div>
+                <h3 id={id + "-heading"}>
+                  {active ? "Edit technology" : "Add technology"}
+                </h3>
+                <label htmlFor={id}>Technology stack</label>
+                <input
+                  id={id}
+                  ref={input}
+                  autoFocus
+                  placeholder="React, TypeScript, PostgreSQL"
+                  value={draft}
+                  onChange={(e) => {
+                    write(e.target.value);
+                    fail("");
+                    e.target.setCustomValidity("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      commit(active?.group, active?.index);
+                    }
+                  }}
+                />
+                <small>Separate technologies with commas.</small>
+                {error && <p role="alert">{error}</p>}
+                <footer>
+                  <button type="button" onClick={() => modal.current?.close()}>
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!draft.trim()}
+                    onClick={() => commit(active?.group, active?.index)}
+                  >
+                    {active ? "Save changes" : "Add to stack"}
+                  </button>
+                </footer>
+              </div>
+            </dialog>
+          </>
+        ) : (
+          <input
+            ref={input}
+            id={id}
+            value={draft}
+            placeholder={stack ? "Add technology" : "Add a skill"}
+            aria-describedby={id + "-hint"}
+            onChange={(e) => {
+              const text = e.target.value;
               fail("");
-              e.currentTarget.setCustomValidity("");
-            }
-          }}
-        />
+              e.target.setCustomValidity("");
+              write(text);
+              if (text.endsWith(",") && splitTags(text).at(-1) === "")
+                commit(active?.group, active?.index, text);
+            }}
+            onBlur={finish}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === "Enter") {
+                e.preventDefault();
+                finish();
+              }
+              if (e.key === "Escape") {
+                edit(undefined);
+                write("");
+                fail("");
+                e.currentTarget.setCustomValidity("");
+              }
+            }}
+          />
+        )}
       </div>
-      {error && <p role="alert">{error}</p>}
-      <small id={id + "-hint"}>Enter or comma to add · Select to edit</small>
+      {!stack && error && <p role="alert">{error}</p>}
+      {!stack && (
+        <small id={id + "-hint"}>Enter or comma to add · Select to edit</small>
+      )}
     </div>
   );
 }

@@ -16,16 +16,21 @@ export function Brand() {
   return (
     <Link className="brand" href="/">
       <svg
-        aria-hidden
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
         width="36"
-        height="34"
-        viewBox="0 0 36 34"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.6"
-        strokeLinejoin="round"
+        height="36"
+        viewBox="0 0 36 36"
       >
-        <path d="M2 31V4l16 20L34 4v27M9 31V15l9 12 9-12v16" />
+        <rect width="36" height="36" rx="10" fill="#00634f" />
+        <path
+          d="M7 27V9l11 13L29 9v18"
+          stroke="white"
+          fill="none"
+          strokeWidth="3.3"
+          strokeLinejoin="round"
+        />
+        <path fill="#9af6c7" d="M13 8h10l-5 6z" />
       </svg>
       Meritloom
     </Link>

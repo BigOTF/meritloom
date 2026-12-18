@@ -749,6 +749,11 @@ export interface components {
              */
             organization: string;
             /**
+             * Degree
+             * @default
+             */
+            degree: string;
+            /**
              * Stack
              * @default
              */

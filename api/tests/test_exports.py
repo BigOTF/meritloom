@@ -107,3 +107,27 @@ def test_summary_order(kind):
         < content.index("Product specialist")
         < content.index("Experience")
     )
+
+
+def test_education_fields():
+    fact = Fact(
+        id=uuid4(),
+        section="education",
+        title="BSc, Physics | Example College | 2018 – 2022",
+    )
+    assert (fact.degree, fact.title, fact.organization, fact.start, fact.end) == (
+        "BSc",
+        "Physics",
+        "Example College",
+        "2018",
+        "2022",
+    )
+    body = Body(
+        content=Content(contact=Contact(name="Example"), facts=[fact]),
+        template="classic",
+        rejected=[],
+    )
+    assert (
+        "BSc, Physics"
+        in PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
+    )
