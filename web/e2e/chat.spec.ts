@@ -45,7 +45,9 @@ test("role, posting, retry, tailored preview and original", async ({
           missing: [],
           groups: { Technology: ["JavaScript"] },
           priorities: ["Check accuracy"],
-          iterations: ["Rank approved evidence"],
+          iterations: [
+            { label: "Rank approved evidence", kept: true, score: 100 },
+          ],
           changes: ["Expanded JS"],
           questions: [],
         },
@@ -67,6 +69,8 @@ test("role, posting, retry, tailored preview and original", async ({
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".document")).toContainText("JavaScript (JS)");
+  await expect(page.getByText("1 matched · 0 missing")).toBeVisible();
+  await expect(page.getByText("+100 points")).toBeVisible();
   await page.getByText("ATS alignment").click();
   await expect(page.getByText("0 → 100/100")).toBeVisible();
   await expect(page.getByText("Strong matches")).toBeVisible();

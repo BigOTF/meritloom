@@ -136,7 +136,7 @@ Concept similarity uses binary cosine over case-folded word sets after removing 
 
 ## ATS alignment
 
-Generated resumes report literal keyword coverage out of 100. Each distinct extracted term counts once. A boundary-aware, case-insensitive match in a non-negated evidence clause earns one hit. Coverage is round(100 × hits / terms), unavailable without terms. Keyword groups are heuristic, and 95 is a stopping point for editing, never an ATS guarantee. The initial pass selects source bullets, a second favors distinct supported terms, and a third expands known abbreviations. Later passes are discarded without gains. Review edits against the original. The report describes the generated snapshot before subsequent manual edits.
+Generated resumes report literal keyword coverage out of 100. Each distinct recognized term counts once. A curated vocabulary and explicit named tools in requirement lists limit noise from recruiter notices. This can miss unfamiliar skills. Inspect the counted terms before relying on a score. A boundary-aware, case-insensitive match in a non-negated evidence clause earns one hit. Coverage is round(100 × hits / terms), unavailable without terms. Keyword groups are heuristic, and 95 is a stopping point for editing, never an ATS guarantee. The initial pass selects source bullets, a second favors distinct supported terms, and a third expands known abbreviations. The original is retained if the first pass loses coverage. Later passes are discarded without gains. Review edits against the original. The report describes the generated snapshot before subsequent manual edits.
 
 ## Tailoring boundaries
 

@@ -255,61 +255,11 @@ export default function CareerChat({
                   ? "I found no supported changes for this posting. Your original wording is intact."
                   : "Your tailored copy is ready. Review the changes or download it below."}
               </p>
-              {result.alignment && (
-                <details className="alignment">
-                  <summary>
-                    ATS alignment{" "}
-                    <b>
-                      {result.alignment.before ?? "—"} →{" "}
-                      {result.alignment.after === null
-                        ? "Unscored"
-                        : result.alignment.after + "/100"}
-                    </b>
-                  </summary>
-                  <p>
-                    {result.alignment.hits} of {result.alignment.total} distinct
-                    job terms appear in the tailored resume. The score is the
-                    percentage with literal evidence, rounded to a whole number.
-                    It estimates keyword coverage, not hiring odds.
-                  </p>
-                  <h3>Job keywords</h3>
-                  {Object.entries(result.alignment.groups).map(
-                    ([name, terms]) =>
-                      terms.length > 0 && (
-                        <p key={name}>
-                          <strong>{name}</strong> · {terms.join(", ")}
-                        </p>
-                      ),
-                  )}
-                  <h3>Strong matches</h3>
-                  <p>
-                    {result.alignment.strong.join(", ") || "No confirmed terms"}
-                  </p>
-                  <h3>Missing or weak</h3>
-                  <p>
-                    {result.alignment.missing.join(", ") ||
-                      "No additional terms identified"}
-                  </p>
-                  <h3>Priorities for review</h3>
-                  <ol>
-                    {result.alignment.priorities.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ol>
-                </details>
-              )}
+              {result.alignment && <Coverage report={result.alignment} />}
               <ResumeEditor initial={result} compact />
               {result.alignment && (
                 <div className="alignment">
-                  <h3>Rescore and changes</h3>
-                  {result.alignment.iterations.map((step) => (
-                    <p key={step}>{step}</p>
-                  ))}
-                  <ul>
-                    {result.alignment.changes.map((item, index) => (
-                      <li key={index}>{item}</li>
-                    ))}
-                  </ul>
+                  <Rescore report={result.alignment} />
                   {result.alignment.questions.length > 0 && (
                     <>
                       <h3>Can you fill these gaps?</h3>
@@ -399,5 +349,150 @@ export default function CareerChat({
         </motion.div>
       </section>
     </MotionConfig>
+  );
+}
+
+function Coverage({ report: r }: { report: S["Alignment"] }) {
+  return (
+    <section className="alignment scorePanel">
+      <div className="scoreTop">
+        <div
+          className="scoreDial"
+          style={{
+            background: `conic-gradient(#00765e ${r.after ?? 0}%, #dceae5 0)`,
+          }}
+        >
+          <span>
+            {r.after ?? "—"}
+            <small>/100</small>
+          </span>
+        </div>
+        <div>
+          <h3>Keyword coverage</h3>
+          {r.total ? (
+            <>
+              <strong>
+                {r.hits} matched · {r.total - r.hits} missing
+              </strong>
+              {(["Original", "Tailored"] as const).map((name, i) => (
+                <div key={name} className="scoreTrack">
+                  {name}
+                  <meter
+                    min={0}
+                    max={100}
+                    value={(i ? r.after : r.before) ?? 0}
+                    aria-label={name}
+                  />
+                  <b>{i ? r.after : r.before}%</b>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p>
+              No recognizable job terms. Include the job’s required skills to
+              get a score.
+            </p>
+          )}
+        </div>
+      </div>
+      <details>
+        <summary>
+          <span>ATS alignment</span>
+          <b>
+            {r.before ?? "—"} →{" "}
+            {r.after === null ? "Unscored" : r.after + "/100"}
+          </b>
+        </summary>
+        {r.total > 0 && (
+          <>
+            <p>
+              {r.hits} of {r.total} distinct terms matched in the generated
+              copy. Each counts equally. We round the percentage and exclude
+              negated statements. This measures wording, not hiring odds.
+            </p>
+            <div className="termKey">
+              <span>Strong matches</span>
+              <span>Missing or weak</span>
+            </div>
+            {Object.entries(r.groups).map(
+              ([name, terms]) =>
+                terms.length > 0 && (
+                  <div key={name}>
+                    <h3>{name}</h3>
+                    <div className="termRow">
+                      {terms.map((term) => {
+                        const hit = r.strong.includes(term);
+                        return (
+                          <span key={term} data-hit={hit}>
+                            <span aria-hidden>{hit ? "✓" : "−"}</span>
+                            <span className="sr-only">
+                              {hit ? "Matched" : "Missing"}
+                            </span>{" "}
+                            {term}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ),
+            )}
+            <h3>Priorities for review</h3>
+            <ol>
+              {r.priorities.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </>
+        )}
+      </details>
+    </section>
+  );
+}
+
+function Rescore({ report: r }: { report: S["Alignment"] }) {
+  const delta = (r.after ?? 0) - (r.before ?? 0);
+  return (
+    <>
+      <div className="scoreHeading">
+        <h3>Rescore and changes</h3>
+        <b>
+          {!r.total
+            ? "Unscored"
+            : delta === 0
+              ? "No change"
+              : (delta > 0 ? "+" : "") + delta + " points"}
+        </b>
+      </div>
+      {r.total > 0 && delta === 0 && (
+        <p>
+          Coverage stayed at {r.after}%. Reordering existing evidence alone
+          can’t increase the number of matched terms.
+        </p>
+      )}
+      <div className="attempts">
+        {r.iterations.map((pass, i) => (
+          <div key={pass.label}>
+            <span>{i + 1}</span>
+            <div>
+              <strong>{pass.label}</strong>
+              <small>{pass.kept ? "Kept" : "Previous version retained"}</small>
+            </div>
+            <b>{pass.score === null ? "—" : pass.score + "%"}</b>
+          </div>
+        ))}
+      </div>
+      {r.changes.length > 0 ? (
+        <details>
+          <summary>Review changes ({r.changes.length})</summary>
+          <ul>
+            {r.changes.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <p>Your original content was retained.</p>
+      )}
+    </>
   );
 }

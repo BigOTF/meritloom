@@ -518,9 +518,18 @@ export interface components {
             /** Changes */
             changes: string[];
             /** Iterations */
-            iterations: string[];
+            iterations: components["schemas"]["Attempt"][];
             /** Questions */
             questions: string[];
+        };
+        /** Attempt */
+        Attempt: {
+            /** Label */
+            label: string;
+            /** Score */
+            score: number | null;
+            /** Kept */
+            kept: boolean;
         };
         /** Body */
         Body: {

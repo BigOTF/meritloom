@@ -12,15 +12,30 @@ from app.schemas.profile import Content, Fact
 
 GROUPS = {
     "Leadership": r"leadership|lead|manage|mentor|coach|supervise|collaboration|stakeholders?",
-    "Data & metrics": r"metrics?|analytics|data|sql|reporting|performance|kpis?|experiments?|dashboards?",
-    "Product": r"product|design|ux|ui|accessibility|roadmap|customer|usability|conversion|research",
+    "Data & metrics": r"metrics?|analytics|data analysis|data science|sql|reporting|performance|kpis?|experiments?|dashboards?",
+    "Product": r"product design|design systems?|ux|ui|accessibility|roadmap|customer research|usability|conversion|research",
     "Domain": r"fintech|insurance|banking|payments|healthcare|e-commerce|retail|education|saas|marketplace|security|finance",
-    "Technology": r"python|typescript|javascript|react(?:\.js)?|next\.js|node\.js|aws|docker|git|apis?|java|go|html|css|ai|ml|llms?|rag|postgresql|kubernetes|azure|figma|excel|rust|c\+\+|c#",
+    "Technology": r"responsive|frontend architecture|tailwind(?: css)?|graphql|angular|vue|redis|mongodb|fastapi|django|linux|agile|scrum|testing|python|typescript|javascript|react(?:\.js)?|next\.js|node\.js|aws|docker|git|apis?|java|go|html|css|ai|ml|llms?|rag|postgresql|kubernetes|azure|figma|excel|rust|c\+\+|c#",
 }
 PATTERNS = {
     k: re.compile(r"(?<![\w+#])(?:" + v + r")(?![\w+#])", re.IGNORECASE)
     for k, v in GROUPS.items()
 }
+
+
+NOTICE = re.compile(
+    r"\b(?:committed to diversity|equal opportunit(?:y|ies)|rates of pay|"
+    r"equivalent qualifications|more or less experience can apply|"
+    r"employment agency|wish to apply|privacy (?:notice|policy)|"
+    r"data protection notice|reasonable accommodations?|non-discrimination)\b",
+    re.IGNORECASE,
+)
+
+
+class Attempt(BaseModel):
+    label: str
+    score: int | None
+    kept: bool
 
 
 class Alignment(BaseModel):
@@ -33,7 +48,7 @@ class Alignment(BaseModel):
     missing: list[str]
     priorities: list[str]
     changes: list[str]
-    iterations: list[str]
+    iterations: list[Attempt]
     questions: list[str]
 
 
@@ -41,17 +56,42 @@ def keywords(job: Job) -> dict[str, list[str]]:
     groups = {name: [] for name in GROUPS}
     seen = set()
     for req in sorted(job.requirements, key=lambda item: item.kind != "required"):
-        raw = req.term.strip()
+        notice = NOTICE.search(req.excerpt)
+        term_text = req.term
+        if notice:
+            offset = req.excerpt.find(req.term)
+            if offset < 0 or offset >= notice.start():
+                continue
+            term_text = req.term[: notice.start() - offset]
+        raw = re.sub(
+            r"(?<=[a-z])(?=Experience|Hybrid|Requirements|Responsibilities)",
+            " ",
+            term_text.strip(),
+        )
         matches = [
             (name, m[0]) for name, rx in PATTERNS.items() for m in rx.finditer(raw)
         ]
-        if not matches and len(raw.split()) <= 6:
-            matches = [
-                (
-                    "Technology" if req.kind in ("preferred", "required") else "Domain",
-                    raw,
-                )
-            ]
+        # Keep unfamiliar named tools in explicit skill lists, never arbitrary prose.
+        if (
+            not matches
+            and req.kind in {"required", "preferred"}
+            and re.fullmatch(r"[A-Z][A-Za-z0-9.+#-]{1,32}", raw)
+            and raw.lower()
+            not in {
+                "qualifications",
+                "training",
+                "inclusion",
+                "diversity",
+                "equity",
+                "experience",
+                "skills",
+                "disclose",
+                "requirements",
+                "preferred",
+                "required",
+            }
+        ):
+            matches = [("Technology", raw)]
         for name, term in matches:
             if term and term.casefold() not in seen and len(seen) < 70:
                 seen.add(term.casefold())
@@ -70,7 +110,9 @@ def coverage(content: Content, terms: list[str]) -> list[str]:
         line
         for f in content.facts
         if f.section != "goal" or summary(f)
-        for line in re.split(r"[;\n]|\.\s+", f"{f.title}\n{f.details}\n{f.stack}")
+        for line in re.split(
+            r"[;\n]|\.\s+", f"{f.degree}\n{f.title}\n{f.details}\n{f.stack}"
+        )
         if line and not NEGATIVE.search(line)
     ]
     return [term for term in terms if any(contains(line, term) for line in clauses)]
@@ -211,7 +253,7 @@ def optimize(
                         ),
                     )
         matched = coverage(trial, terms)
-        accepted = step == 1 or len(matched) > len(hits)
+        accepted = len(matched) > len(hits) or (step == 1 and len(matched) == len(hits))
         if accepted:
             best, hits = trial, matched
         label = [
@@ -219,10 +261,7 @@ def optimize(
             "Diversify bullet coverage",
             "Expand supported abbreviations",
         ][step - 1]
-        notes.append(
-            f"{label} · {score(matched) if terms else 'unscored'}"
-            + ("" if accepted else " (no gain, discarded)")
-        )
+        notes.append(Attempt(label=label, score=score(matched), kept=accepted))
         if not terms or (score(hits) or 0) >= 95:
             break
     gaps = [t for t in terms if t not in hits]
@@ -269,8 +308,8 @@ def optimize(
         total=len(terms),
         hits=len(hits),
         groups=groups,
-        strong=hits[:15],
-        missing=gaps[:15],
+        strong=hits,
+        missing=gaps,
         priorities=priorities[:5],
         changes=changes,
         iterations=notes,

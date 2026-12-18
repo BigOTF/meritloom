@@ -71,3 +71,33 @@ def test_recover_supported_terms():
     updated, report = generate("TypeScript required. CSS required.", [skill])
     assert report.before == 50 and report.after == 100
     assert "TypeScript (TS)" in updated.facts[0].title
+
+
+def test_notices_and_glued_headings():
+    facts = [Fact(id=uuid4(), section="skill", title="TypeScript, Figma")]
+    _, report = generate(
+        "Required skills: TypeScript, Figma, responsive, best practicesExperience contributing to frontend architecture, engineering cultureHybrid working. "
+        "We are committed to diversity, equity, inclusion. Rates of pay, qualifications, training. "
+        "If you wish to apply, disclose data. We are an employment agency for permanent positions.",
+        facts,
+    )
+    assert report.total == 4
+    assert report.before == report.after == 50
+    assert report.missing == ["responsive", "frontend architecture"]
+    assert [p.kept for p in report.iterations] == [True, False, False]
+    _, empty = generate("Rates of pay, training. Equal opportunity employer.", facts)
+    assert empty.after is None
+
+
+def test_never_drop_coverage_for_bullet_limit():
+    role = Fact(
+        id=uuid4(),
+        section="employment",
+        title="Engineer",
+        details="React.\nSQL.\nPython.\nJava.\nFigma.\nRust.\nExcel.",
+    )
+    _, report = generate(
+        "Required skills: React, SQL, Python, Java, Figma, Rust, Excel", [role]
+    )
+    assert report.before == report.after == 100
+    assert not report.iterations[0].kept

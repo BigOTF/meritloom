@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26m.
+- Done — steps 0 through 26 and revisions 26a through 26n.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -213,7 +213,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Update api/app/schemas/profile.py Fact.split_education(value) for packed legacy titles, services/exports.py and tests/test_exports.py for degree round trips. Update web/components/{ProfileEditor,ProfileFields,Landing}.tsx, app/{globals.css,icon.svg}, lib/schema.ts and e2e/import.spec.ts. SkillField uses a stack dialog with cancel and multi-tag commit. Verify bullets, dates and edits.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26n. Clean up ATS keyword coverage and visualize rescore results.
+  - Update api/app/agents/alignment.py keywords(job) and optimize(job, baseline, ranked, include_summary), tests/test_alignment.py, README.md and web/components/CareerChat.tsx, app/dashboard/chat.css, e2e/chat.spec.ts. Use grouped terms and per-pass scores, filter hiring notices and test unchanged, missing and improved coverage with narrow layouts.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Keep all counted terms inspectable and never accept a lower coverage trial. A flat score can still reflect reordered evidence.
 
 - Parse packed education on read only when separate fields are empty. Keep the original excerpt.
 
@@ -347,3 +353,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26k. 57 API passed, 18 skipped. Both linters, format, build, types, two unit and 17 browser tests passed.
 - 2026-12-18 — Step 26l. 61 API passed, 18 skipped offline. Two live document tests, 17 browser tests, two unit tests, contract, types, build and both linters passed. Verified supplied PDF locally against a synthetic job in both export formats.
 - 2026-12-18 — Step 26m. Ruff and 62 API tests passed with 18 integrations skipped. Web lint, types, two unit tests, export build and 17 browser tests passed.
+- 2026-12-18 — Step 26n. 64 API tests passed, 18 integrations skipped. Ruff, web lint and types, production build, two unit and 17 browser tests passed.

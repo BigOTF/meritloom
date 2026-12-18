@@ -293,3 +293,142 @@
 .summaryChoice input {
   accent-color: #066b4c;
 }
+.scorePanel {
+  background: linear-gradient(145deg, #f1fbf6, white 75%);
+}
+.scoreTop,
+.scoreHeading,
+.scoreTrack,
+.termKey,
+.termRow,
+.attempts > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scoreTop {
+  gap: clamp(12px, 4vw, 28px);
+  padding: 6px 0 16px;
+  border-bottom: 1px solid #d7e6e1;
+  margin-bottom: 12px;
+}
+.scoreTop > div:last-child,
+.attempts > div > div {
+  flex: 1;
+  min-width: 0;
+}
+.scoreDial {
+  width: clamp(70px, 16vw, 108px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 7px;
+  flex-shrink: 0;
+}
+.scoreDial > span {
+  background: white;
+  border-radius: 50%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #00644e;
+}
+.scoreDial small,
+.attempts small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #526862;
+}
+.alignment .scoreTop h3,
+.alignment .scoreHeading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.scoreTrack {
+  font-size: 12px;
+  margin-top: 6px;
+  gap: 6px;
+}
+.scoreTrack meter {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+.scoreTrack meter::-webkit-meter-optimum-value {
+  background: #00765e;
+}
+.scoreTrack:first-of-type meter::-webkit-meter-optimum-value {
+  background: #72938d;
+}
+.scoreHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.termKey,
+.termRow {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.termKey span,
+.termRow > span,
+.scoreHeading b,
+.attempts > div > span {
+  padding: 5px 10px;
+  font-size: 13px;
+  border-radius: 18px;
+  color: #006047;
+  background: #def6ea;
+  overflow-wrap: anywhere;
+}
+.termKey span:last-child,
+.termRow > span[data-hit="false"] {
+  background: #fff1dc;
+  color: #854615;
+}
+.attempts {
+  margin: 14px 0;
+  background: #f5f9f7;
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.attempts > div {
+  padding: 12px 0;
+}
+.attempts > div + div {
+  border-top: 1px solid #dae7e0;
+}
+.attempts b {
+  color: #006047;
+}
+.alignment details summary {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+.alignment details[open] summary:after {
+  content: "−";
+}
+.alignment li + li {
+  margin-top: 6px;
+}
+@media (max-width: 480px) {
+  .alignment {
+    padding: 12px;
+  }
+  .scoreTop {
+    flex-wrap: wrap;
+  }
+  .scoreTrack {
+    font-size: 11px;
+  }
+  .scoreTop > div:last-child {
+    min-width: 135px;
+  }
+}
