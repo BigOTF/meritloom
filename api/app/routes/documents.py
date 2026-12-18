@@ -17,9 +17,18 @@ from app.schemas.document import (
     Summary,
     VersionInfo,
 )
-from app.security.session import DB, User
+from app.security.session import DB, User, throttle
+from app.services.glossary import Explanation, Term, lookup
 
 router = APIRouter(prefix="/api/documents")
+
+
+@router.post("/explain")
+def explain(data: Term, user: User, request: Request) -> Explanation:
+    key = request.app.state.settings.tavily_api_key
+    if key:
+        throttle(request, "glossary:" + str(user.id), 20)
+    return lookup(data.term, key)
 
 
 class Generated(Document):

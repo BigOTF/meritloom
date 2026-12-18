@@ -140,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain */
+        post: operations["explain_api_documents_explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/generate": {
         parameters: {
             query?: never;
@@ -766,6 +783,13 @@ export interface components {
             /** Answer */
             answer: string;
         };
+        /** Explanation */
+        Explanation: {
+            /** Meaning */
+            meaning: string;
+            /** Source */
+            source?: string | null;
+        };
         /** Extraction */
         Extraction: {
             contact: components["schemas"]["Contact"];
@@ -1127,6 +1151,11 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** Term */
+        Term: {
+            /** Term */
+            term: string;
+        };
         /** Turn */
         Turn: {
             /**
@@ -1387,6 +1416,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_api_documents_explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Term"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Explanation"];
+                };
             };
             /** @description Validation Error */
             422: {

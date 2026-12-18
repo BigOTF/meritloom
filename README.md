@@ -190,3 +190,7 @@ Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the iso
 Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency checks. Audit results describe known advisories at the time of each run.
 
 [Resume import](docs/import.png) · [Desktop conversation](docs/chat.png) · [Mobile conversation](docs/chat-mobile.png)
+
+## Optional job term help
+
+Open the question’s definition to look up a recognized skill. Create an API key at [Tavily](https://app.tavily.com/) and set MERITLOOM_TAVILY_API_KEY in api/.env, then restart the backend. Keep paid overages disabled. Opening a new definition uses one basic search when configured, limited to 20 requests per account per 15 minutes. Only a recognized vocabulary term and fixed question leave the server. No resume, posting or answer is included. Common terms have local definitions when search is unavailable. Search text is guidance only and never enters the resume automatically.

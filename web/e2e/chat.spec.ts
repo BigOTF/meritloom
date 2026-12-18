@@ -149,7 +149,28 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await box.press("Enter");
   await expect(page.getByText("Where have you used SQL?")).toBeVisible();
   await expect(page.getByText("Download PDF")).toHaveCount(0);
-  await page.getByRole("combobox").selectOption("role");
+  await page.route("**/api/documents/explain", (r) => {
+    expect(r.request().postDataJSON()).toEqual({ term: "SQL" });
+    return r.fulfill({
+      json: {
+        meaning: "SQL is a language for databases.",
+        source: "https://example.org/guide",
+      },
+    });
+  });
+  await page.getByText("What does SQL mean?").click();
+  await expect(
+    page.getByText("SQL is a language for databases."),
+  ).toBeVisible();
+  await page.getByText("Choose a resume entry").click();
+  const search = page.getByRole("combobox");
+  await search.fill("unknown");
+  await expect(page.getByText(/No entries found/)).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toBeHidden();
+  await page.getByText("Choose a resume entry").click();
+  await search.fill("dev");
+  await search.press("Enter");
   await page.getByLabel("Your resume line").fill(example);
   await page.getByText("Confirm & rescore").click();
   await expect(page.getByText("Where have you used Rust?")).toBeVisible();

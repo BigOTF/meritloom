@@ -9,6 +9,7 @@ class Settings(BaseSettings):
         env_prefix="MERITLOOM_", env_file=".env", hide_input_in_errors=True
     )
     environment: Literal["development", "test", "production"] = "development"
+    tavily_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     staging: bool = False

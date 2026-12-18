@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import type { components } from "../lib/schema";
+import { Definition, EntryPicker } from "./GapHelp";
 import ResumeEditor from "./ResumeEditor";
 type S = components["schemas"];
 
@@ -330,11 +331,8 @@ export default function CareerChat({
                     <div>
                       <small>Check your experience</small>
                       <h2>Where have you used {gap}?</h2>
-                      <p>
-                        I couldn’t find this term in your draft. What did you do
-                        with it, and what was the result? Mention any other
-                        relevant skills in the same answer.
-                      </p>
+                      <p>What did you do, and what changed as a result?</p>
+                      <Definition term={gap} />
                     </div>
                   </div>
                   <form
@@ -344,25 +342,11 @@ export default function CareerChat({
                     }}
                   >
                     <fieldset disabled={saving}>
-                      <label>
-                        Where should this go?
-                        <select
-                          value={entry}
-                          required
-                          onChange={(e) => select(e.target.value)}
-                        >
-                          <option value="">
-                            Choose a role, project, achievement or skill
-                          </option>
-                          {entries.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {[f.title, f.organization, f.start]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <EntryPicker
+                        entries={entries}
+                        value={entry}
+                        select={select}
+                      />
                       <label>
                         Your resume line
                         <textarea
