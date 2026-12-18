@@ -1,4 +1,24 @@
 import { expect, test } from "@playwright/test";
+test("workspace loading state is announced without a text bar", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/profile", async (route) => {
+    await wait;
+    return route.fulfill({ body: "null", contentType: "application/json" });
+  });
+  await page.goto("/dashboard/");
+  await expect(page.locator(".profileLoader")).toHaveAttribute(
+    "role",
+    "status",
+  );
+  await expect(page.locator(".profileLoader i")).toHaveCount(4);
+  release();
+  await expect(page.locator(".profileLoader")).toHaveCount(0);
+});
 import type { components } from "../lib/schema";
 type Profile = components["schemas"]["Profile"];
 test("edit, review, approve and retain a conflicting draft", async ({

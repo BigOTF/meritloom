@@ -237,7 +237,11 @@ def group_sections(lines: list[str]) -> list[Fact]:
         bullet = BULLET.match(line)
         continuation = previous and (
             section in {"goal", "employment"}
-            or (section == "skill" and not sep and previous[-1].endswith(","))
+            or (
+                section == "skill"
+                and not sep
+                and (previous[-1].endswith(",") or ":" in previous[0])
+            )
             or (
                 section == "project"
                 and (
@@ -270,6 +274,9 @@ def group_sections(lines: list[str]) -> list[Fact]:
                 if link.strip():
                     details.append(link.strip())
             details.extend(block[1:])
+        if kind == "skill" and len(title) > 180:
+            title = "Skills"
+            details = [" ".join(block)]
         if len(title) > 180 or not title.strip():
             title = kind.capitalize()
             details = block

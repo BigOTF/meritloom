@@ -47,10 +47,34 @@ def blocks(body: Body) -> list[tuple[str, str]]:
             " · ".join(filter(None, [contact.email, contact.phone, contact.location])),
         ),
     ]
-    for key in dict.fromkeys(f.section for f in body.content.facts):
+    facts = body.content.facts
+    summaries = [
+        f
+        for f in facts
+        if f.section == "goal"
+        and f.title.casefold() in {"summary", "professional summary"}
+        and f.details
+    ]
+    if summaries:
+        rows.append(("section", "Summary"))
+        rows.extend(("info", f.details) for f in summaries)
+    remaining = [f for f in facts if f not in summaries]
+    for key in dict.fromkeys(f.section for f in remaining):
         rows.append(("section", HEADINGS[key]))
-        for fact in body.content.facts:
+        for fact in remaining:
             if fact.section != key:
+                continue
+            if key == "skill":
+                rows.append(
+                    (
+                        "info",
+                        fact.details
+                        if fact.title == "Skills" and fact.details
+                        else fact.title,
+                    )
+                )
+                if fact.details and fact.title != "Skills":
+                    rows.append(("info", fact.details))
                 continue
             dates = " – ".join(filter(None, [fact.start, fact.end]))
             rows.extend(

@@ -18,6 +18,13 @@ export default function ResumeEditor({
   const { facts, contact } = body.content;
   const sections = Array.from(new Set(facts.map((f) => f.section)));
   const displayed = original ? doc.baseline : body.content;
+  const summaries = displayed.facts.filter(
+    (f) =>
+      f.section === "goal" &&
+      /^(professional )?summary$/i.test(f.title) &&
+      f.details,
+  );
+  const remaining = displayed.facts.filter((f) => !summaries.includes(f));
   const locked = d.busy || d.dirty || !!d.issue;
   const [exportError, setExportError] = useState("");
   const [gate, setGate] = useState(false);
@@ -424,63 +431,74 @@ export default function ResumeEditor({
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            {Array.from(new Set(displayed.facts.map((f) => f.section))).map(
-              (key) => (
-                <section key={key}>
-                  <h3>
-                    {
-                      {
-                        employment: "Experience",
-                        skill: "Skills",
-                        project: "Projects",
-                        goal: "Profile",
-                        education: "Education",
-                        certification: "Certifications",
-                        achievement: "Achievements",
-                      }[key]
-                    }
-                  </h3>
-                  {displayed.facts
-                    .filter((f) => f.section === key)
-                    .map((f) => {
-                      const base = doc.baseline.facts.find(
-                        (o) => o.id === f.id,
-                      );
-                      return (
-                        <div
-                          key={f.id}
-                          className={
-                            base &&
-                            (base.title !== f.title ||
-                              base.details !== f.details)
-                              ? "edited"
-                              : ""
-                          }
-                        >
-                          <strong>{f.title}</strong>
-                          <p>
-                            {[
-                              f.organization,
-                              [f.start, f.end].filter(Boolean).join(" – "),
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
-                          {f.stack && <p>Technologies: {f.stack}</p>}
-                          <ul>
-                            {f.details
-                              .split("\n")
-                              .filter(Boolean)
-                              .map((line, j) => (
-                                <li key={j}>{line}</li>
-                              ))}
-                          </ul>
-                        </div>
-                      );
-                    })}
-                </section>
-              ),
+            {!!summaries.length && (
+              <section>
+                <h3>Summary</h3>
+                {summaries.map((f) => (
+                  <p key={f.id}>{f.details}</p>
+                ))}
+              </section>
             )}
+            {Array.from(new Set(remaining.map((f) => f.section))).map((key) => (
+              <section key={key}>
+                <h3>
+                  {
+                    {
+                      employment: "Experience",
+                      skill: "Skills",
+                      project: "Projects",
+                      goal: "Profile",
+                      education: "Education",
+                      certification: "Certifications",
+                      achievement: "Achievements",
+                    }[key]
+                  }
+                </h3>
+                {remaining
+                  .filter((f) => f.section === key)
+                  .map((f) => {
+                    if (f.section === "skill")
+                      return (
+                        <p key={f.id}>
+                          {f.title === "Skills" && f.details
+                            ? f.details
+                            : [f.title, f.details].filter(Boolean).join(" ")}
+                        </p>
+                      );
+                    const base = doc.baseline.facts.find((o) => o.id === f.id);
+                    return (
+                      <div
+                        key={f.id}
+                        className={
+                          base &&
+                          (base.title !== f.title || base.details !== f.details)
+                            ? "edited"
+                            : ""
+                        }
+                      >
+                        <strong>{f.title}</strong>
+                        <p>
+                          {[
+                            f.organization,
+                            [f.start, f.end].filter(Boolean).join(" – "),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                        {f.stack && <p>Technologies: {f.stack}</p>}
+                        <ul>
+                          {f.details
+                            .split("\n")
+                            .filter(Boolean)
+                            .map((line, j) => (
+                              <li key={j}>{line}</li>
+                            ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+              </section>
+            ))}
           </article>
         </section>
       </div>

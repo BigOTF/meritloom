@@ -13,9 +13,15 @@ test("import requires review before saving", async ({ page }, info) => {
           {
             id: "a",
             section: "skill",
-            title: "Python",
+            title: "Languages: Python",
             source: "resume",
             evidence: "Python",
+          },
+          {
+            id: "tools",
+            section: "skill",
+            title: "AI: Tools (Alpha, Beta), RAG",
+            source: "resume",
           },
         ],
       },
@@ -37,6 +43,10 @@ test("import requires review before saving", async ({ page }, info) => {
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.getByRole("button", { name: "Preview resume" }).click();
   await expect(page.getByText("Resume preview")).toBeVisible();
+  await expect(page.getByPlaceholder("Add a skill")).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Remove Tools (Alpha, Beta)" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Skills/ }).click();
   await page.getByRole("button", { name: "Edit Python", exact: true }).click();
   const skill = page.getByPlaceholder("Add a skill");
@@ -85,6 +95,7 @@ test("file upload opens local preview and replaces broken imports on explicit sa
     if (r.request().method() === "GET") return r.fulfill({ json: previous });
     writes++;
     const { content } = r.request().postDataJSON();
+    expect(content.facts[0].stack).toBe("React");
     expect(content.facts.map((f: typeof job) => f.title)).toEqual([
       "Engineer",
       "Analyst",
@@ -105,16 +116,18 @@ test("file upload opens local preview and replaces broken imports on explicit sa
     return r.fulfill({ json: { contact, facts: [job] } });
   });
   await page.goto("/import/");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "Synthetic.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "Synthetic.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF"),
+  });
   await expect(page.getByText("Resume preview")).toBeVisible();
   await expect(page.getByText("Bad fragment")).toHaveCount(0);
-  await expect(page.getByText(/React, SQL/).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Remove React" }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Remove SQL" }).first().click();
+  await expect(page.getByRole("button", { name: "Remove SQL" })).toHaveCount(1);
   expect(writes).toBe(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.getByText("Save resume & continue").click();

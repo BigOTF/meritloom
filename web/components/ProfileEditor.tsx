@@ -110,6 +110,59 @@ export default function ProfileEditor({
       facts: data.facts.map((f) => (f.id === id ? { ...f, ...changes } : f)),
     });
   }
+  const skills = data.facts.filter((f) => f.section === "skill");
+  const skillsField = (
+    <SkillField
+      items={skills.map((f) => ({
+        id: f.id,
+        value: f.title === "Skills" && f.details ? f.details : f.title,
+      }))}
+      onChange={(id, value) => {
+        if (!id) {
+          if (data.facts.length >= 150) {
+            setError("You have reached 150 entries.");
+            return;
+          }
+          setData({
+            ...data,
+            facts: [
+              ...data.facts,
+              {
+                id: crypto.randomUUID(),
+                title: value,
+                section: "skill",
+                details: "",
+                organization: "",
+                stack: "",
+                source: "manual",
+              },
+            ],
+          });
+          return;
+        }
+        if (!value) {
+          setData({ ...data, facts: data.facts.filter((f) => f.id !== id) });
+          return;
+        }
+        const fact = skills.find((f) => f.id === id);
+        update(
+          id,
+          fact?.title === "Skills" && fact.details
+            ? { details: value }
+            : { title: value },
+        );
+      }}
+    />
+  );
+  function stackField(f: Fact) {
+    return (
+      <SkillField
+        stack
+        items={[{ id: f.id, value: f.stack ?? "" }]}
+        onChange={(_, stack) => update(f.id, { stack })}
+      />
+    );
+  }
   function add() {
     if (section === "contact") return;
     setData({
@@ -377,35 +430,51 @@ export default function ProfileEditor({
                           <Icon size={19} />
                           {label}
                         </h3>
-                        {facts.map((f) => (
-                          <article key={f.id}>
-                            <strong>{f.title || "Untitled entry"}</strong>
-                            <p>
-                              {[
-                                f.organization,
-                                [f.start, f.end].filter(Boolean).join(" – "),
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </p>
-                            {f.stack && (
-                              <p className="stackLine">
-                                <b>Technology stack</b> {f.stack}
-                              </p>
-                            )}
-                            <p className="detail">{f.details}</p>
-                            {f.evidence && (
+                        {key === "skill" ? (
+                          <>
+                            {skillsField}
+                            {skills.some((f) => f.evidence) && (
                               <details>
                                 <summary>
-                                  <FileText size={14} />
-                                  Original excerpt
+                                  <FileText size={14} /> Original skill excerpts{" "}
                                   <ChevronDown size={14} />
                                 </summary>
-                                {f.evidence}
+                                {skills.map(
+                                  (f) =>
+                                    f.evidence && (
+                                      <p key={f.id}>{f.evidence}</p>
+                                    ),
+                                )}
                               </details>
                             )}
-                          </article>
-                        ))}
+                          </>
+                        ) : (
+                          facts.map((f) => (
+                            <article key={f.id}>
+                              <strong>{f.title || "Untitled entry"}</strong>
+                              <p>
+                                {[
+                                  f.organization,
+                                  [f.start, f.end].filter(Boolean).join(" – "),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                              {f.stack && stackField(f)}
+                              <p className="detail">{f.details}</p>
+                              {f.evidence && (
+                                <details>
+                                  <summary>
+                                    <FileText size={14} />
+                                    Original excerpt
+                                    <ChevronDown size={14} />
+                                  </summary>
+                                  {f.evidence}
+                                </details>
+                              )}
+                            </article>
+                          ))
+                        )}
                       </section>
                     ) : null;
                   })}
@@ -436,143 +505,137 @@ export default function ProfileEditor({
                 </>
               ) : (
                 <>
-                  {!current.length && (
-                    <p>
-                      No entries yet. Add one now or leave this section blank.
-                    </p>
-                  )}
-                  {current.map((f, i) => (
-                    <article key={f.id}>
-                      {section === "skill" ? (
-                        <SkillField
-                          value={f.title}
-                          onChange={(title) => update(f.id, { title })}
-                        />
-                      ) : (
-                        <label>
-                          {section === "employment"
-                            ? "Job title"
-                            : section === "project"
-                              ? "Project name"
-                              : "Title or name"}
-                          <input
-                            required
-                            placeholder={
-                              section === "employment"
-                                ? "e.g. Frontend engineer"
-                                : "Enter a title"
-                            }
-                            maxLength={180}
-                            value={f.title}
-                            onChange={(e) =>
-                              update(f.id, { title: e.target.value })
-                            }
-                          />
-                        </label>
+                  {section === "skill" ? (
+                    skillsField
+                  ) : (
+                    <>
+                      {!current.length && (
+                        <p>
+                          No entries yet. Add one now or leave this section
+                          blank.
+                        </p>
                       )}
-                      {!["skill", "goal"].includes(section) && (
-                        <>
+                      {current.map((f, i) => (
+                        <article key={f.id}>
                           <label>
                             {section === "employment"
-                              ? "Company"
-                              : "Organization or school"}
+                              ? "Job title"
+                              : section === "project"
+                                ? "Project name"
+                                : "Title or name"}
                             <input
+                              required
+                              placeholder={
+                                section === "employment"
+                                  ? "e.g. Frontend engineer"
+                                  : "Enter a title"
+                              }
                               maxLength={180}
-                              value={f.organization}
+                              value={f.title}
                               onChange={(e) =>
-                                update(f.id, { organization: e.target.value })
+                                update(f.id, { title: e.target.value })
                               }
                             />
                           </label>
-                          <div className="dates">
-                            <DateField
-                              label="Start date"
-                              value={f.start ?? ""}
-                              onChange={(date) =>
-                                update(f.id, { start: date || null })
-                              }
-                            />
-                            <DateField
-                              label="End date"
-                              disabled={f.end === "Present"}
-                              value={f.end ?? ""}
-                              onChange={(date) =>
-                                update(f.id, { end: date || null })
-                              }
-                            />
-                          </div>
-                          {section === "employment" && (
-                            <label className="ongoing">
-                              <input
-                                type="checkbox"
-                                checked={f.end === "Present"}
-                                onChange={(e) =>
-                                  update(f.id, {
-                                    end: e.target.checked ? "Present" : null,
-                                  })
-                                }
-                              />
-                              I currently work here
-                            </label>
+                          {section !== "goal" && (
+                            <>
+                              <label>
+                                {section === "employment"
+                                  ? "Company"
+                                  : "Organization or school"}
+                                <input
+                                  maxLength={180}
+                                  value={f.organization}
+                                  onChange={(e) =>
+                                    update(f.id, {
+                                      organization: e.target.value,
+                                    })
+                                  }
+                                />
+                              </label>
+                              <div className="dates">
+                                <DateField
+                                  label="Start date"
+                                  value={f.start ?? ""}
+                                  onChange={(date) =>
+                                    update(f.id, { start: date || null })
+                                  }
+                                />
+                                <DateField
+                                  label="End date"
+                                  disabled={f.end === "Present"}
+                                  value={f.end ?? ""}
+                                  onChange={(date) =>
+                                    update(f.id, { end: date || null })
+                                  }
+                                />
+                              </div>
+                              {section === "employment" && (
+                                <label className="ongoing">
+                                  <input
+                                    type="checkbox"
+                                    checked={f.end === "Present"}
+                                    onChange={(e) =>
+                                      update(f.id, {
+                                        end: e.target.checked
+                                          ? "Present"
+                                          : null,
+                                      })
+                                    }
+                                  />
+                                  I currently work here
+                                </label>
+                              )}
+                            </>
                           )}
-                        </>
-                      )}
-                      {(section === "employment" || section === "project") && (
-                        <label>
-                          Technology stack
-                          <input
-                            value={f.stack ?? ""}
-                            maxLength={500}
-                            placeholder="React, TypeScript, PostgreSQL"
-                            onChange={(e) =>
-                              update(f.id, { stack: e.target.value })
+                          {(section === "employment" ||
+                            section === "project") &&
+                            stackField(f)}
+                          <label>
+                            {section === "employment"
+                              ? "Job description"
+                              : "Details"}
+                            <textarea
+                              className={
+                                section === "employment"
+                                  ? "jobDescription"
+                                  : undefined
+                              }
+                              placeholder={
+                                section === "employment"
+                                  ? "Describe what you did in this role. Start each responsibility on a new line."
+                                  : undefined
+                              }
+                              rows={section === "employment" ? 10 : 3}
+                              maxLength={3000}
+                              value={f.details}
+                              onChange={(e) =>
+                                update(f.id, { details: e.target.value })
+                              }
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="error"
+                            aria-label={"Remove entry " + (i + 1)}
+                            onClick={() =>
+                              setData({
+                                ...data,
+                                facts: data.facts.filter(
+                                  (item) => item.id !== f.id,
+                                ),
+                              })
                             }
-                          />
-                        </label>
-                      )}
-                      <label>
-                        {section === "employment"
-                          ? "Job description"
-                          : "Details"}
-                        <textarea
-                          className={
-                            section === "employment"
-                              ? "jobDescription"
-                              : undefined
-                          }
-                          placeholder={
-                            section === "employment"
-                              ? "Describe what you did in this role. Start each responsibility on a new line."
-                              : undefined
-                          }
-                          rows={section === "employment" ? 10 : 3}
-                          maxLength={3000}
-                          value={f.details}
-                          onChange={(e) =>
-                            update(f.id, { details: e.target.value })
-                          }
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        className="error"
-                        aria-label={"Remove entry " + (i + 1)}
-                        onClick={() =>
-                          setData({
-                            ...data,
-                            facts: data.facts.filter(
-                              (item) => item.id !== f.id,
-                            ),
-                          })
-                        }
-                      >
-                        <Trash2 size={16} /> Remove
+                          >
+                            <Trash2 size={16} /> Remove
+                          </button>
+                        </article>
+                      ))}
+                      <button type="button" onClick={add}>
+                        <Plus size={18} /> Add entry
                       </button>
-                    </article>
-                  ))}
-                  <button type="button" onClick={add}>
-                    <Plus size={18} /> Add entry
-                  </button>
+                    </>
+                  )}
                 </>
               )}
               {!intake && review && saved && !dirty && (

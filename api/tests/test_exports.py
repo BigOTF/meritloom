@@ -72,3 +72,38 @@ def test_private_download(live):
     assert "attachment" in r.headers["content-disposition"]
     c.post("/api/auth/register", json=login | {"email": "other@example.com"})
     assert c.get(path + "?version=1").status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["docx", "pdf"])
+def test_summary_order(kind):
+    from docx import Document
+
+    body = Body(
+        content=Content(
+            contact=Contact(name="Example"),
+            facts=[
+                Fact(id=uuid4(), section="employment", title="Designer"),
+                Fact(
+                    id=uuid4(),
+                    section="goal",
+                    title="Summary",
+                    details="Product specialist.",
+                ),
+            ],
+        ),
+        template="modern",
+        rejected=[],
+    )
+    data = BytesIO(render(body, kind))
+    content = (
+        PdfReader(data).pages[0].extract_text()
+        if kind == "pdf"
+        else " ".join(p.text for p in Document(data).paragraphs)
+    )
+    assert content.count("Summary") == 1
+    assert (
+        content.index("Example")
+        < content.index("Summary")
+        < content.index("Product specialist")
+        < content.index("Experience")
+    )

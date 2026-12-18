@@ -84,8 +84,14 @@ export default function Dashboard() {
           </Link>
         </section>
       ) : profile === undefined ? (
-        <div role="status" className="skeleton">
-          Loading your profile…
+        <div role="status" className="profileLoader">
+          <span className="sr-only">Loading your workspace…</span>
+          <div aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
         </div>
       ) : mode === "edit" || mode === "resume" ? (
         <>

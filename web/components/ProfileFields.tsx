@@ -116,95 +116,143 @@ export function DateField({
   );
 }
 
-export function SkillField({ value, onChange }: Field) {
+export function splitTags(value: string) {
+  const tags: string[] = [];
+  let depth = 0,
+    start = 0;
+  for (let i = 0; i < value.length; i++) {
+    if ("([{".includes(value[i])) depth++;
+    if (")]}".includes(value[i])) depth = Math.max(0, depth - 1);
+    if (!depth && ",;\n".includes(value[i])) {
+      tags.push(value.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  tags.push(value.slice(start).trim());
+  return tags;
+}
+
+type Group = { id: string; value: string };
+export function SkillField({
+  items,
+  onChange,
+  stack = false,
+}: {
+  items: Group[];
+  onChange: (id: string | null, value: string) => void;
+  stack?: boolean;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [active, setActive] = useState<number | null>(null);
-  const parts = value.split(",");
-  const editing = active ?? parts.length;
-  const draft = parts[editing]?.trimStart() ?? "";
-  function remove(index: number) {
-    onChange(
-      parts
-        .filter((_, i) => i !== index)
-        .join(",")
-        .trimStart(),
-    );
-    setActive(null);
-    input.current?.focus();
+  const [active, edit] = useState<{ group: string; index: number }>();
+  const [draft, write] = useState("");
+  const [error, fail] = useState("");
+  const groups = items.map((item) => {
+    const prefix = stack
+      ? ""
+      : (item.value.match(/^[^,:()\n]{1,50}:\s*/)?.[0] ?? "");
+    return {
+      ...item,
+      prefix,
+      tags: splitTags(item.value.slice(prefix.length)).filter(Boolean),
+    };
+  });
+  function commit(group?: string, index?: number, raw = draft) {
+    const row =
+      groups.find((g) => g.id === group) ?? (stack ? groups[0] : undefined);
+    const parts = splitTags(raw).filter(Boolean);
+    const tags = row ? [...row.tags] : [];
+    tags.splice(index ?? tags.length, index === undefined ? 0 : 1, ...parts);
+    const value = tags.length ? (row?.prefix ?? "") + tags.join(", ") : "";
+    const max = stack ? 500 : row && row.value.length > 180 ? 3000 : 180;
+    if (value.length > max) {
+      const message = "Keep this group within " + max + " characters.";
+      fail(message);
+      input.current?.setCustomValidity(message);
+      return;
+    }
+    if (row || value) onChange(row?.id ?? null, value);
+    write("");
+    edit(undefined);
+    fail("");
+    input.current?.setCustomValidity("");
   }
-  function change(text: string) {
-    const next = [...parts];
-    if (editing === parts.length && !value.trim()) next.length = 0;
-    const index = Math.min(editing, next.length);
-    next[index] = text;
-    const joined = next.map((p) => p.trimStart()).join(", ");
-    if (joined.length > 180) return;
-    onChange(joined);
-    setActive(index + text.split(",").length - 1);
+  function finish() {
+    if (active || draft.trim()) commit(active?.group, active?.index);
   }
   return (
     <div className="skillsField">
-      <label htmlFor={id}>Skills</label>
+      <label htmlFor={id} className={stack ? "" : "sr-only"}>
+        {stack ? "Technology stack" : "Skills"}
+      </label>
       <div
         className="tokenBox"
         onClick={(e) => {
           if (e.target === e.currentTarget) input.current?.focus();
         }}
       >
-        {parts.map((part, i) =>
-          part.trim() && i !== editing ? (
-            <span key={i}>
+        {groups.flatMap((row) =>
+          row.tags.map((tag, index) => (
+            <span
+              key={row.id + "-" + index}
+              data-selected={active?.group === row.id && active.index === index}
+            >
               <button
                 type="button"
-                aria-label={"Edit " + part.trim()}
+                aria-label={"Edit " + tag}
                 onClick={() => {
-                  setActive(i);
+                  edit({ group: row.id, index });
+                  write(tag);
                   input.current?.focus();
                 }}
               >
-                {part.trim()}
+                {tag}
               </button>
               <button
                 type="button"
-                aria-label={"Remove " + part.trim()}
-                onClick={() => remove(i)}
+                aria-label={"Remove " + tag}
+                onClick={() => {
+                  commit(row.id, index, "");
+                  input.current?.focus();
+                }}
               >
                 <X size={14} />
               </button>
             </span>
-          ) : null,
+          )),
         )}
         <input
-          id={id}
           ref={input}
-          aria-describedby={id + "-help"}
+          id={id}
           value={draft}
-          placeholder="Add a skill"
-          onChange={(e) => change(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              input.current?.blur();
-              input.current?.focus();
-            }
+          placeholder={stack ? "Add technology" : "Add a skill"}
+          aria-describedby={id + "-hint"}
+          onChange={(e) => {
+            const text = e.target.value;
+            fail("");
+            e.target.setCustomValidity("");
+            write(text);
+            if (text.endsWith(",") && splitTags(text).at(-1) === "")
+              commit(active?.group, active?.index, text);
           }}
-          onBlur={() => {
-            if (active !== null) {
-              const clean = parts
-                .map((p) => p.trim())
-                .filter(Boolean)
-                .join(", ");
-              if (clean !== value) onChange(clean);
-              setActive(null);
+          onBlur={finish}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              finish();
+            }
+            if (e.key === "Escape") {
+              edit(undefined);
+              write("");
+              fail("");
+              e.currentTarget.setCustomValidity("");
             }
           }}
         />
       </div>
-      <small id={id + "-help"}>
-        Press Enter or type a comma to add a skill. Select a chip to edit it. ·{" "}
-        {value.length}/180
-      </small>
+      {error && <p role="alert">{error}</p>}
+      <small id={id + "-hint"}>Enter or comma to add · Select to edit</small>
     </div>
   );
 }

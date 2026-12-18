@@ -138,3 +138,16 @@ def test_stack_and_sections():
     )
     unknown = extract("Experience\nBuilt tools.\nImproved the site.", local_labels)
     assert len(unknown.facts) == 1 and unknown.facts[0].title == "Work experience"
+
+
+def test_skill_wrap():
+    from app.agents.extraction import local_labels
+
+    content = extract(
+        "Skills\nBackend: Server-Sent\nEvents\nData: SQL, MongoDB (Atlas, Mongoose)",
+        local_labels,
+    )
+    assert [f.title for f in content.facts] == [
+        "Backend: Server-Sent Events",
+        "Data: SQL, MongoDB (Atlas, Mongoose)",
+    ]

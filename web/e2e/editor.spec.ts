@@ -56,7 +56,9 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await page.getByLabel("Redo").click();
   await expect(page.getByText(/Saved · v[2-9]/)).toBeVisible();
   await page.getByText("Compare original").click();
-  await expect(page.locator(".document strong").first()).toHaveText("JS");
+  await expect(
+    page.locator(".document section").first().getByText("JS", { exact: true }),
+  ).toBeVisible();
   await page.getByText("Show current").click();
   conflict = true;
   await page.getByLabel("Bullet points").first().fill("My unsaved correction");

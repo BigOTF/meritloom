@@ -539,3 +539,22 @@
 .resumeIntake .record details {
   font-size: 13px;
 }
+.tokenBox span[data-selected="true"] {
+  background: #b7ead9;
+}
+.tokenBox span button:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.careerDesk .record .skillsField {
+  min-width: 0;
+}
+.careerDesk .record .skillsField small {
+  font-size: 12px;
+}
+.careerDesk .record .skillsField .tokenBox {
+  gap: 6px;
+  background: white;
+  border-color: #c9ded6;
+}
