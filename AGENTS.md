@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 17.
+- Done — steps 0 through 18.
 - In progress — none.
-- Up next — step 18.
-- Handoff notes — Match only approved facts. Follow-up replies stay unsaved until reviewed.
+- Up next — step 19.
+- Handoff notes — Report separate quality.v1 ratios and transparent binary concept cosine. AI feedback requires a source quote.
 
 ## Scope
 
@@ -108,7 +108,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add api/app/agents/matching.py, api/app/routes/matching.py, api/tests/test_matching.py, main and schema. match(job: Job, facts: list[Fact]) -> list[Match] maps requirement indexes to evidence IDs and optional questions. retrieve(job_id,user,db) -> Context loads only the latest approved revision. Suggest draft answers without modifying the profile.
   - Test aliases, word boundaries, learning, negation, skipped follow-ups and stale revisions. From api/ run uv run pytest tests/test_matching.py --live-neon.
   - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
-- [ ] 18. Implement versioned analysis rubric and quality graph. Report keyword coverage, semantic relevance, required/preferred matches, experience, gaps, structure, readability, formatting, weak bullets, measurable results, grammar, clarity, repetition and contact completeness. Verify hand-calculated fixtures, missing denominators, semantic calibration and evidence for each recommendation.
+- [x] 18. Implement versioned analysis rubric and quality graph. Report keyword coverage, semantic relevance, required/preferred matches, experience, gaps, structure, readability, formatting, weak bullets, measurable results, grammar, clarity, repetition and contact completeness. Verify hand-calculated fixtures, missing denominators, semantic calibration and evidence for each recommendation.
+  - Add api/app/agents/quality.py, routes/quality.py, main, prompts, tests/test_quality.py and TS schema. evaluate(job: Job, content: Content) -> Report computes versioned ratio signals, concept cosine and issue records with fact IDs. Optional structured AI flags only for quoted phrases.
+  - Check known ratios, undefined signals, concept similarity ordering, fabricated AI excerpts and contact omissions.
+  - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
 - [ ] 19. Build tailoring and factual validation graph with immutable baseline and proposed bullet changes. Verify fabricated numbers, altered dates, exaggerated responsibility, invalid citations, rejection paths and unchanged profile.
 - [ ] 20. Build job workspace with interactive before/after breakdowns, source links, missing evidence and follow-ups. Verify identical rubric and job for both versions, score explanations, keyboard use and unavailable signals.
 - [ ] 21. Implement document versions, section and bullet edits, autosave and deletion. Verify stale writes, duplicate saves, restore, concurrent tabs, ownership and cascade cleanup.
@@ -132,6 +135,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Report separate quality.v1 ratios and transparent binary concept cosine. AI feedback requires a source quote.
 
 - Match only approved facts. Follow-up replies stay unsaved until reviewed.
 
@@ -196,3 +201,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 15. 29 tests with live Neon, lint, types, two Vitest, build and seven browser checks passed. Migrated to 0006.
 - 2026-12-18 — Step 16. 24 offline tests, seven job and database checks with Neon, both linters, formatting, types and Vitest passed. Development migrated to 0007.
 - 2026-12-18 — Step 17. 25 offline tests, live approved-only and stale revision checks, Ruff, ESLint, typecheck and two Vitest tests passed.
+- 2026-12-18 — Step 18. 27 offline API tests and two Vitest checks passed with Ruff, formatting, schema generation, ESLint and types. Eight Neon checks opt-in.

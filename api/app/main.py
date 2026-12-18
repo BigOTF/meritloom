@@ -19,6 +19,7 @@ from app.routes.interview import router as interview_router
 from app.routes.jobs import router as jobs_router
 from app.routes.matching import router as matching_router
 from app.routes.profile import router as profile_router
+from app.routes.quality import router as quality_router
 
 
 class Health(BaseModel):
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = config
     app.include_router(router)
+    app.include_router(quality_router)
     app.include_router(matching_router)
     app.include_router(jobs_router)
     app.include_router(interview_router)

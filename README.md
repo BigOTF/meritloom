@@ -110,3 +110,11 @@ Authenticated POST /api/jobs accepts description, optional title and company, an
 ## Matching and follow-up
 
 The matching endpoint reads the latest approved snapshot only. Matches link to fact IDs using explicit terms and a small alias dictionary. The matcher ignores goal entries and screens for negation and learning language. It can miss nuanced evidence. A missing link means the system found no supporting text. Follow-up answers produce unsaved suggestions, which require separate profile review and approval.
+
+## Match report and quality.v1
+
+Each signal shows hits divided by eligible items. A zero denominator means unavailable. Required, preferred, experience, responsibility and keyword coverage count terms with exact or alias evidence. Tenure needs human verification. Contact checks count name, email, phone and location. Structure checks count name, experience or education or projects, and skills.
+
+For employment, project and achievement entries, use details or title. Report distinct normalized entries, entries of at most 35 words, and entries containing a percentage, multiplier or recognized count unit. Plain-text checks look for tabs and table separators. These heuristics cannot verify claims or guarantee ATS compatibility.
+
+Concept similarity uses binary cosine over case-folded word sets after removing common words and normalizing a small dictionary of technology aliases and related verbs. Divide the shared count by the square root of the product of both set sizes. This approximates topic overlap and can miss context or negation. Optional AI feedback must quote approved text and never changes a score.

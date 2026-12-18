@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/{job_id}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quality */
+        post: operations["quality_api_jobs__job_id__quality_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs/{job_id}/match": {
         parameters: {
             query?: never;
@@ -552,6 +569,15 @@ export interface components {
             /** Question */
             question: string | null;
         };
+        /** Note */
+        Note: {
+            /** Fact Id */
+            fact_id: string | null;
+            /** Evidence */
+            evidence: string;
+            /** Advice */
+            advice: string;
+        };
         /** Profile */
         Profile: {
             /**
@@ -580,6 +606,26 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** Report */
+        Report: {
+            /** Version */
+            version: string;
+            /** Signals */
+            signals: components["schemas"]["Signal"][];
+            /** Similarity */
+            similarity: number | null;
+            /** Shared */
+            shared: string[];
+            /** Concept Counts */
+            concept_counts: [
+                number,
+                number
+            ];
+            /** Matches */
+            matches: components["schemas"]["Match"][];
+            /** Notes */
+            notes: components["schemas"]["Note"][];
+        };
         /** Requirement */
         Requirement: {
             /** Line */
@@ -593,6 +639,17 @@ export interface components {
             term: string;
             /** Excerpt */
             excerpt: string;
+        };
+        /** Signal */
+        Signal: {
+            /** Name */
+            name: string;
+            /** Hits */
+            hits: number;
+            /** Total */
+            total: number;
+            /** Rule */
+            rule: string;
         };
         /** Submission */
         Submission: {
@@ -798,6 +855,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    quality_api_jobs__job_id__quality_post: {
+        parameters: {
+            query?: {
+                provider?: ("groq" | "gemini") | null;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
