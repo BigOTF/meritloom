@@ -1,0 +1,63 @@
+import { test, expect } from "@playwright/test";
+test("edit, compare and recover a conflicting save", async ({ page }) => {
+  const skill = { id: "a", section: "skill", title: "JS", details: "" };
+  const contact = { name: "Ada" };
+  const facts = [
+    skill,
+    {
+      id: "b",
+      title: "Designer",
+      section: "employment",
+      details: "Built forms",
+    },
+  ];
+  const baseline = { contact, facts };
+  const doc = {
+    name: "Engineer",
+    id: "doc",
+    baseline,
+    proposal: {
+      contact,
+      facts: [{ ...skill, title: "JavaScript (JS)" }, facts[1]],
+    },
+    body: { content: baseline, template: "classic", rejected: [] },
+    version: 1,
+  };
+  let conflict = false;
+  await page.route("**/api/documents/doc", async (route) => {
+    if (route.request().method() === "PUT") {
+      if (conflict) return route.fulfill({ status: 409, json: {} });
+      doc.body = route.request().postDataJSON().body;
+      doc.version++;
+    }
+    return route.fulfill({ json: doc });
+  });
+  await page.goto("/editor/#doc");
+  await page.getByText("Reject", { exact: true }).click();
+  await page.getByText("Revisit suggestion").click();
+  await page.getByText("Accept", { exact: true }).click();
+  await expect(page.getByText("Suggestion accepted")).toBeVisible();
+  await page.getByLabel("Move skill down").press("Enter");
+  await expect(page.locator(".document h3").first()).toHaveText("employment");
+  await page.getByLabel("Undo").click();
+  await page.getByLabel("Redo").click();
+  await expect(page.getByText(/Saved · v[2-9]/)).toBeVisible();
+  await page.getByText("Compare original").click();
+  await expect(page.locator(".document strong").first()).toHaveText("JS");
+  await page.getByText("Show current").click();
+  conflict = true;
+  await page.getByLabel("Bullet points").first().fill("My unsaved correction");
+  await expect(page.getByText("Load latest")).toBeVisible();
+  await expect(page.locator(".document")).toContainText(
+    "My unsaved correction",
+  );
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Load latest").click();
+  await expect(page.locator(".document")).toContainText("Built forms");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(page.locator(".editFields")).toBeVisible();
+  await page.getByText("Preview", { exact: true }).click();
+  await expect(page.locator(".document")).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+});

@@ -56,6 +56,9 @@ export default function Dashboard() {
           <Link href="/jobs/" className="action primary">
             Match a job
           </Link>
+          <Link href="/editor/" className="action">
+            My resumes
+          </Link>
           <ProfileEditor initial={profile} />
         </>
       )}

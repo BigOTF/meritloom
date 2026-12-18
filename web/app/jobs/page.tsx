@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
 import { ArrowRight, Trash2 } from "lucide-react";
 import { Brand } from "../../components/Landing";
@@ -54,6 +55,7 @@ async function compare(job_id: string, provider?: Provider): Promise<Result> {
 }
 
 export default function JobsPage() {
+  const router = useRouter();
   const [id, setId] = useState("");
   const [result, show] = useState<Result>();
   const [pending, setPending] = useState(true);
@@ -284,7 +286,11 @@ export default function JobsPage() {
             <button
               disabled={pending}
               onClick={() => {
-                if (confirm("Delete this saved job?"))
+                if (
+                  confirm(
+                    "Delete this job and all associated resumes and versions?",
+                  )
+                )
                   void run(async () => {
                     const r = await api.DELETE("/api/jobs/{job_id}", {
                       params: { path: { job_id: id } },
@@ -295,9 +301,35 @@ export default function JobsPage() {
                   });
               }}
             >
-              <Trash2 size={16} /> Delete job
+              <Trash2 size={16} /> Delete job and resumes
             </button>
           </div>
+          {result && (
+            <button
+              className="primary"
+              disabled={pending}
+              onClick={() =>
+                run(async () => {
+                  const { revision, profile_id } = result.context;
+                  const r = await api.POST("/api/documents", {
+                    body: {
+                      job_id: id,
+                      revision,
+                      profile_id,
+                      request_id: crypto.randomUUID(),
+                    },
+                  });
+                  if (!r.data)
+                    throw new Error(
+                      "Unable to create a resume. Refresh the comparison.",
+                    );
+                  router.push("/editor/#" + r.data.id);
+                })
+              }
+            >
+              Create editable resume
+            </button>
+          )}
           {result && (
             <MatchReport {...result} onAnswer={follow} disabled={pending} />
           )}

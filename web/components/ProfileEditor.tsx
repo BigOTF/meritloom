@@ -86,7 +86,7 @@ export default function ProfileEditor({
       action === "delete" &&
       (!ref ||
         !window.confirm(
-          "Permanently delete your profile and all approved revisions?",
+          "Permanently delete your profile, approved revisions and all associated resumes?",
         ))
     )
       return;

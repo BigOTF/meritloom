@@ -134,3 +134,7 @@ Bookmark the comparison URL to reopen the saved job. Refresh uses the latest app
 ## Resume versions
 
 Create a document from an approved profile and a saved job. The baseline and locally verified suggestions are frozen separately. Each autosave includes a request ID and expected version. Retrying the latest identical save returns that version. Stale edits return 409. Restoring an older snapshot creates a new version. Deleting a job, profile or account also deletes dependent resumes and their history.
+
+## Editing a resume
+
+Choose **Create editable resume** in a job comparison. The document starts with approved facts, with locally verified wording available for review. Edit titles and bullet lines, drag section headings or use the up/down buttons, and compare the original. The editor keeps up to 50 local undo operations. It saves after 750 ms of inactivity and serializes writes. On conflict you can reload or explicitly keep local edits as a newer version. Restoring an older version preserves history. Open saved documents from **My resumes**. Edits never update your career profile.
