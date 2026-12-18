@@ -24,3 +24,15 @@ uv run uvicorn app.main:create_app --factory --reload
 Check [liveness](http://127.0.0.1:8000/api/health) or browse [local API docs](http://127.0.0.1:8000/api/docs). Configuration defaults to development. Set MERITLOOM_ENVIRONMENT=production to disable the schema and interactive docs.
 
 Run verification from `api/` with `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest`.
+
+## Neon database
+
+In the [Neon console](https://console.neon.tech/), create a free project and a separate disposable test branch. Use **Connect** to copy PostgreSQL URLs with TLS. From `api/`, copy `.env.example` to `.env` once and uncomment the relevant lines. Keep passwords local.
+
+- MERITLOOM_DATABASE_URL uses the development branch with connection pooling enabled.
+- MERITLOOM_MIGRATION_URL uses the same development branch with pooling disabled.
+- MERITLOOM_TEST_DATABASE_URL uses the disposable branch with pooling disabled. Never use a production database for tests.
+
+From `api/`, run `uv run alembic upgrade head` to establish the revision marker. The initial revision creates no domain tables. The API returns 503 from `/api/ready` when the database is missing or unavailable.
+
+Run `uv run pytest --live-neon tests/test_database.py` to verify migration reversal and session rollback in a temporary schema. The regular suite skips this check.

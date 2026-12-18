@@ -2,7 +2,15 @@
 name = "meritloom-api"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi", "uvicorn", "pydantic>=2", "pydantic-settings"]
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+    "pydantic-settings",
+    "sqlalchemy>=2.1.10",
+    "alembic>=1.20.1",
+    "psycopg[binary]>=3.3.10",
+]
 
 [dependency-groups]
 dev = [

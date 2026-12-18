@@ -1,13 +1,13 @@
 # Career assistant engineering guide
 
-This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 5 are authorized in sequence.
+This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 10 are authorized in sequence.
 
 ## Status
 
-- Done — steps 0 through 1.
+- Done — steps 0 through 2.
 - In progress — none.
-- Up next — step 2.
-- Handoff notes — Use an app factory and separate liveness from readiness. Starlette TestClient uses httpx2 alongside httpx.
+- Up next — step 3.
+- Handoff notes — Direct migrations and isolated transactional test schemas keep development records separate.
 
 ## Scope
 
@@ -54,7 +54,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Goal — typed liveness endpoint. Files api/pyproject.toml, uv.lock, .python-version, .env.example, app/{main,config/settings}.py, tests/test_health.py and README.md.
   - create_app(settings: Settings | None = None) -> FastAPI and health() -> Health. Settings restrict environment, Health has literal status.
   - Test valid JSON and rejection of unknown environments without leaking values. From api/ run uv sync --locked, uv run ruff check ., uv run ruff format --check . and uv run pytest.
-- [ ] 2. Connect Neon, set up SQLAlchemy, Alembic and isolated test database. Document Neon console connection setup. Verify upgrade, downgrade and re-upgrade on a disposable branch, transaction rollback and readiness failure.
+- [x] 2. Connect Neon, set up SQLAlchemy, Alembic and isolated test database. Document Neon console connection setup. Verify upgrade, downgrade and re-upgrade on a disposable branch, transaction rollback and readiness failure.
+  - Goal — Neon engine, rollback-safe sessions, /api/ready and migration lifecycle. Edit api/app/{config/settings,main,db/session}.py, api/.env.example, pyproject.toml, uv.lock, alembic.ini, migrations/, tests/test_database.py and README.md.
+  - build_engine(url: SecretStr) -> Engine, session_scope(engine: Engine) -> Iterator[Session], ready() -> Health. Use secret URLs and SQLAlchemy metadata. No product tables until their steps.
+  - Test absent configuration, insecure URLs, database outage, isolated migration cycle and rollback. From api/ run uv sync --locked, uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run pytest --live-neon tests/test_database.py. Live test requires an isolated Neon endpoint.
 - [ ] 3. Define visual identity and design system before frontend implementation. Specify typography, palette, spacing, layout, motion, focus, responsive document preview and component states. Verify contrast, keyboard flows and small-screen wireframes.
 - [ ] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
 - [ ] 5. Establish Docker packaging, same-origin routing, typed API contract and GitHub Actions. Verify clean image build, API errors, deep links, contract drift detection and CI on a clean checkout.
@@ -95,6 +98,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 ## Technical decisions
 
+- Direct migrations and isolated transactional test schemas keep development records separate.
+
 - Use an app factory and separate liveness from readiness. Starlette TestClient uses httpx2 alongside httpx.
 
 - Use Meritloom and main. Git trust scoped to this workspace per invocation.
@@ -109,3 +114,5 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Inspected workspace including hidden entries. Git reported no repository. Drafted roadmap for approval. No application, tests or linters exist yet.
 - 2026-12-18 — Step 0. Verified root, staged files, whitespace and secret exclusions. Neither linter exists yet.
 - 2026-12-18 — Step 1. Locked sync, Ruff lint and format, and three tests passed. Frontend not scaffolded.
+- 2026-12-18 — Step 2 pending. Seven local tests and both Ruff checks passed. Live check failed because MERITLOOM_TEST_DATABASE_URL is missing. See README for setup.
+- 2026-12-18 — Step 2. Development migration, five live database suite checks, seven local tests and Ruff passed. No web yet.
