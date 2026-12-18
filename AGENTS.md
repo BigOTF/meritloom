@@ -1,13 +1,13 @@
 # Career assistant engineering guide
 
-This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 10 are authorized in sequence.
+This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 20 are authorized in sequence.
 
 ## Status
 
-- Done — steps 0 through 10.
+- Done — steps 0 through 11.
 - In progress — none.
-- Up next — step 11.
-- Handoff notes — Manual editing is available from Account. Resend live delivery still needs configuration. AI import and interviews are scheduled for later steps.
+- Up next — step 12.
+- Handoff notes — Step 12 needs Groq and Gemini credentials.
 
 ## Scope
 
@@ -82,7 +82,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 10. Build dashboard and manual profile review editor for contact, education, employment, projects, certifications, skills, achievements and goals. Verify empty, partial, correction, approval and reload flows.
   - Build web/app/dashboard/page.tsx, web/components/ProfileEditor.tsx, styles, account and home links, web/e2e/profile.spec.ts and README screenshots. Dashboard() and ProfileEditor() return JSX. Use generated Profile, Contact and Fact types for form state, explicit draft save, preview and approval.
   - Verify empty state, partial dates, corrections, conflict and signed-out behavior, approval, persistence and mobile. From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest --live-neon. From web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e. Verify CI after push.
-- [ ] 11. Create synthetic AI evaluation fixtures, expected evidence and deterministic runner. Verify reproducible metrics, malicious input cases, diverse experience levels and deliberately failing examples.
+- [x] 11. Create synthetic AI evaluation fixtures, expected evidence and deterministic runner. Verify reproducible metrics, malicious input cases, diverse experience levels and deliberately failing examples.
+  - Build api/evaluation/{cases.json,runner.py}, api/tests/test_evaluation.py and README. load_cases() -> list[Case], evaluate(case: Case, claims: list[Claim]) -> Metrics. Each labeled claim has a field, value and exact source excerpt.
+  - Test omissions, invented metrics, duplicates, invalid evidence, malicious instructions, empty sets and repeatability. From api/ run uv run python -m evaluation.runner, uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test.
 - [ ] 12. Build gateway, provider adapters, prompt registry, quotas, redaction and sanitized telemetry. Document Groq console and Google AI Studio keys. Verify mocked timeouts, malformed output, concurrent quotas, consent restrictions, fallback and synthetic live smoke tests.
 - [ ] 13. Add validated PDF, DOCX and text ingestion using a license-reviewed PDF parser and python-docx. Verify synthetic files, malformed archives, oversized and scanned inputs, paste fallback and cleanup.
 - [ ] 14. Build extraction graph and import review flow. Parse, normalize, attach source spans, validate and pause for approval. Measure field precision and recall, verify corrections and prevent silent saves.
@@ -113,6 +115,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Gold self-checks measure fixture consistency only. Require exact evidence triples for regression tests.
 
 - Manual editing is available from Account. Resend live delivery still needs configuration. AI import and interviews are scheduled for later steps.
 
@@ -156,3 +160,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 8. 13 live-inclusive API tests, both linters, types, two Vitest and three Playwright tests passed. Development migrated to 0003.
 - 2026-12-18 — Step 9. 15 API tests with live Neon, both linters, typecheck and two Vitest tests passed. Development migrated to 0004.
 - 2026-12-18 — Step 10. 15 API checks with live Neon, Ruff, ESLint, typecheck, two Vitest and five Playwright tests passed. Edge registered, saved, approved and reloaded through FastAPI on a temporary Neon schema.
+ - 2026-12-18 — Step 11. Seven cases with 11 labels checked. Bad predictions failed as expected. Ruff, ESLint, types, 15 API tests and two Vitest tests passed. Four opt-in Neon tests skipped for this offline change.

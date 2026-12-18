@@ -74,3 +74,9 @@ After building the web app, start the API and open [Meritloom](http://localhost:
 ## Career records
 
 A signed-in user can maintain one profile. Each manual fact has a stable ID and source. A saved draft is separate from its approved revisions. The approval endpoint copies the current version, and a database trigger prevents editing those snapshots. The API accepts year-only dates and overlapping experience. Stale edits return 409 and deleting a profile also deletes its revisions.
+
+## Offline evaluation
+
+From `api/` run `uv run python -m evaluation.runner` for the fixture self-check. Seven synthetic cases with 11 labeled claims passed. This measures fixture consistency only. No model has been benchmarked.
+
+To compare synthetic outputs, run `uv run python -m evaluation.runner predictions.json`. Supply a JSON object mapping every case ID in [the dataset](api/evaluation/cases.json) to a list of field, value and evidence objects. Use synthetic data only. Precision divides exact matches by unique predictions. Recall divides matches by gold claims. Undefined ratios appear as null. Any missing, duplicate or unexpected triple fails the run. Alternative wording needs human review.
