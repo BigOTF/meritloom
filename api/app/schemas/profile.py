@@ -32,6 +32,7 @@ class Fact(Strict):
     ]
     title: Short = Field(min_length=1)
     organization: Short = ""
+    stack: str = Field(default="", max_length=500)
     start: Date | None = None
     end: Date | Literal["Present"] | None = None
     details: str = Field(default="", max_length=3000)

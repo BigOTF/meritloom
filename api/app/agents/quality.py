@@ -220,7 +220,7 @@ def measure(job: Job, content: Content, links: list[Match]) -> Report:
             )
         )
     left = concepts(" ".join(r.term for r in job.requirements))
-    right = concepts(" ".join(f.title + " " + f.details for f in facts))
+    right = concepts(" ".join(f.title + " " + f.details + " " + f.stack for f in facts))
     shared = sorted(left & right)
     score = len(shared) / sqrt(len(left) * len(right)) if left and right else None
     return Report(

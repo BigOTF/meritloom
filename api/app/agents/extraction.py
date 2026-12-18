@@ -102,6 +102,27 @@ def normalize_date(value: str) -> str:
 
 def role_fact(header: re.Match[str], block: list[str], count: int) -> Fact:
     paragraphs: list[str] = []
+    stack = ""
+    if count < len(block):
+        first = block[count]
+        explicit = re.match(
+            r"^(?:tech(?:nology)? stack|technologies|stack|tools):\s*(.+)",
+            first,
+            re.IGNORECASE,
+        )
+        if explicit:
+            stack = explicit[1]
+        elif (
+            not BULLET.match(first)
+            and first.count(",") >= 2
+            and all(len(item.split()) <= 3 for item in first.split(","))
+            and not first.endswith(".")
+        ):
+            stack = first
+        if stack and len(stack) <= 500:
+            count += 1
+        else:
+            stack = ""
     for line in block[count:]:
         if BULLET.match(line):
             paragraphs.append(BULLET.sub("", line))
@@ -113,6 +134,7 @@ def role_fact(header: re.Match[str], block: list[str], count: int) -> Fact:
         id=uuid4(),
         section="employment",
         title=header["title"],
+        stack=stack,
         organization=header["company"],
         start=normalize_date(header["start"]),
         end=normalize_date(header["end"]),
@@ -139,7 +161,7 @@ def split_roles(lines: list[str]) -> tuple[list[Fact], list[str]]:
         while index < len(lines):
             line = lines[index]
             if any(
-                re.fullmatch(pattern, line.partition(":")[0].strip(), re.IGNORECASE)
+                re.fullmatch(pattern, line.rstrip(":").strip(), re.IGNORECASE)
                 for pattern in HEADINGS.values()
             ):
                 break
@@ -190,6 +212,81 @@ def local_labels(payload: str) -> Labels:
     return Labels(items=items)
 
 
+def group_sections(lines: list[str]) -> list[Fact]:
+    """Keep wrapped lines and bullet lists with their source heading."""
+    blocks: list[tuple[str, list[str]]] = []
+    section = ""
+    for line in lines:
+        prefix, sep, rest = line.partition(":")
+        kind = next(
+            (
+                k
+                for k, p in HEADINGS.items()
+                if re.fullmatch(p, prefix.strip(), re.IGNORECASE)
+            ),
+            None,
+        )
+        if kind:
+            section = kind
+            if not rest.strip():
+                continue
+            line = rest.strip()
+        if not section:
+            continue
+        previous = blocks[-1][1] if blocks and blocks[-1][0] == section else []
+        bullet = BULLET.match(line)
+        continuation = previous and (
+            section in {"goal", "employment"}
+            or (section == "skill" and not sep and previous[-1].endswith(","))
+            or (
+                section == "project"
+                and (
+                    bullet
+                    or line.startswith(("http://", "https://"))
+                    or ("|" not in line and not sep and not previous[-1].endswith("."))
+                )
+            )
+        )
+        if continuation:
+            previous.append(line)
+        else:
+            blocks.append((section, [line]))
+    facts = []
+    for kind, block in blocks:
+        source = "\n".join(block)
+        title = block[0]
+        stack = ""
+        details = []
+        if kind in {"goal", "employment"}:
+            title = "Summary" if kind == "goal" else "Work experience"
+            details = block
+        elif kind == "skill":
+            title = " ".join(block)
+        else:
+            if kind == "project" and "|" in title:
+                title, _, stack = title.partition("|")
+                stack, _, link = stack.partition("|")
+                stack = stack.strip()
+                if link.strip():
+                    details.append(link.strip())
+            details.extend(block[1:])
+        if len(title) > 180 or not title.strip():
+            title = kind.capitalize()
+            details = block
+        facts.append(
+            Fact(
+                id=uuid4(),
+                section=kind,
+                title=title,
+                stack=stack,
+                details="\n".join(BULLET.sub("", item) for item in details),
+                source="resume",
+                evidence=source,
+            )
+        )
+    return facts
+
+
 class Extraction(Content):
     total_batches: int = Field(ge=1, le=16)
 
@@ -223,6 +320,14 @@ def extract_page(
         )
     except ValidationError:
         contact = Contact(name=name)
+    if classify is local_labels:
+        if batch not in (None, 0):
+            raise ValueError("Invalid batch")
+        # Local import keeps portfolio links and never calls a model.
+        roles, remaining = split_roles([s for s in lines if s != name])
+        return Extraction(
+            contact=contact, facts=roles + group_sections(remaining), total_batches=1
+        )
     safe = [
         s
         for s in lines
@@ -249,13 +354,9 @@ def extract_page(
     def label(state: State):
         labels = []
         offset = 0
-        if classify is local_labels:
-            # Keep the current heading across local batches.
-            groups = [state["lines"]]
-        else:
-            groups = list(batches(state["lines"]))
-            if len(groups) > 16:
-                raise ValueError("Too many batches")
+        groups = list(batches(state["lines"]))
+        if len(groups) > 16:
+            raise ValueError("Too many batches")
         if batch is not None and not 0 <= batch < len(groups):
             raise ValueError("Invalid batch")
         for index, group in enumerate(groups):

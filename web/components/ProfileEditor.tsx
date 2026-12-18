@@ -124,6 +124,7 @@ export default function ProfileEditor({
           title: "",
           details: "",
           organization: "",
+          stack: "",
           source: "manual",
         },
       ],

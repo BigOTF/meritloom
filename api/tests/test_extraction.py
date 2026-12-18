@@ -118,3 +118,23 @@ def test_only_work_needs_no_classifier():
         lambda _: 1 / 0,
     )
     assert len(result.facts) == 1 and result.facts[0].details == "Made icons."
+
+
+def test_stack_and_sections():
+    from app.agents.extraction import local_labels
+    from app.agents.matching import supports
+
+    source = (
+        "Summary\nWorked with\nmarketplace tools.\nWork Experience\nEngineer, Studio | 2022 - Present\n"
+        "React, SQL, TypeScript\n- Built tools.\nProjects\nSearch | Python\n- Indexed documents.\n- Tested results."
+    )
+    job, summary, project = extract(source, local_labels).facts
+    assert job.title == "Engineer" and job.details == "Built tools."
+    assert job.stack == "React, SQL, TypeScript" and supports("React", job)
+    assert summary.title == "Summary" and "marketplace" in summary.details
+    assert (
+        project.stack == "Python"
+        and project.details == "Indexed documents.\nTested results."
+    )
+    unknown = extract("Experience\nBuilt tools.\nImproved the site.", local_labels)
+    assert len(unknown.facts) == 1 and unknown.facts[0].title == "Work experience"

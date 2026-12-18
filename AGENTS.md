@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26g.
+- Done — steps 0 through 26 and revisions 26a through 26h.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -189,7 +189,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - web/app/import/page.tsx, web/components/ProfileEditor.tsx, web/e2e/import.spec.ts and README.md. Review one title, company and multiline description per job. Allow explicit replacement of previously imported employment in the proposal, retaining manual entries.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e -- --workers=1.
 
+- [x] 26h. Separate role stacks and group local resume sections.
+  - api/app/agents/{extraction,matching,quality}.py, schemas/profile.py, services/exports.py, tests/test_{extraction,exports}.py and web/lib/schema.ts. Fact.stack defaults to empty, group_sections(lines) -> list[Fact]. Verify stacks, wrapped summary, ambiguous roles, grouped project bullets and export.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Store source-backed technology stacks separately for matching and export. Manual entries initialize the new field in ProfileEditor.tsx.
 
 - Parse dated work blocks locally before classification. Keep original excerpts and require explicit draft replacement for unmatched imported jobs.
 
@@ -305,3 +311,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26e. Reviewed synthetic dashboard screenshot. Both linters, Ruff formatting, typecheck and build passed. API 48 passed, 17 skipped. Two web unit and 16 browser tests passed including mobile save feedback.
 - 2026-12-18 — Step 26f. Reviewed synthetic skill chips. Contract, linters, formatting, typecheck and build passed. API 49 passed and 17 skipped, two web unit tests passed. After a browser launch conflict all 16 passed with npm run test:e2e -- --workers=1.
 - 2026-12-18 — Step 26g. Checked supplied PDF locally and synthetic guest import. Ruff and formatting passed, 51 API tests passed and 17 skipped. Web lint, typecheck, build, two unit and 17 browser tests passed.
+- 2026-12-18 — Step 26h. 52 API tests passed, 17 skipped. Both linters, format, contract, types and two unit tests passed. Verified supplied CV locally.

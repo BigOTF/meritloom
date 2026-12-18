@@ -701,6 +701,11 @@ export interface components {
              * @default
              */
             organization: string;
+            /**
+             * Stack
+             * @default
+             */
+            stack: string;
             /** Start */
             start?: string | null;
             /** End */

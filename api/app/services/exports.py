@@ -32,7 +32,7 @@ HEADINGS = {
     "education": "Education",
     "achievement": "Achievements",
     "project": "Projects",
-    "goal": "Career goals",
+    "goal": "Profile",
     "certification": "Certifications",
 }
 SIZE = {"name": 22, "section": 12, "title": 11, "info": 10, "bullet": 10}
@@ -59,6 +59,8 @@ def blocks(body: Body) -> list[tuple[str, str]]:
                     ("info", " · ".join(filter(None, [fact.organization, dates]))),
                 ]
             )
+            if fact.stack:
+                rows.append(("info", "Technologies: " + fact.stack))
             rows.extend(("bullet", line) for line in fact.details.splitlines())
     return [(kind, " ".join(value.split())) for kind, value in rows if value.strip()]
 

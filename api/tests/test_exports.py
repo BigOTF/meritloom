@@ -48,7 +48,7 @@ def test_current_role():
     role = {"id": uuid4(), "title": "Designer", "start": "2022-03", "end": "Present"}
     with pytest.raises(ValidationError):
         Fact(section="education", **role)
-    fact = Fact(section="employment", **role)
+    fact = Fact(section="employment", stack="TypeScript", **role)
     body = Body(
         content=Content(contact=Contact(name="Sample"), facts=[fact]),
         template="classic",
@@ -57,6 +57,7 @@ def test_current_role():
     assert "Present" in PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
     with ZipFile(BytesIO(render(body, "docx"))) as archive:
         assert b"Present" in archive.read("word/document.xml")
+        assert b"TypeScript" in archive.read("word/document.xml")
 
 
 def test_private_download(live):

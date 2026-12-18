@@ -35,7 +35,9 @@ def supports(term: str, fact: Fact) -> bool:
     if fact.section == "goal":
         return False
     pattern = r"(?<![\w+#])(?:" + "|".join(map(re.escape, terms(term))) + r")(?![\w+#])"
-    for clause in re.split(r"[;\n]|\.\s+", fact.title + "\n" + fact.details):
+    for clause in re.split(
+        r"[;\n]|\.\s+", fact.title + "\n" + fact.details + "\n" + fact.stack
+    ):
         if not NEGATIVE.search(clause) and re.search(pattern, clause, re.IGNORECASE):
             return True
     return False
