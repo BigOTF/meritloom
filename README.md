@@ -88,3 +88,7 @@ Create a free-tier key in [Groq Console](https://console.groq.com/keys) and [Goo
 From api/ run `uv run python -m app.services.gateway` for synthetic checks. The command sends only a fixed Python skill example with instructions and an output schema. It exits unsuccessfully if either key is missing or the response fails validation. Run `uv run pytest --live-neon` for the isolated database concurrency test.
 
 The gateway accepts an ordered list of permitted providers. Each attempt consumes one of 20 requests per user per UTC day, including retries. Input is capped at 6,000 UTF-8 bytes including system instructions and schema. Output is capped at 1,024 tokens. Network and malformed responses allow one retry per provider. PostgreSQL events record model, prompt version, status, duration and reported token total. Never pass full contact records. Pattern redaction alone cannot remove all personal details.
+
+## Document ingestion
+
+Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} with the corresponding content type. Use pdf, docx or text for kind. Files are processed in memory with a 5 MiB upload limit, 12 PDF pages, 32,000 extracted characters and a 12-second parser deadline. DOCX has a decompressed size limit because pagination depends on layout. Scans require pasted text. The parser uses pypdf and python-docx and makes no AI calls.

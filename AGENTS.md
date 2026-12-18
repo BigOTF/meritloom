@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 12.
+- Done — steps 0 through 13.
 - In progress — none.
-- Up next — step 13.
-- Handoff notes — Limit provider attempts per UTC day in Neon and send only minimized inputs with explicit consent.
+- Up next — step 14.
+- Handoff notes — Use pypdf and python-docx with a time-bounded subprocess and transient input.
 
 ## Scope
 
@@ -88,7 +88,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 12. Build gateway, provider adapters, prompt registry, quotas, redaction and sanitized telemetry. Document Groq console and Google AI Studio keys. Verify mocked timeouts, malformed output, concurrent quotas, consent restrictions, fallback and synthetic live smoke tests.
   - Build app/services/gateway.py, app/prompts/registry.py, app/repositories/usage.py, migrations/versions/0005_usage.py, config/settings.py, tests/test_gateway.py, tests/test_database.py, pyproject.toml, uv.lock, .env.example and README. Gateway.generate(user_id: UUID, task: str, data: str, allowed: tuple[str,...], schema: type[T]) -> T. Versioned prompt registry, typed replies and atomic per-user daily attempt reservations.
   - Mock timeout, bad output, redaction, consent denial, limits and fallback. Verify concurrent reservations on Neon and one synthetic call per provider. From api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon and uv run python -m app.services.gateway. From web/ run npm run lint, npm run typecheck and npm run test.
-- [ ] 13. Add validated PDF, DOCX and text ingestion using a license-reviewed PDF parser and python-docx. Verify synthetic files, malformed archives, oversized and scanned inputs, paste fallback and cleanup.
+- [x] 13. Add validated PDF, DOCX and text ingestion using a license-reviewed PDF parser and python-docx. Verify synthetic files, malformed archives, oversized and scanned inputs, paste fallback and cleanup.
+  - Implement api/app/services/ingest.py, routes/ingest.py, main.py, dependencies, tests/test_ingest.py, web/lib/schema.ts. extract(name: str, data: bytes) -> str. Authenticated raw uploads, 5 MiB and 12 pages, bounded child process, no permanent files.
+  - Test mislabeled or encrypted files, blank scans, path traversal, ZIP expansion, paste, synthetic PDF and DOCX and timeouts.
+  - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
 - [ ] 14. Build extraction graph and import review flow. Parse, normalize, attach source spans, validate and pause for approval. Measure field precision and recall, verify corrections and prevent silent saves.
 - [ ] 15. Build adaptive interview graph and chat UI with one question per turn, optional prompts for overlooked achievements and resumable checkpoints. Verify skipped topics, no employment, branching, duplicate submissions and restart recovery.
 - [ ] 16. Build job intake and analysis graph for title, company, required and preferred skills, duties, experience and keywords. Verify source excerpts, ambiguous requirements, injection resistance and deletion.
@@ -117,6 +120,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Use pypdf and python-docx with a time-bounded subprocess and transient input.
 
 - Limit provider attempts per UTC day in Neon and send only minimized inputs with explicit consent.
 
@@ -166,3 +171,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 10. 15 API checks with live Neon, Ruff, ESLint, typecheck, two Vitest and five Playwright tests passed. Edge registered, saved, approved and reloaded through FastAPI on a temporary Neon schema.
  - 2026-12-18 — Step 11. Seven cases with 11 labels checked. Bad predictions failed as expected. Ruff, ESLint, types, 15 API tests and two Vitest tests passed. Four opt-in Neon tests skipped for this offline change.
 - 2026-12-18 — Step 12. 24 live-inclusive API tests, Ruff, ESLint, typecheck, Vitest and both synthetic provider checks passed. Migration 0005 applied.
+- 2026-12-18 — Step 13. 21 offline API tests and two web tests passed with lint, formatting and type checks.
