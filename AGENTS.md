@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 23.
+- Done — steps 0 through 24.
 - In progress — none.
-- Up next — step 24.
-- Handoff notes — Verify export text before serving. Unsupported PDF glyphs require DOCX. ReportLab ships through the production lockfile without Dockerfile changes.
+- Up next — step 25.
+- Handoff notes — Require verified database roles on every admin request. Keep recent API timings in process and publish synthetic evaluations with releases.
 
 ## Scope
 
@@ -132,7 +132,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add api/app/services/exports.py, routes/exports.py, main, dependencies and tests/test_exports.py. Update ResumeEditor, editor styles, tests, contract and Dockerfile. render(body: Body, kind: str) -> bytes uses common ordered blocks in Classic and Modern. Version-bound downloads require owner session.
   - Test text extraction, accented text, safe links, long unbroken strings, multiple pages, headers and ownership. In api/ run uv run pytest --live-neon tests/test_exports.py. In web/ run npm run build and npm run test:e2e.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 24. Build protected /admin and aggregate events for registrations, active users, uploads, generations, exports, model comparison, tokens, latency, failures, evaluation results, trends and health. Verify seeded totals, redaction and direct URL/API denial for ordinary users.
+- [x] 24. Build protected /admin and aggregate events for registrations, active users, uploads, generations, exports, model comparison, tokens, latency, failures, evaluation results, trends and health. Verify seeded totals, redaction and direct URL/API denial for ordinary users.
+  - Add migration 0009_admin, api/app/{routes/admin,repositories/metrics}.py, update security, main, ingestion, tailoring, exports, tests/test_admin.py, test_database, schema and web/app/admin/page.tsx and e2e/admin.spec.ts. metrics(db) -> Metrics returns aggregate counts, daily usage, provider statistics, latest evaluations and health. Only verified administrators may load the page or API.
+  - Verify 401/403, seeded counts, audit events and no contact data. Run uv run pytest --live-neon tests/test_admin.py tests/test_database.py and uv run alembic upgrade head in api/. In web/ run npm run build and npm run test:e2e.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 25. Run release evaluations across providers and prompts. Freeze thresholds before held-out runs. Report extraction, matching, unsupported claims, injection failures, latency, tokens and human review. Block release on any accepted unsupported claim in the suite. Verify regression detection and publish measured results.
 - [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
@@ -150,6 +153,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Require verified database roles on every admin request. Keep recent API timings in process and publish synthetic evaluations with releases.
 
 - Verify export text before serving. Unsupported PDF glyphs require DOCX. ReportLab ships through the production lockfile without Dockerfile changes.
 
@@ -232,3 +237,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 21. 33 offline API tests, six live database and document tests, both linters, types, formatting and Vitest passed. Migration 0008 applied.
 - 2026-12-18 — Step 22. Ruff, formatting, 33 offline API tests, lint, types, Vitest, export and eleven browser tests passed.
 - 2026-12-18 — Step 23. 37 offline API tests, five live-inclusive export checks, both linters, types, build, Vitest and eleven browser tests passed. Inspected PDF and Word renderings of both templates.
+- 2026-12-18 — Step 24. 37 offline and six Neon checks passed. Migration 0009 applied. Ruff, web lint, types, Vitest, export and 12 browser tests passed.

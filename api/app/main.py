@@ -1,4 +1,6 @@
+from collections import deque
 from pathlib import Path
+from time import monotonic
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -12,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config.settings import Settings
 from app.db.session import build_engine, session_scope
 from app.routes.account import router as account_router
+from app.routes.admin import router as admin_router
 from app.routes.auth import router
 from app.routes.documents import router as documents_router
 from app.routes.exports import router as exports_router
@@ -29,9 +32,19 @@ class Health(BaseModel):
     status: Literal["ok"] = "ok"
 
 
+class PublicFiles(StaticFiles):
+    def lookup_path(self, path):
+        full, info = super().lookup_path(path)
+        if full and Path(full).is_relative_to(
+            (Path(self.directory) / "admin").resolve()
+        ):
+            return "", None
+        return full, info
+
+
 def mount_web(app: FastAPI, directory: Path) -> None:
     if directory.is_dir():
-        app.mount("/", StaticFiles(directory=directory, html=True), name="web")
+        app.mount("/", PublicFiles(directory=directory, html=True), name="web")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -52,7 +65,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.engine = engine
     app.state.settings = config
+    app.state.requests = deque(maxlen=1000)
     app.include_router(router)
+    app.include_router(admin_router)
     app.include_router(exports_router)
     app.include_router(documents_router)
     app.include_router(tailoring_router)
@@ -72,8 +87,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             or request.headers.get("x-meritloom") != "1"
         ):
             return JSONResponse({"detail": "Request origin rejected"}, status_code=403)
+        start = monotonic()
         response = await call_next(request)
         if request.url.path.startswith("/api/"):
+            app.state.requests.append((monotonic() - start, response.status_code))
             response.headers["Cache-Control"] = "no-store"
         return response
 

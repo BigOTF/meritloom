@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report */
+        get: operations["report_api_admin_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{doc}/export/{kind}": {
         parameters: {
             query?: never;
@@ -633,6 +650,20 @@ export interface components {
              */
             password: string;
         };
+        /** Day */
+        Day: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Uploads */
+            uploads: number;
+            /** Generations */
+            generations: number;
+            /** Exports */
+            exports: number;
+        };
         /** Delete */
         Delete: {
             /**
@@ -787,6 +818,43 @@ export interface components {
             /** Question */
             question: string | null;
         };
+        /** Metrics */
+        Metrics: {
+            /** Registrations */
+            registrations: number;
+            /** Active */
+            active: number;
+            /** Uploads */
+            uploads: number;
+            /** Generations */
+            generations: number;
+            /** Exports */
+            exports: number;
+            /** Providers */
+            providers: components["schemas"]["Provider"][];
+            /** Daily */
+            daily: components["schemas"]["Day"][];
+            /** Evaluations */
+            evaluations: string[];
+            /**
+             * Requests
+             * @default 0
+             */
+            requests: number;
+            /**
+             * Errors
+             * @default 0
+             */
+            errors: number;
+            /** Mean Ms */
+            mean_ms?: number | null;
+            /**
+             * Health
+             * @default ok
+             * @constant
+             */
+            health: "ok";
+        };
         /** Note */
         Note: {
             /** Fact Id */
@@ -816,6 +884,21 @@ export interface components {
             question: components["schemas"]["Question"] | null;
             /** Entries */
             entries: components["schemas"]["Fact"][];
+        };
+        /** Provider */
+        Provider: {
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Attempts */
+            attempts: number;
+            /** Failed */
+            failed: number;
+            /** Tokens */
+            tokens: number | null;
+            /** Latency Ms */
+            latency_ms: number | null;
         };
         /** Question */
         Question: {
@@ -1117,6 +1200,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    report_api_admin_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Metrics"];
+                };
             };
         };
     };

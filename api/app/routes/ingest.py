@@ -1,14 +1,15 @@
 from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
-from app.security.session import User
+from app.repositories.metrics import record
+from app.security.session import DB, User
 from app.services.ingest import LIMIT, clean, extract
 
 router = APIRouter()
 
 
 @router.post("/api/ingest/{kind}")
-async def ingest(kind: str, request: Request, user: User) -> dict[str, str]:
+async def ingest(kind: str, request: Request, user: User, db: DB) -> dict[str, str]:
     mime = {
         "pdf": "application/pdf",
         "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -31,4 +32,6 @@ async def ingest(kind: str, request: Request, user: User) -> dict[str, str]:
         raise HTTPException(
             422, "Could not read this file. Try pasting the text instead."
         ) from None
+    if kind != "text":
+        await run_in_threadpool(record, db, user.id, "upload")
     return {"text": text}

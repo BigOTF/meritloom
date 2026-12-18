@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 
 from app.agents.tailoring import Comparison, Plan, tailor
+from app.repositories.metrics import record
 from app.repositories.usage import Usage
 from app.routes.matching import retrieve
 from app.security.session import DB, User
@@ -30,4 +31,6 @@ def compare(
         gateway = Gateway(request.app.state.settings, Usage(request.app.state.engine))
         return gateway.generate(user.id, "tailoring", payload, (provider,), Plan)
 
-    return tailor(context, select if provider else None)
+    result = tailor(context, select if provider else None)
+    record(db, user.id, "generation")
+    return result

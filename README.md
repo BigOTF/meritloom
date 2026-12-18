@@ -142,3 +142,9 @@ Choose **Create editable resume** in a job comparison. The document starts with 
 ## Exports
 
 Choose Classic or Modern, wait for the version to save, then download a single-column PDF or editable DOCX. The renderer compares normalized extracted text with the ordered source blocks before delivery. URLs are preserved as plain text. Pagination and fonts can differ between browser, PDF and Word. PDF uses the bundled Vera fonts and rejects unsupported glyphs. Use DOCX for scripts outside that character set. Files are generated in memory and require the current version and authenticated owner.
+
+## Operations dashboard
+
+Serve the built site through FastAPI and open /admin/ directly. Migration 0009 grants no roles. A database operator can set users.is_admin for a verified account by exact UUID and revoke it the same way. Every dashboard request checks the current role. Successful views create an audit event. Keep the static export behind FastAPI.
+
+Counts include retained accounts and their successful PDF or Word imports, tailoring requests and downloads since migration 0009. Active means at least one unexpired session. Daily rows omit inactive dates. Provider latency measures the gateway request, failures exclude pending attempts and token sums include only reported usage. Health reflects successful API and database access. Release evaluations appear when published.
