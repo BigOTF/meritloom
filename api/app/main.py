@@ -13,6 +13,7 @@ from app.config.settings import Settings
 from app.db.session import build_engine, session_scope
 from app.routes.account import router as account_router
 from app.routes.auth import router
+from app.routes.profile import router as profile_router
 
 
 class Health(BaseModel):
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = config
     app.include_router(router)
+    app.include_router(profile_router)
     app.include_router(account_router)
 
     @app.middleware("http")

@@ -64,3 +64,7 @@ Use http://localhost:8000 for local same-origin testing after building the front
 Verify a sending domain in [Resend](https://resend.com/domains) using its DNS records. Create a sending-only [API key](https://resend.com/api-keys) restricted to that domain. Set MERITLOOM_RESEND_KEY and MERITLOOM_SENDER in the API environment and disable email link tracking. Set MERITLOOM_ORIGIN to the browser origin. Request verification from the account screen. Reset and verification links expire after 30 minutes. Tests substitute a fake provider and never send real mail.
 
 Without mail configuration you can still test registration and sign-in. Recovery requests return a generic acknowledgment when configured and delivery is attempted in the background. Durable retries and live delivery checks remain release work.
+
+## Career records
+
+A signed-in user can maintain one profile. Each manual fact has a stable ID and source. A saved draft is separate from its approved revisions. The approval endpoint copies the current version, and a database trigger prevents editing those snapshots. The API accepts year-only dates and overlapping experience. Stale edits return 409 and deleting a profile also deletes its revisions.

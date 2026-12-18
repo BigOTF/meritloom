@@ -1,0 +1,73 @@
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+Short = Annotated[str, Field(max_length=180)]
+Date = Annotated[str, Field(pattern=r"^[12][0-9]{3}(-(0[1-9]|1[0-2]))?$")]
+
+
+class Contact(Strict):
+    name: Short = ""
+    email: EmailStr | None = None
+    phone: Short = ""
+    location: Short = ""
+
+
+class Fact(Strict):
+    id: UUID
+    section: Literal[
+        "education",
+        "employment",
+        "project",
+        "certification",
+        "skill",
+        "achievement",
+        "goal",
+    ]
+    title: Short = Field(min_length=1)
+    organization: Short = ""
+    start: Date | None = None
+    end: Date | None = None
+    details: str = Field(default="", max_length=3000)
+    source: Literal["manual"] = "manual"
+
+    @model_validator(mode="after")
+    def dates(self) -> Self:
+        if not self.start or not self.end:
+            return self
+        earliest = self.start + "-01" if len(self.start) == 4 else self.start
+        latest = self.end + "-12" if len(self.end) == 4 else self.end
+        if earliest > latest:
+            raise ValueError("Start must precede end")
+        return self
+
+
+class Content(Strict):
+    contact: Contact
+    facts: list[Fact] = Field(max_length=150)
+
+    @model_validator(mode="after")
+    def unique_ids(self) -> Self:
+        if len({fact.id for fact in self.facts}) != len(self.facts):
+            raise ValueError("Duplicate fact")
+        return self
+
+
+class Version(Strict):
+    id: UUID
+    version: int = Field(ge=1)
+
+
+class Profile(Version):
+    content: Content
+    approved_version: int | None
+
+
+class Draft(Version):
+    content: Content
