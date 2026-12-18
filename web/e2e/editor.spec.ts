@@ -65,7 +65,7 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(page.locator(".editFields")).toBeVisible();
-  await page.getByText("Preview", { exact: true }).click();
+  await page.getByText("Preview", { exact: true }).press("Enter");
   await expect(page.locator(".document")).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
 });

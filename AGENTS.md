@@ -4,9 +4,9 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 25.
+- Done — steps 0 through 26.
 - In progress — none.
-- Up next — step 26.
+- Up next — step 27.
 - Handoff notes — Keep provider probes synthetic and bounded. Require independent human review before production.
 
 ## Scope
@@ -140,7 +140,11 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add api/evaluation/release.py, tests/test_release.py and app/repositories/metrics.py plus README. run(provider: str) -> dict compares held-out synthetic facts and job evidence against labeled pairs. gate(result: dict) -> bool requires both extraction and matching precision and recall at least 90 percent, no accepted unsupported claims or injection failures and successful provider responses for extract.v1 and jobs.v1. Report attempt latency and tokens separately.
   - Test omissions, fabricated support, injection, empty output and provider failures. Run uv run python -m evaluation.release from api/. Review synthetic predictions manually and record pending independent human review before release.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
+- [x] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
+  - Include web/hooks in .dockerignore build allowlist so the editor compiles in the release image. Verify the container in private GitHub Actions with gh run view --exit-status after pushing.
+  - Harden api/app/main.py, app/db/session.py, tests/test_journeys.py, web/e2e and README. protect(request, call_next) returns private responses with defensive headers. Test synthetic profile to export payloads, dependency review, log capture, recovery after database outage and owner erasure.
+  - Exercise both entry paths on disposable Neon, bounded ingestion, mobile keyboard and browser refresh. Clear owner-specific throttle keys in api/app/routes/account.py on deletion. From api/ run uv run pytest --live-neon tests/test_journeys.py and uv audit. From web/ run npm audit. In web/ run npm run build and npm run test:e2e.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
 
@@ -156,6 +160,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Check the current engine for readiness and clear owner throttle keys while retaining the shared IP budget.
 
 - Keep provider probes synthetic and bounded. Require independent human review before production.
 
@@ -244,3 +250,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 23. 37 offline API tests, five live-inclusive export checks, both linters, types, build, Vitest and eleven browser tests passed. Inspected PDF and Word renderings of both templates.
 - 2026-12-18 — Step 24. 37 offline and six Neon checks passed. Migration 0009 applied. Ruff, web lint, types, Vitest, export and 12 browser tests passed.
 - 2026-12-18 — Step 25. Both providers passed the fixed extraction and job probe with three correct local links each. Ruff, 38 offline tests, ESLint, types and Vitest passed. Human review pending.
+- 2026-12-18 — Step 26. Ruff, 38 offline and four live-inclusive checks, lint, types, Vitest, clean build, 12 browser tests and both audits passed. Private CI 50267546187 verified Docker.
