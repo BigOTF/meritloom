@@ -465,3 +465,77 @@
   border-radius: 14px;
   padding: 16px;
 }
+.resumeIntake {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.resumeIntake .profileTop {
+  background: none;
+  padding: 8px 0;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.resumeIntake .profileTop h1 {
+  font-size: 29px;
+  margin: 0;
+}
+.resumeIntake .profileTop .kicker,
+.resumeIntake .profileTop .draftState {
+  display: none;
+}
+.resumeIntake .profileTop .dark {
+  background: #e3f4ed;
+  padding: 9px 16px;
+  font-size: 14px;
+}
+.resumeIntake .record {
+  padding: clamp(16px, 3vw, 30px);
+  font-size: 14px;
+}
+.resumeIntake .record h2 {
+  font-size: 19px;
+}
+.resumeIntake .record article:not(:has(input)) {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #e4ece9;
+  padding: 14px 0;
+  margin: 0;
+}
+.resumeIntake .record article:not(:has(input)) strong {
+  font-size: 15px;
+}
+.resumeIntake .profileGrid {
+  gap: 18px;
+}
+.resumeIntake aside button {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 7px;
+}
+.resumeIntake .record .detail {
+  line-height: 1.75;
+}
+.record .stackLine {
+  font-size: 13px;
+  color: #19644f;
+}
+.stackLine b {
+  margin-right: 6px;
+}
+.resumeIntake .deskActions {
+  margin-left: auto;
+  bottom: 12px;
+}
+.resumeIntake .profileGrid aside h2 {
+  margin: 0;
+}
+.resumeIntake .record .identity {
+  padding: 14px;
+}
+.resumeIntake .record .replaceJobs {
+  font-size: 13px;
+}
+.resumeIntake .record details {
+  font-size: 13px;
+}

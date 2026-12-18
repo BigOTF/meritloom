@@ -102,13 +102,13 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 
 ## Review an import
 
-On /import/ drop a file, browse or paste text. Preview the text and remove private details before analysis. The AI action permits Groq and Google Gemini in that order. Each request sends the reviewed text to the API, which sends only the current batch of up to 20 lines to the model. Each attempt counts toward the daily budget. If interrupted, choose Analyze and review again in the same tab. Editing the text, changing accounts or modes, or refreshing resets progress. We preserve the source wording and avoid summarization. Choose import without AI for local section detection based on standard headings. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
+On /import/ drop a PDF or DOCX for a local preview, or paste text and select Preview resume. Saving approves the displayed content for tailoring. File import does not contact AI providers.
 
 In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.
 
 ## Career interview
 
-For grouped work imports, use a Professional Experience heading and a separate line for each role such as “Designer, Sample Studio | May 2021 – Present”. Keep responsibilities below the heading. Each recognized role gets one description. Re-import older files and choose **Replace previous work imports** only if the new CV covers your work history. This removes unmatched older resume jobs, including edits, from the draft. Manual entries and identical source matches stay. Review before saving.
+For grouped work imports, use a Professional Experience heading and a separate line for each role such as “Designer, Sample Studio | May 2021 – Present”. Keep responsibilities below the heading. Each recognized role gets one description. Re-importing previews a fresh replacement of resume-sourced facts and their edits. Manual and interview entries remain. Review before saving.
 
 In the profile editor, choose a month or just a year with the calendar, or type YYYY or YYYY-MM. Check “I currently work here” to replace the end date with “Present” in the profile and future exports. Unchecking it clears the end date. For skills, type a comma or press Enter to create a chip. Select the text to edit it or × to remove it. Each group of chips shares one 180-character title and its original evidence.
 

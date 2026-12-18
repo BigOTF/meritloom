@@ -30,26 +30,19 @@ type Profile = components["schemas"]["Profile"];
 export default function ImportPage() {
   const router = useRouter();
   const [text, setText] = useState("");
-  const checkpoint = useRef<{
-    owner: string;
-    text: string;
-    local: boolean;
-    pages: Content[];
-    total: number;
-  } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [paste, mode] = useState(false);
   const [fileName, name] = useState("");
   const [drag, highlight] = useState(false);
   const [expanded, expand] = useState(false);
-  const [local, keepLocal] = useState(false);
+
   const [stage, status] = useState("");
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [result, show] = useState<{
     profile: Profile | null;
     proposal: Content;
-    oldJobs: Set<string>;
+    replaced: number;
   }>();
   async function upload(file: File) {
     wait(true);
@@ -81,153 +74,95 @@ export default function ImportPage() {
         );
         return;
       }
-      checkpoint.current = null;
-      setText((await r.json()).text);
+      const source = (await r.json()).text;
+      setText(source);
       name(file.name);
       expand(false);
+      await review(source, true);
     } catch {
       fail("Upload unavailable. Try pasting your text.");
     } finally {
       wait(false);
     }
   }
-  async function review() {
-    if (!text.trim()) return;
-    status("Organizing your experience…");
+  async function review(source: string, connected = false) {
+    if (!source.trim()) return;
     wait(true);
+    status("Preparing your preview…");
     fail("");
     try {
-      const owner = await ensureWorkspace();
-      const existing = await api.GET("/api/profile");
+      if (!connected) await ensureWorkspace();
+      const [existing, parsed] = await Promise.all([
+        api.GET("/api/profile"),
+        api.POST("/api/extract", { body: { text: source, provider: null } }),
+      ]);
       if (!existing.response.ok) {
-        fail("Please refresh to reconnect.");
+        fail("Couldn’t open your workspace. Please retry.");
         return;
       }
-      let progress = checkpoint.current;
-      if (
-        !progress ||
-        progress.owner !== owner ||
-        progress.text !== text ||
-        progress.local !== local
-      ) {
-        progress = { owner, text, local, pages: [], total: 1 };
-        checkpoint.current = progress;
-      }
-      while (progress.pages.length < progress.total) {
-        const batch = progress.pages.length;
-        status(
-          batch === 0
-            ? "Organizing your experience…"
-            : "Analyzing part " + (batch + 1) + " of " + progress.total + "…",
+      if (!parsed.data?.facts.length) {
+        expand(true);
+        fail(
+          parsed.response.status === 422
+            ? "Check the text for section headings such as Experience, Skills or Education, then retry."
+            : "Couldn’t prepare your preview. Your text is still here.",
         );
-        const r = await api.POST("/api/extract", {
-          body: { text, provider: local ? null : "auto", batch },
-        });
-        if (!r.data) {
-          const code = r.response.status;
-          if (code === 429)
-            fail("Daily AI limit reached. You can still import without AI.");
-          else if (code === 503)
-            fail("Analysis is unavailable. Retry or import without AI.");
-          else if (code === 422)
-            fail(
-              local
-                ? "Add section headings like Skills or Education, or enter details manually."
-                : "Check for readable career entries. For a very long resume, import one section at a time.",
-            );
-          else if (code === 401 || code === 403)
-            fail(
-              "Session interrupted. Allow cookies for this site and try again.",
-            );
-          else
-            fail(
-              "Analysis interrupted (HTTP " +
-                code +
-                "). Retry to continue from part " +
-                (batch + 1) +
-                ", or import without AI.",
-            );
-          return;
-        }
-        const total = "total_batches" in r.data ? r.data.total_batches : 1;
-        if (
-          !Number.isInteger(total) ||
-          total < 1 ||
-          total > 16 ||
-          (batch > 0 && progress.total !== total)
-        ) {
-          checkpoint.current = null;
-          fail("The analysis changed. Please retry.");
-          return;
-        }
-        progress.total = total;
-        progress.pages.push(r.data);
+        return;
       }
       const old = existing.data?.content;
-      const incoming = progress.pages.flatMap((page) => page.facts);
-      const facts = incoming.filter(
-        (fact) =>
-          !old?.facts.some(
-            (previous) =>
-              previous.source === "resume" &&
-              previous.section === fact.section &&
-              previous.evidence &&
-              previous.evidence === fact.evidence,
-          ),
-      );
-      const contact = { ...progress.pages[0].contact };
-      for (const k of ["name", "phone", "location", "email"] as const) {
-        const v = old?.contact[k];
-        if (v) contact[k] = v;
-      }
-      if ((old?.facts.length ?? 0) + facts.length > 150) {
-        fail("This would exceed 150 profile entries. Import fewer sections.");
+      const kept = old?.facts.filter((f) => f.source !== "resume") ?? [];
+      const facts = [...parsed.data.facts, ...kept];
+      if (facts.length > 150) {
+        fail(
+          "This resume exceeds the limit of 150 entries. Shorten it and retry.",
+        );
         return;
       }
-      checkpoint.current = null;
-      const oldJobs = new Set(
-        old?.facts
-          .filter(
-            (f) =>
-              f.section === "employment" &&
-              f.source === "resume" &&
-              !incoming.some(
-                (next) =>
-                  next.section === "employment" &&
-                  next.evidence &&
-                  next.evidence === f.evidence,
-              ),
-          )
-          .map((f) => f.id),
-      );
+      const contact = { ...parsed.data.contact };
+      for (const key of ["name", "email", "phone", "location"] as const) {
+        const previous = old?.contact[key];
+        if (!contact[key] && previous) contact[key] = previous;
+      }
       show({
-        oldJobs,
         profile: existing.data ?? null,
-        proposal: { contact, facts: [...(old?.facts ?? []), ...facts] },
+        proposal: { contact, facts },
+        replaced: (old?.facts.length ?? 0) - kept.length,
       });
     } catch {
-      fail(
-        "Connection interrupted. Retry to continue, or import without AI. Your text is still here.",
-      );
+      fail("Connection interrupted. Please retry.");
     } finally {
       wait(false);
     }
   }
-
   if (result)
     return (
       <main className="wrap">
-        <Brand />
+        <header className="intakeTop">
+          <Brand />
+          <Link
+            href="/import/"
+            onClick={(e) => {
+              e.preventDefault();
+              if (
+                confirm("Discard unsaved changes and choose another resume?")
+              ) {
+                show(undefined);
+                clear();
+              }
+            }}
+          >
+            Choose another file
+          </Link>
+        </header>
         <ProfileEditor
-          oldJobs={result.oldJobs}
           initial={result.profile}
           proposal={result.proposal}
+          imported={result.replaced}
         />
       </main>
     );
   const invalid = text.length > 32000;
   const clear = () => {
-    checkpoint.current = null;
     name("");
     setText("");
     expand(false);
@@ -243,7 +178,7 @@ export default function ImportPage() {
       </header>
       <section className="intakeCard">
         <h1>Bring your resume</h1>
-        <p>We’ll organize your experience into a profile you can review.</p>
+        <p>Preview your resume, then save it for future applications.</p>
         <fieldset disabled={busy}>
           <div className="inputMode">
             <button
@@ -346,7 +281,6 @@ export default function ImportPage() {
                 value={text}
                 rows={paste ? 7 : 4}
                 onChange={(e) => {
-                  checkpoint.current = null;
                   fail("");
                   setText(e.target.value);
                 }}
@@ -363,14 +297,12 @@ export default function ImportPage() {
             <>
               <p className="privacy">
                 <ShieldCheck size={17} />
-                {local
-                  ? "Only standard section headings are used. No text goes to an AI service."
-                  : "Analyze and review sends resume text to Groq or Google Gemini. Remove private details first. These services may use inputs for training."}
+                Import stays on Meritloom. No AI service receives your file.
               </p>
               <button
                 disabled={invalid || !text.trim()}
                 className="primary analyze"
-                onClick={review}
+                onClick={() => review(text)}
               >
                 {busy ? (
                   <>
@@ -379,22 +311,10 @@ export default function ImportPage() {
                   </>
                 ) : (
                   <>
-                    {local ? "Import without AI" : "Analyze and review"}
+                    Preview resume
                     <ArrowRight size={17} />
                   </>
                 )}
-              </button>
-              <button
-                className="quiet"
-                onClick={() => {
-                  checkpoint.current = null;
-                  keepLocal(!local);
-                  fail("");
-                }}
-              >
-                {local
-                  ? "Use AI analysis instead"
-                  : "Prefer to import without AI?"}
               </button>
             </>
           )}
@@ -407,7 +327,7 @@ export default function ImportPage() {
           {!paste && !fileName && (
             <p className="privacy">
               <ShieldCheck size={17} />
-              You can check the extracted text before analysis.
+              Your file opens in a private preview. You decide when to save.
             </p>
           )}
         </fieldset>
@@ -420,7 +340,7 @@ export default function ImportPage() {
           wait(true);
           try {
             await ensureWorkspace();
-            router.push("/dashboard/");
+            router.push("/dashboard/#edit");
           } catch {
             fail("Unable to start a workspace. Please retry.");
             wait(false);

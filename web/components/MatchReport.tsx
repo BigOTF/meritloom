@@ -190,7 +190,12 @@ export default function MatchReport({
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  {f.details && <p>{f.details}</p>}
+                  {f.details && (
+                    <p>
+                      {f.stack && <span>{f.stack} · </span>}
+                      {f.details}
+                    </p>
+                  )}
                   {change && (
                     <div>
                       <p>{change.reason}</p>

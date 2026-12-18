@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26h.
+- Done — steps 0 through 26 and revisions 26a through 26i.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -193,7 +193,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - api/app/agents/{extraction,matching,quality}.py, schemas/profile.py, services/exports.py, tests/test_{extraction,exports}.py and web/lib/schema.ts. Fact.stack defaults to empty, group_sections(lines) -> list[Fact]. Verify stacks, wrapped summary, ambiguous roles, grouped project bullets and export.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26i. Upload directly into a compact resume preview and approve with one save.
+  - web/app/import/page.tsx, web/components/{ProfileEditor,ResumeEditor,MatchReport}.tsx, profile.css, e2e/import.spec.ts, README.md. review(text:string) submits local extraction only. Save a replacement Content draft and approve its returned version, with retry for interrupted approval. Verify immediate mobile preview, old imports excluded, manual content retained, optional edits and stack display.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Use local import by default. Save and approve the preview via version-bound requests. Keep manual and interview entries.
 
 - Store source-backed technology stacks separately for matching and export. Manual entries initialize the new field in ProfileEditor.tsx.
 
@@ -312,3 +318,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26f. Reviewed synthetic skill chips. Contract, linters, formatting, typecheck and build passed. API 49 passed and 17 skipped, two web unit tests passed. After a browser launch conflict all 16 passed with npm run test:e2e -- --workers=1.
 - 2026-12-18 — Step 26g. Checked supplied PDF locally and synthetic guest import. Ruff and formatting passed, 51 API tests passed and 17 skipped. Web lint, typecheck, build, two unit and 17 browser tests passed.
 - 2026-12-18 — Step 26h. 52 API tests passed, 17 skipped. Both linters, format, contract, types and two unit tests passed. Verified supplied CV locally.
+- 2026-12-18 — Step 26i. 52 API passed, 17 skipped. Both linters, format, types, production build, two unit and 15 browser tests passed.

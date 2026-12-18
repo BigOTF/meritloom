@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState, useEffect, FormEvent } from "react";
 import { Plus, Trash2, Check, ArrowRight, PenLine } from "lucide-react";
 import { api } from "../lib/api";
@@ -67,12 +68,13 @@ const entries = Object.entries(sections) as [Fact["section"], string][];
 export default function ProfileEditor({
   initial,
   proposal,
-  oldJobs = new Set<string>(),
+  imported,
 }: {
-  oldJobs?: Set<string>;
+  imported?: number;
   initial: Profile | null;
   proposal?: Content;
 }) {
+  const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [data, setData] = useState<Content>(
     proposal ?? initial?.content ?? empty,
@@ -90,15 +92,7 @@ export default function ProfileEditor({
   const [notice, setNotice] = useState("");
   const dirty = data !== (saved?.content ?? empty);
   const approved = saved && saved.version === saved.approved_version;
-  const canReplace =
-    saved === initial &&
-    data.facts.some((f) => oldJobs.has(f.id)) &&
-    data.facts.some(
-      (f) =>
-        f.section === "employment" &&
-        f.source === "resume" &&
-        !initial?.content.facts.some((old) => old.id === f.id),
-    );
+  const intake = imported !== undefined;
   const current = data.facts.filter((f) => f.section === section);
   useEffect(() => {
     if (!dirty) return;
@@ -194,23 +188,42 @@ export default function ProfileEditor({
       }
       setSaved(result.data);
       setData(result.data.content);
+      if (intake && review) {
+        if (action === "save") {
+          const { id, version } = result.data;
+          setError("Draft saved. Retry approval to continue.");
+          const approval = await api.POST("/api/profile/approve", {
+            body: { id, version },
+          });
+          if (!approval.data) return;
+          setError("");
+          setSaved(approval.data);
+          setData(approval.data.content);
+        }
+        router.push("/jobs/");
+        return;
+      }
       setNotice(action === "approve" ? "Profile approved." : "Draft saved.");
     } catch {
-      setError("Request failed. Please try again.");
+      setError((previous) => previous || "Request failed. Please try again.");
     } finally {
       setPending(null);
     }
   }
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (intake && !review) {
+      setReview(true);
+      return;
+    }
     void persist("save");
   }
   return (
-    <div className="careerDesk">
+    <div className={intake ? "careerDesk resumeIntake" : "careerDesk"}>
       <section className="profileTop">
         <div>
           <p className="kicker">Your workspace</p>
-          <h1>Career profile</h1>
+          <h1>{intake ? "Your resume" : "Career profile"}</h1>
           <p className="draftState">
             {dirty ? (
               <PenLine size={14} />
@@ -235,7 +248,7 @@ export default function ProfileEditor({
         >
           {review ? (
             <>
-              <PenLine size={18} /> Edit profile
+              <PenLine size={18} /> {intake ? "Edit resume" : "Edit profile"}
             </>
           ) : (
             <>
@@ -290,7 +303,9 @@ export default function ProfileEditor({
               <h2>
                 <HeadingIcon size={23} />
                 {review
-                  ? "Review your profile"
+                  ? intake
+                    ? "Resume preview"
+                    : "Review your profile"
                   : section === "contact"
                     ? "Contact details"
                     : sections[section]}
@@ -298,35 +313,16 @@ export default function ProfileEditor({
               {review ? (
                 <>
                   <p>
-                    Check your details before approval. Select a section to edit
-                    it.
+                    {intake
+                      ? "Check the details below. Saving approves this resume for tailoring."
+                      : "Check your details before approval. Select a section to edit it."}
                   </p>
-                  {canReplace && (
-                    <div className="replaceJobs">
-                      <p>
-                        This draft includes {oldJobs.size} previously imported
-                        work entries. If this CV covers your full work history,
-                        you can remove those older imports. Manual entries stay.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "Remove older imported jobs without an exact source match, including edits to them? This takes effect when you save.",
-                            )
-                          )
-                            setData({
-                              ...data,
-                              facts: data.facts.filter(
-                                (f) => !oldJobs.has(f.id),
-                              ),
-                            });
-                        }}
-                      >
-                        Replace previous work imports
-                      </button>
-                    </div>
+                  {intake && !!imported && dirty && (
+                    <p className="replaceJobs">
+                      Saving replaces {imported} previous resume entries and
+                      their edits. Manual and interview entries are included
+                      below.
+                    </p>
                   )}
                   <div className="identity">
                     <span aria-hidden="true">
@@ -382,6 +378,11 @@ export default function ProfileEditor({
                                 .filter(Boolean)
                                 .join(" · ")}
                             </p>
+                            {f.stack && (
+                              <p className="stackLine">
+                                <b>Technology stack</b> {f.stack}
+                              </p>
+                            )}
                             <p className="detail">{f.details}</p>
                             {f.evidence && (
                               <details>
@@ -506,6 +507,19 @@ export default function ProfileEditor({
                           )}
                         </>
                       )}
+                      {(section === "employment" || section === "project") && (
+                        <label>
+                          Technology stack
+                          <input
+                            value={f.stack ?? ""}
+                            maxLength={500}
+                            placeholder="React, TypeScript, PostgreSQL"
+                            onChange={(e) =>
+                              update(f.id, { stack: e.target.value })
+                            }
+                          />
+                        </label>
+                      )}
                       <label>
                         {section === "employment"
                           ? "Job description"
@@ -551,7 +565,7 @@ export default function ProfileEditor({
                   </button>
                 </>
               )}
-              {review && saved && !dirty && (
+              {!intake && review && saved && !dirty && (
                 <button
                   className="error"
                   type="button"
@@ -578,10 +592,30 @@ export default function ProfileEditor({
                   </p>
                 )
               )}
-              {dirty ? (
-                <button disabled={busy} className="primary">
+              {intake && !review ? (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    setReview(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  Preview resume <ArrowRight size={17} />
+                </button>
+              ) : dirty ? (
+                <button
+                  disabled={busy || !data.facts.length}
+                  className="primary"
+                >
                   {pending === "save" ? spinner : <Save size={17} />}
-                  {pending === "save" ? "Saving draft…" : "Save draft"}
+                  {pending === "save"
+                    ? intake
+                      ? "Saving resume…"
+                      : "Saving draft…"
+                    : intake
+                      ? "Save resume & continue"
+                      : "Save draft"}
                 </button>
               ) : approved ? (
                 <a className="action primary" href="/jobs/">

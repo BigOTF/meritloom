@@ -430,6 +430,7 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
                               .filter(Boolean)
                               .join(" · ")}
                           </p>
+                          {f.stack && <p>Technologies: {f.stack}</p>}
                           <ul>
                             {f.details
                               .split("\n")
