@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 9.
+- Done — steps 0 through 10.
 - In progress — none.
-- Up next — step 10.
-- Handoff notes — Keep approved JSONB snapshots immutable with a database trigger and lock draft writes by owner, profile ID and version.
+- Up next — step 11.
+- Handoff notes — Manual editing is available from Account. Resend live delivery still needs configuration. AI import and interviews are scheduled for later steps.
 
 ## Scope
 
@@ -79,7 +79,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 9. Implement career facts, source references, drafts, revision approval and profile CRUD. Verify incomplete dates, overlapping roles, conflicting edits, ownership and immutable revision history.
   - Add api/app/routes/profile.py, schemas/profile.py, migrations/versions/0004_profiles.py and tests/test_profile.py. Update main, migration checks and web/lib/schema.ts. read_profile(user,db) -> Profile, save(draft,user,db) -> Profile, approve(version,user,db) -> Profile. Contact and typed career facts with stable IDs, evidence references, partial dates and optimistic version.
   - Exercise overlaps, impossible ranges, owner isolation, conflicts, revision preservation, deletion. Run uv run pytest --live-neon, uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run alembic upgrade head from api/. From web/ run npm run contract, npm run lint, npm run typecheck and npm test.
-- [ ] 10. Build dashboard and manual profile review editor for contact, education, employment, projects, certifications, skills, achievements and goals. Verify empty, partial, correction, approval and reload flows.
+- [x] 10. Build dashboard and manual profile review editor for contact, education, employment, projects, certifications, skills, achievements and goals. Verify empty, partial, correction, approval and reload flows.
+  - Build web/app/dashboard/page.tsx, web/components/ProfileEditor.tsx, styles, account and home links, web/e2e/profile.spec.ts and README screenshots. Dashboard() and ProfileEditor() return JSX. Use generated Profile, Contact and Fact types for form state, explicit draft save, preview and approval.
+  - Verify empty state, partial dates, corrections, conflict and signed-out behavior, approval, persistence and mobile. From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest --live-neon. From web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e. Verify CI after push.
 - [ ] 11. Create synthetic AI evaluation fixtures, expected evidence and deterministic runner. Verify reproducible metrics, malicious input cases, diverse experience levels and deliberately failing examples.
 - [ ] 12. Build gateway, provider adapters, prompt registry, quotas, redaction and sanitized telemetry. Document Groq console and Google AI Studio keys. Verify mocked timeouts, malformed output, concurrent quotas, consent restrictions, fallback and synthetic live smoke tests.
 - [ ] 13. Add validated PDF, DOCX and text ingestion using a license-reviewed PDF parser and python-docx. Verify synthetic files, malformed archives, oversized and scanned inputs, paste fallback and cleanup.
@@ -111,6 +113,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Manual editing is available from Account. Resend live delivery still needs configuration. AI import and interviews are scheduled for later steps.
 
 - Keep approved JSONB snapshots immutable with a database trigger and lock draft writes by owner, profile ID and version.
 
@@ -151,3 +155,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 7. All 11 tests with live Neon, Ruff, ESLint, typecheck and two Vitest tests passed. Development is at 0002.
 - 2026-12-18 — Step 8. 13 live-inclusive API tests, both linters, types, two Vitest and three Playwright tests passed. Development migrated to 0003.
 - 2026-12-18 — Step 9. 15 API tests with live Neon, both linters, typecheck and two Vitest tests passed. Development migrated to 0004.
+- 2026-12-18 — Step 10. 15 API checks with live Neon, Ruff, ESLint, typecheck, two Vitest and five Playwright tests passed. Edge registered, saved, approved and reloaded through FastAPI on a temporary Neon schema.

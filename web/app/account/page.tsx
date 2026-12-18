@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, FormEvent } from "react";
 import { api } from "../../lib/api";
 import { Brand } from "../../components/Landing";
@@ -137,6 +138,9 @@ export default function AccountPage() {
             {mode === "Account" ? (
               <>
                 <p>{user?.email}</p>
+                <Link href="/dashboard/" className="action primary">
+                  Open career profile
+                </Link>
                 {!user?.verified ? (
                   <button value="verify">Send verification link</button>
                 ) : (

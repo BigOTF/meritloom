@@ -189,6 +189,9 @@ export default function Landing() {
                   ? "The guided interview is coming soon. It will ask about your experience one question at a time."
                   : "Create an account to save your career information and pick up where you left off. "}
             </p>
+            <Link className="action primary" href="/account/">
+              Sign in to build a profile manually
+            </Link>
           </div>
         </dialog>
       </main>

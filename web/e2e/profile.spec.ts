@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+import type { components } from "../lib/schema";
+type Profile = components["schemas"]["Profile"];
+test("edit, review, approve and retain a conflicting draft", async ({
+  page,
+}, info) => {
+  let saved: Profile | null = null;
+  let conflict = false;
+  await page.route("**/api/profile**", (route) => {
+    const req = route.request();
+    if (conflict) return route.fulfill({ status: 409, json: {} });
+    if (req.url().endsWith("/approve") && saved)
+      saved.approved_version = saved.version;
+    else if (req.method() !== "GET")
+      saved = {
+        id: "example",
+        version: (saved?.version ?? 0) + 1,
+        approved_version: null,
+        content:
+          req.method() === "POST"
+            ? req.postDataJSON()
+            : req.postDataJSON().content,
+      };
+    return route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(saved),
+    });
+  });
+  await page.goto("/dashboard/");
+  await page.getByLabel("Full name").fill("Ada Morgan");
+  await page.getByText("Work experience").click();
+  await expect(page.getByText(/No entries yet/)).toBeVisible();
+  await page.getByText("Add entry").click();
+  await page.getByLabel("Title or name").fill("Designer");
+  await page.getByLabel("Start date").fill("2022");
+  await page.getByText("Save draft").click();
+  await expect(page.getByText("Draft saved.")).toBeVisible();
+  await page.getByLabel("Title or name").fill("Product designer");
+  await page.getByText("Save draft").click();
+  await expect(page.getByText(/Draft · Version 2/)).toBeVisible();
+  await page.getByText("Review profile").click();
+  await page.getByText("Approve this version").click();
+  await expect(page.getByText("Profile approved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Approved · Version 2/)).toBeVisible();
+  await page.getByText("Review profile").click();
+  await expect(page.getByText("Product designer")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("dashboard.png") });
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+  await page.getByText("Contact details").first().click();
+  conflict = true;
+  await page.getByLabel("Full name").fill("Corrected");
+  await page.getByText("Save draft").click();
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "newer draft",
+  );
+  await expect(page.getByLabel("Full name")).toHaveValue("Corrected");
+});
+test("anonymous dashboard", async ({ page }) => {
+  await page.route("**/api/profile", (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
+  await page.goto("/dashboard/");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "Sign in",
+  );
+});

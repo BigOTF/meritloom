@@ -344,3 +344,91 @@ dialog::backdrop {
   cursor: wait;
   opacity: 0.7;
 }
+.profileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 40px 0;
+}
+.profileTop h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  margin: 10px 0;
+}
+.profileTop p:not(.kicker),
+.record p {
+  color: var(--sub);
+}
+.profileGrid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 760px);
+  gap: 48px;
+  padding-bottom: 80px;
+}
+.profileGrid aside button {
+  width: 100%;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+.profileGrid aside button:hover,
+.profileGrid aside [aria-current] {
+  background: #deebe2;
+  color: #065740;
+}
+.record {
+  margin: 0;
+  min-width: 0;
+}
+.record h2 {
+  margin: 0;
+}
+.record h3 {
+  font:
+    26px Georgia,
+    serif;
+  margin-top: 24px;
+}
+.record article {
+  border-top: 1px solid #d5dfdb;
+  padding: 24px 0;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.record * {
+  overflow-wrap: anywhere;
+}
+.detail {
+  white-space: pre-wrap;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dialogBody p {
+  margin-bottom: 20px;
+}
+@media (max-width: 780px) {
+  .profileGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .profileGrid aside {
+    display: flex;
+    overflow: auto;
+  }
+  .profileGrid aside button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .profileTop {
+    padding: 20px 0;
+  }
+  .dates {
+    grid-template-columns: 1fr;
+  }
+}
