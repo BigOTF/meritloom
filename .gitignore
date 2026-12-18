@@ -25,3 +25,4 @@ private/
 *.docx
 .DS_Store
 Thumbs.db
+/api/openapi.json
