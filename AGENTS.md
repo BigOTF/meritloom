@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and guest access revision 26a.
+- Done — steps 0 through 26 and revisions 26a and 26b.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -150,6 +150,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 26a. Offer a guest journey and one server-counted download, simplify account access and move How it works into a header dialog.
   - Update api/app/{security/session,routes/auth,routes/account,routes/exports,config/settings,repositories/metrics}.py, migration 0010, tests, web/app/{account,import,interview,jobs}, components, globals, schema, e2e, docs and staging config. guest(request,response,db) -> Account, register upgrades guest in place, login grants session-bound guest export only. Use a guest flag and atomic download counter. Registration requires 8+ characters, uppercase, lowercase, digit and symbol. Preserve legacy login.
   - Test stale and repeated downloads, upgrade, login isolation, disabled mail, modal focus and password feedback. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest --live-neon, uv run python -m app.contract and uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e.
+- [x] 26b. Replace the interview card with a responsive conversation and repair local API routing.
+  - Edit web/app/interview/{page.tsx,chat.css}, e2e/interview.spec.ts, next.config.ts, api/app/main.py, tests/test_health.py and README. Interview() renders Progress history, current question, optional AI and draft. send(value: string | null) saves a single answer. connect retries guest setup. Limit localhost proxy and extra origin to development.
+  - Test retry, keyboard submit, multiline, skip, reload, mobile, review and production rejection. In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. In web/ run npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Smoke test localhost:3000/interview/ against FastAPI.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
   - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator email identifier. No migration credentials at runtime.
   - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
@@ -167,6 +170,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Proxy /api to port 8000 only in Next development. Keep production on the static same-origin build.
 
 - Count one export per guest session across both formats. Preserve guest work on registration. Existing-account login grants temporary export access without importing a profile. Use email only as an identifier. No mail provider or password reset.
 
@@ -264,3 +269,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26. Ruff, 38 offline and four live-inclusive checks, lint, types, Vitest, clean build, 12 browser tests and both audits passed. Private CI 50267546187 verified Docker.
 - 2026-12-18 — Step 27 pending. Staging registration checks passed with live Neon, 38 offline tests, both linters, types, Vitest, build and 12 browser tests. Live service, mail and restore checks pending.
 - 2026-12-18 — Step 26a. Migration 0010 applied. Ruff, 59 live-inclusive API tests, ESLint, typecheck, two Vitest tests, build and 12 browser tests passed. Edge confirmed the guest interview and a PDF followed by a blocked Word export and signup. Mail checks removed by request.
+- 2026-12-18 — Step 26b. Ruff, 44 offline tests, ESLint, types, Vitest, build and 13 browser checks passed. Edge verified guest replies, skip and reload on localhost:3000. Reviewed desktop and mobile screenshots.

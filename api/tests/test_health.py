@@ -23,3 +23,15 @@ def test_bad_environment(monkeypatch):
 def test_production_schema_disabled():
     with TestClient(create_app(Settings(environment="production"))) as client:
         assert client.get("/api/openapi.json").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "environment,expected", [("development", 404), ("production", 403)]
+)
+def test_local_proxy(environment, expected):
+    settings = Settings(_env_file=None, environment=environment)
+    with TestClient(create_app(settings)) as client:
+        headers = {"origin": "http://localhost:3000"}
+        assert client.post("/api/probe", headers=headers).status_code == 403
+        headers["X-Meritloom"] = "1"
+        assert client.post("/api/probe", headers=headers).status_code == expected

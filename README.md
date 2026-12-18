@@ -62,7 +62,11 @@ Use http://localhost:8000 for local same-origin testing after building the front
 
 ## Guest access and accounts
 
-Build first with `npm run build` in web/, then run the API as above. Open http://localhost:8000 to use the full app. Rebuild after UI changes. The standalone Next development server only previews the frontend.
+Build first with `npm run build` in web/, then run the API as above. Open http://localhost:8000 to use the full app. Rebuild after UI changes.
+
+For live UI edits, keep FastAPI running on port 8000 and run `npm run dev` from web/ in a second terminal. Open [the interview](http://localhost:3000/interview/) using localhost. The development server proxies /api to Python. Use the default development origin http://localhost:8000. Production keeps the static export and a single configured origin.
+
+The interview saves submitted answers. Enter sends, Shift + Enter adds a line and Skip advances without adding a fact. Review answers opens the editable profile before approval.
 
 Start with a resume or interview. The first successful guest export uses the allowance for that session across both formats. A fresh browser session can start a new trial. Guest records live in Neon. Sessions expire after seven days and new guest creation clears expired workspaces in batches. Create an account in the same session to keep the workspace. Signing in to an existing account grants temporary access to download the guest document during that session without copying guest facts into the saved profile.
 
@@ -172,3 +176,5 @@ The [staging runbook](docs/staging.md) covers a restricted Render deployment. Li
 Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the isolated Neon test branch. Both cases simulate loss and recovery of the database connection, then register, approve synthetic facts, tailor, download both formats and delete the account. The paste path uses a simulated extractor. The interview runs locally. Checks cover captured application logs, discarded sessions and cascading deletion of versions, usage and contact records. Shared IP throttling remains in force after deletion.
 
 Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency checks. Audit results describe known advisories at the time of each run.
+
+[Desktop conversation](docs/chat.png) · [Mobile conversation](docs/chat-mobile.png)

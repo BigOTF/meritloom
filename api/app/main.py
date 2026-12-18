@@ -80,10 +80,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(profile_router)
     app.include_router(account_router)
 
+    origins = {config.origin}
+    if config.environment == "development" and config.origin == "http://localhost:8000":
+        origins.add("http://localhost:3000")
+
     @app.middleware("http")
     async def protect(request: Request, call_next):
         if request.method not in {"GET", "HEAD", "OPTIONS"} and (
-            request.headers.get("origin") != config.origin
+            request.headers.get("origin") not in origins
             or request.headers.get("x-meritloom") != "1"
         ):
             return JSONResponse({"detail": "Request origin rejected"}, status_code=403)
