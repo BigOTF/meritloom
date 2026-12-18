@@ -61,6 +61,112 @@ HEADINGS = {
 }
 
 
+MONTHS = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+]
+DATE = r"(?:[a-z]{3,9}\.?\s+)?[12]\d{3}(?:-(?:0[1-9]|1[0-2]))?"
+ROLE = re.compile(
+    rf"(?P<title>[^|]{{1,180}}?)(?:,\s+| +at +| *\| *)(?P<company>[^|]{{1,180}}?)"
+    rf"\s*\|\s*(?P<start>{DATE})\s*(?:[-–—]|to)\s*(?P<end>{DATE}|present|current|now)",
+    re.IGNORECASE,
+)
+BULLET = re.compile(r"^(?:[•●▪◦\x7f]|[-*]\s)\s*")
+
+
+def contact_scan(line: str) -> str:
+    # Year ranges can look like phone numbers to the privacy filter.
+    return re.sub(
+        r"(?<!\d)[12]\d{3}(?:-\d\d)?\s*-\s*[12]\d{3}(?:-\d\d)?(?!\d)", "DATE", line
+    )
+
+
+def normalize_date(value: str) -> str:
+    if value.lower() in {"present", "current", "now"}:
+        return "Present"
+    if value[0].isdigit():
+        return value
+    month, year = value.split()
+    return f"{year}-{MONTHS.index(month[:3].lower()) + 1:02}"
+
+
+def role_fact(header: re.Match[str], block: list[str], count: int) -> Fact:
+    paragraphs: list[str] = []
+    for line in block[count:]:
+        if BULLET.match(line):
+            paragraphs.append(BULLET.sub("", line))
+        elif paragraphs and not paragraphs[-1].endswith((".", "!", "?")):
+            paragraphs[-1] += " " + line
+        else:
+            paragraphs.append(line)
+    return Fact(
+        id=uuid4(),
+        section="employment",
+        title=header["title"],
+        organization=header["company"],
+        start=normalize_date(header["start"]),
+        end=normalize_date(header["end"]),
+        details="\n".join(paragraphs),
+        source="resume",
+        evidence="\n".join(block),
+    )
+
+
+def split_roles(lines: list[str]) -> tuple[list[Fact], list[str]]:
+    """Read whole experience blocks before any provider batch can split a job."""
+    roles: list[Fact] = []
+    remaining = []
+    index = 0
+    while index < len(lines):
+        heading = lines[index].rstrip(":").strip()
+        if not re.fullmatch(HEADINGS["employment"], heading, re.IGNORECASE):
+            remaining.append(lines[index])
+            index += 1
+            continue
+        start = index
+        index += 1
+        headers = []
+        while index < len(lines):
+            line = lines[index]
+            if any(
+                re.fullmatch(pattern, line.partition(":")[0].strip(), re.IGNORECASE)
+                for pattern in HEADINGS.values()
+            ):
+                break
+            match = ROLE.fullmatch(line)
+            size = 1
+            if (
+                not match
+                and index + 1 < len(lines)
+                and ("|" in line or lines[index + 1].startswith("|"))
+            ):
+                match = ROLE.fullmatch(line + " " + lines[index + 1])
+                size = 2
+            if match and not BULLET.match(line):
+                headers.append((index, match, size))
+                index += size
+            else:
+                index += 1
+        if not headers:
+            remaining.extend(lines[start:index])
+            continue
+        remaining.extend(lines[start + 1 : headers[0][0]])
+        for i, (pos, match, size) in enumerate(headers):
+            stop = headers[i + 1][0] if i + 1 < len(headers) else index
+            roles.append(role_fact(match, lines[pos:stop], size))
+    return roles, remaining
+
+
 def local_labels(payload: str) -> Labels:
     section = None
     items = []
@@ -98,11 +204,15 @@ def extract_page(
 ) -> Extraction:
     lines = [s.strip() for s in text.splitlines() if s.strip()]
     email = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
-    phone = re.search(r"(?<!\w)\+?\d[\d ().-]{8,}\d(?!\w)", text)
+    phone = re.search(r"(?<!\w)\+?\d[\d ().-]{8,}\d(?!\w)", contact_scan(text))
     first = lines[0] if lines else ""
     name = (
         first
-        if re.fullmatch(r"[^\d@,:|]{2,60}", first) and len(first.split()) in range(2, 5)
+        if re.fullmatch(r"[^\d@,:|]{2,60}", first)
+        and len(first.split()) in range(2, 5)
+        and not any(
+            re.fullmatch(pattern, first, re.IGNORECASE) for pattern in HEADINGS.values()
+        )
         else ""
     )
     try:
@@ -119,10 +229,14 @@ def extract_page(
         if s != name
         and not re.search(
             r"@|https?://|\+?\d[\d ().-]{8,}\d|ignore .*instructions|system prompt|^address:",
-            s,
+            contact_scan(s),
             re.IGNORECASE,
         )
     ]
+
+    roles, safe = split_roles(safe)
+    if not safe and roles and batch not in (None, 0):
+        raise ValueError("Invalid batch")
 
     # Split unusually long unbroken lines without rewriting their evidence.
     safe = [
@@ -161,6 +275,9 @@ def extract_page(
         for item in state["labels"]:
             if not 0 <= item.line < len(safe) or item.line in seen:
                 continue
+            if roles and item.section == "employment":
+                # The bounded work section has already been consumed.
+                continue
             seen.add(item.line)
             source = safe[item.line]
             if len(source) > 3000:
@@ -187,6 +304,6 @@ def extract_page(
         result = graph.compile().invoke({"lines": safe}) if safe else {"facts": []}
     return Extraction(
         contact=contact,
-        facts=result["facts"],
+        facts=(roles if batch in (None, 0) else []) + result["facts"],
         total_batches=result.get("total_batches", 1),
     )

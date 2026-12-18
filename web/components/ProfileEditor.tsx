@@ -67,7 +67,9 @@ const entries = Object.entries(sections) as [Fact["section"], string][];
 export default function ProfileEditor({
   initial,
   proposal,
+  oldJobs = new Set<string>(),
 }: {
+  oldJobs?: Set<string>;
   initial: Profile | null;
   proposal?: Content;
 }) {
@@ -88,6 +90,15 @@ export default function ProfileEditor({
   const [notice, setNotice] = useState("");
   const dirty = data !== (saved?.content ?? empty);
   const approved = saved && saved.version === saved.approved_version;
+  const canReplace =
+    saved === initial &&
+    data.facts.some((f) => oldJobs.has(f.id)) &&
+    data.facts.some(
+      (f) =>
+        f.section === "employment" &&
+        f.source === "resume" &&
+        !initial?.content.facts.some((old) => old.id === f.id),
+    );
   const current = data.facts.filter((f) => f.section === section);
   useEffect(() => {
     if (!dirty) return;
@@ -289,6 +300,33 @@ export default function ProfileEditor({
                     Check your details before approval. Select a section to edit
                     it.
                   </p>
+                  {canReplace && (
+                    <div className="replaceJobs">
+                      <p>
+                        This draft includes {oldJobs.size} previously imported
+                        work entries. If this CV covers your full work history,
+                        you can remove those older imports. Manual entries stay.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              "Remove older imported jobs without an exact source match, including edits to them? This takes effect when you save.",
+                            )
+                          )
+                            setData({
+                              ...data,
+                              facts: data.facts.filter(
+                                (f) => !oldJobs.has(f.id),
+                              ),
+                            });
+                        }}
+                      >
+                        Replace previous work imports
+                      </button>
+                    </div>
+                  )}
                   <div className="identity">
                     <span aria-hidden="true">
                       {data.contact.name
@@ -468,9 +506,21 @@ export default function ProfileEditor({
                         </>
                       )}
                       <label>
-                        Details
+                        {section === "employment"
+                          ? "Job description"
+                          : "Details"}
                         <textarea
-                          rows={3}
+                          className={
+                            section === "employment"
+                              ? "jobDescription"
+                              : undefined
+                          }
+                          placeholder={
+                            section === "employment"
+                              ? "Describe what you did in this role. Start each responsibility on a new line."
+                              : undefined
+                          }
+                          rows={section === "employment" ? 10 : 3}
                           maxLength={3000}
                           value={f.details}
                           onChange={(e) =>

@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26f.
+- Done — steps 0 through 26 and revisions 26a through 26g.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -184,7 +184,14 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - api/app/schemas/profile.py Fact.end allows Present only for employment. api/tests/test_exports.py verifies validation and both exports. web/components/{ProfileEditor,ProfileFields}.tsx, profile.css, package files, lib/schema.ts, e2e/{import,profile}.spec.ts and README.md. DateField({label,value,onChange,disabled}) and SkillField({value,onChange}) retain strings and enforce the title limit.
   - Test keyboard chip removal, calendar, partial dates, current role toggle and save. From api/ run uv run python -m app.contract, uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e.
 
+- [x] 26g. Group dated roles before model batching, preserve original evidence and enlarge the work description editor.
+  - api/app/agents/extraction.py split_roles(lines: list[str]) -> tuple[list[Fact], list[str]], tests/test_extraction.py. Handle wrapped ranges, bullets, boundaries, false employment labels and paginated imports. Verify the supplied PDF locally without logging private content or calling providers.
+  - web/app/import/page.tsx, web/components/ProfileEditor.tsx, web/e2e/import.spec.ts and README.md. Review one title, company and multiline description per job. Allow explicit replacement of previously imported employment in the proposal, retaining manual entries.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e -- --workers=1.
+
 ## Technical decisions
+
+- Parse dated work blocks locally before classification. Keep original excerpts and require explicit draft replacement for unmatched imported jobs.
 
 - Use explicit Present for current employment. Skills retain their source and title as a group. Self-host Manrope.
 
@@ -297,3 +304,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26d. Both linters, formatting, contract, typecheck and build passed. API 48 passed and 17 skipped offline, two live journeys passed. Two web unit and 15 browser tests passed including interrupted retry. A synthetic three-batch import reached review with live AI.
 - 2026-12-18 — Step 26e. Reviewed synthetic dashboard screenshot. Both linters, Ruff formatting, typecheck and build passed. API 48 passed, 17 skipped. Two web unit and 16 browser tests passed including mobile save feedback.
 - 2026-12-18 — Step 26f. Reviewed synthetic skill chips. Contract, linters, formatting, typecheck and build passed. API 49 passed and 17 skipped, two web unit tests passed. After a browser launch conflict all 16 passed with npm run test:e2e -- --workers=1.
+- 2026-12-18 — Step 26g. Checked supplied PDF locally and synthetic guest import. Ruff and formatting passed, 51 API tests passed and 17 skipped. Web lint, typecheck, build, two unit and 17 browser tests passed.

@@ -135,3 +135,66 @@ test("resume interrupted analysis without repeating completed batches", async ({
   await expect(page.getByPlaceholder("Add a skill")).toHaveCount(2);
   expect(calls).toEqual([0, 1, 1]);
 });
+test("replace fragmented imports in the draft and retain manual roles", async ({
+  page,
+}) => {
+  const fact = {
+    section: "employment",
+    title: "Designer",
+    organization: "Studio",
+    source: "resume",
+    details: "Designed pages.\nTested flows.",
+  };
+  const retained = {
+    ...fact,
+    id: "keep",
+    title: "Analyst",
+    evidence: "Analyst at Studio",
+  };
+  await page.route("**/api/auth/guest", (r) =>
+    r.fulfill({ json: { guest: true } }),
+  );
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({
+      json: {
+        id: "sample",
+        version: 1,
+        approved_version: null,
+        content: {
+          contact: { name: "Sample" },
+          facts: [
+            { ...fact, id: "old", title: "Designed pages." },
+            retained,
+            { ...fact, id: "manual", source: "manual", title: "Researcher" },
+          ],
+        },
+      },
+    }),
+  );
+  await page.route("**/api/extract", (r) =>
+    r.fulfill({
+      json: {
+        contact: { name: "Sample" },
+        facts: [
+          { ...fact, id: "new" },
+          { ...retained, id: "again" },
+        ],
+      },
+    }),
+  );
+  await page.goto("/import/");
+  await page.getByText("Paste text").click();
+  await page.getByLabel("Resume text").fill("Work experience");
+  await page.getByRole("button", { name: "Analyze and review" }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Replace previous work imports").click();
+  await page.getByRole("button", { name: /Work experience/ }).click();
+  const titles = page.getByLabel("Job title");
+  await expect(titles).toHaveCount(3);
+  await expect(titles.first()).toHaveValue("Analyst");
+  await expect(titles.nth(1)).toHaveValue("Researcher");
+  await expect(titles.last()).toHaveValue("Designer");
+  await expect(page.getByLabel("Job description").last()).toHaveValue(
+    fact.details,
+  );
+});

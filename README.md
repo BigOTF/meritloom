@@ -108,6 +108,8 @@ In a two-label synthetic smoke check, Groq and Gemini each returned both expecte
 
 ## Career interview
 
+For grouped work imports, use a Professional Experience heading and a separate line for each role such as “Designer, Sample Studio | May 2021 – Present”. Keep responsibilities below the heading. Each recognized role gets one description. Re-import older files and choose **Replace previous work imports** only if the new CV covers your work history. This removes unmatched older resume jobs, including edits, from the draft. Manual entries and identical source matches stay. Review before saving.
+
 In the profile editor, choose a month or just a year with the calendar, or type YYYY or YYYY-MM. Check “I currently work here” to replace the end date with “Present” in the profile and future exports. Unchecking it clears the end date. For skills, type a comma or press Enter to create a chip. Select the text to edit it or × to remove it. Each group of chips shares one 180-character title and its original evidence.
 
 Use /interview/ to answer one question at a time. Submitted answers and skipped topics are stored per account. Leaving mid-answer discards unsent text. The interview uses local branching with an optional AI-generated achievement question based on the transferable skill answer. Review and correct entries in the profile editor. Existing entries with the same interview ID are preserved.

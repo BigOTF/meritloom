@@ -49,6 +49,7 @@ export default function ImportPage() {
   const [result, show] = useState<{
     profile: Profile | null;
     proposal: Content;
+    oldJobs: Set<string>;
   }>();
   async function upload(file: File) {
     wait(true);
@@ -162,8 +163,18 @@ export default function ImportPage() {
         progress.total = total;
         progress.pages.push(r.data);
       }
-      const facts = progress.pages.flatMap((page) => page.facts);
       const old = existing.data?.content;
+      const incoming = progress.pages.flatMap((page) => page.facts);
+      const facts = incoming.filter(
+        (fact) =>
+          !old?.facts.some(
+            (previous) =>
+              previous.source === "resume" &&
+              previous.section === fact.section &&
+              previous.evidence &&
+              previous.evidence === fact.evidence,
+          ),
+      );
       const contact = { ...progress.pages[0].contact };
       for (const k of ["name", "phone", "location", "email"] as const) {
         const v = old?.contact[k];
@@ -174,7 +185,23 @@ export default function ImportPage() {
         return;
       }
       checkpoint.current = null;
+      const oldJobs = new Set(
+        old?.facts
+          .filter(
+            (f) =>
+              f.section === "employment" &&
+              f.source === "resume" &&
+              !incoming.some(
+                (next) =>
+                  next.section === "employment" &&
+                  next.evidence &&
+                  next.evidence === f.evidence,
+              ),
+          )
+          .map((f) => f.id),
+      );
       show({
+        oldJobs,
         profile: existing.data ?? null,
         proposal: { contact, facts: [...(old?.facts ?? []), ...facts] },
       });
@@ -191,7 +218,11 @@ export default function ImportPage() {
     return (
       <main className="wrap">
         <Brand />
-        <ProfileEditor initial={result.profile} proposal={result.proposal} />
+        <ProfileEditor
+          oldJobs={result.oldJobs}
+          initial={result.profile}
+          proposal={result.proposal}
+        />
       </main>
     );
   const invalid = text.length > 32000;

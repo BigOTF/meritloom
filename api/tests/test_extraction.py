@@ -80,3 +80,41 @@ def test_page_offsets_and_empty_batch():
     with pytest.raises(ValueError):
         extract_page(source, classify, 3)
     assert len(seen) == 2
+
+
+def test_jobs_are_not_line_labels():
+    from app.agents.extraction import extract_page, local_labels
+
+    text = (
+        "Sample Person\nSummary\nBuilt web apps.\nProfessional Experience\n"
+        "Engineer (Team Lead), Sample Labs | Oct 2023 –\nPresent\n"
+        "\x7f Built a tool for\nremote teams.\n• Tested features.\n"
+        "Analyst, Demo Co | Sep 2021 – Jan 2023\n- Wrote reports.\n"
+        "Developer, Studio | 2020 – Present\n• Built sites.\nProjects\n"
+        + "\n".join(f"Demo {i}" for i in range(42))
+    )
+    local = extract(text, local_labels)
+    roles = [f for f in local.facts if f.section == "employment"]
+    assert [f.title for f in roles] == ["Engineer (Team Lead)", "Analyst", "Developer"]
+    assert roles[0].organization == "Sample Labs"
+    assert roles[0].start == "2023-10" and roles[0].end == "Present"
+    assert roles[0].details == "Built a tool for remote teams.\nTested features."
+    assert roles[1].end == "2023-01"
+    assert roles[2].details == "Built sites."
+    assert all(f.evidence in text for f in roles)
+
+    def misleading(payload):
+        assert "Sample Labs" not in payload
+        return Labels(items=[Label(line=0, section="employment")])
+
+    page = extract_page(text, misleading, 0)
+    assert len(page.facts) == 3 and page.total_batches > 1
+    assert not extract_page(text, misleading, 1).facts
+
+
+def test_only_work_needs_no_classifier():
+    result = extract(
+        "Work Experience\nDesigner | Studio | 2020 - 2022\n• Made icons.",
+        lambda _: 1 / 0,
+    )
+    assert len(result.facts) == 1 and result.facts[0].details == "Made icons."
