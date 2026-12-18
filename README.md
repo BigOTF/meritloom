@@ -2,6 +2,10 @@
 
 A career assistant for building truthful, job-specific resumes from a reusable, user-approved record of experience.
 
+![Meritloom landing page](docs/desktop.png)
+
+[Mobile preview](docs/phone.png)
+
 ## Architecture
 
 See the [design system](DESIGN.md) for the visual identity, responsive editor layouts and accessibility requirements.

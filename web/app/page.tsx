@@ -1,3 +1,4 @@
+import Landing from "../components/Landing";
 export default function Page() {
-  return <main><h1>Meritloom</h1></main>;
+  return <Landing />;
 }
