@@ -13,6 +13,7 @@
     "contract": "openapi-typescript ../api/openapi.json -o lib/schema.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",

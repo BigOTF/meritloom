@@ -31,11 +31,27 @@ test("edit, review, approve and retain a conflicting draft", async ({
   await page.getByText("Work experience").click();
   await expect(page.getByText(/No entries yet/)).toBeVisible();
   await page.getByText("Add entry").click();
-  await page.getByLabel("Title or name").fill("Designer");
-  await page.getByLabel("Start date").fill("2022");
+  await page.getByLabel("Job title").fill("Designer");
+  await page
+    .getByRole("textbox", { name: "Start date", exact: true })
+    .fill("2022");
+  await page.getByRole("button", { name: "Choose start date" }).click();
+  await page.getByRole("button", { name: "Mar", exact: true }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Start date", exact: true }),
+  ).toHaveValue("2022-03");
+  await page.getByLabel("I currently work here").check();
+  await expect(
+    page.getByRole("textbox", { name: "End date", exact: true }),
+  ).toBeDisabled();
+  await page.getByLabel("I currently work here").uncheck();
+  await expect(
+    page.getByRole("textbox", { name: "End date", exact: true }),
+  ).toBeEnabled();
+  await page.getByLabel("I currently work here").check();
   await page.getByText("Save draft").click();
   await expect(page.getByText("Draft saved.")).toBeVisible();
-  await page.getByLabel("Title or name").fill("Product designer");
+  await page.getByLabel("Job title").fill("Product designer");
   await page.getByText("Save draft").click();
   await expect(page.getByText(/Draft · Version 2/)).toBeVisible();
   await page.getByText("Review profile").click();
@@ -44,6 +60,7 @@ test("edit, review, approve and retain a conflicting draft", async ({
   await page.reload();
   await expect(page.getByText(/Approved · Version 2/)).toBeVisible();
   await page.getByText("Review profile").click();
+  await expect(page.getByText(/2022-03.*Present/)).toBeVisible();
   await expect(page.getByText("Product designer")).toBeVisible();
   await expect(page.locator("fieldset")).toHaveCSS("opacity", "1");
   await page.screenshot({ path: info.outputPath("dashboard.png") });
@@ -86,7 +103,7 @@ test("save progress stays on the action for a long mobile review", async ({
   for (let i = 0; i < 4; i++) {
     await page.getByText("Add entry").click();
     await page
-      .getByLabel("Title or name")
+      .getByLabel("Project name")
       .last()
       .fill("Demo " + i);
   }

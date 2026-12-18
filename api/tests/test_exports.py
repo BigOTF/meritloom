@@ -42,6 +42,23 @@ def test_round_trip(template, count):
         assert f"Projet {count - 1}" in value
 
 
+def test_current_role():
+    from pydantic import ValidationError
+
+    role = {"id": uuid4(), "title": "Designer", "start": "2022-03", "end": "Present"}
+    with pytest.raises(ValidationError):
+        Fact(section="education", **role)
+    fact = Fact(section="employment", **role)
+    body = Body(
+        content=Content(contact=Contact(name="Sample"), facts=[fact]),
+        template="classic",
+        rejected=[],
+    )
+    assert "Present" in PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
+    with ZipFile(BytesIO(render(body, "docx"))) as archive:
+        assert b"Present" in archive.read("word/document.xml")
+
+
 def test_private_download(live):
     from test_documents import seed
 

@@ -33,13 +33,17 @@ class Fact(Strict):
     title: Short = Field(min_length=1)
     organization: Short = ""
     start: Date | None = None
-    end: Date | None = None
+    end: Date | Literal["Present"] | None = None
     details: str = Field(default="", max_length=3000)
     source: Literal["manual", "resume", "interview"] = "manual"
     evidence: str | None = Field(default=None, max_length=3000)
 
     @model_validator(mode="after")
     def dates(self) -> Self:
+        if self.end == "Present":
+            if self.section != "employment":
+                raise ValueError("Only employment can be current")
+            return self
         if not self.start or not self.end:
             return self
         earliest = self.start + "-01" if len(self.start) == 4 else self.start

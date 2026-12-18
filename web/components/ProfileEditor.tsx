@@ -23,6 +23,8 @@ import {
   MapPin,
   ClipboardCheck,
 } from "lucide-react";
+import "@fontsource-variable/manrope";
+import { DateField, SkillField, datePattern } from "./ProfileFields";
 import "./profile.css";
 const icons = {
   contact: UserRound,
@@ -58,7 +60,7 @@ const empty: Content = {
   contact: { name: "", email: null, phone: "", location: "" },
   facts: [],
 };
-const datePattern = "[12][0-9]{3}(-0[1-9]|-1[0-2])?";
+
 type Section = "contact" | Fact["section"];
 const entries = Object.entries(sections) as [Fact["section"], string][];
 
@@ -144,7 +146,7 @@ export default function ProfileEditor({
       const invalid = data.facts.find(
         (f) =>
           !f.title.trim() ||
-          [f.start, f.end].some(
+          [f.start, f.end === "Present" ? null : f.end].some(
             (d) => d && !new RegExp("^" + datePattern + "$").test(d),
           ) ||
           (f.start &&
@@ -391,21 +393,39 @@ export default function ProfileEditor({
                   )}
                   {current.map((f, i) => (
                     <article key={f.id}>
-                      <label>
-                        Title or name
-                        <input
-                          required
-                          maxLength={180}
+                      {section === "skill" ? (
+                        <SkillField
                           value={f.title}
-                          onChange={(e) =>
-                            update(f.id, { title: e.target.value })
-                          }
+                          onChange={(title) => update(f.id, { title })}
                         />
-                      </label>
+                      ) : (
+                        <label>
+                          {section === "employment"
+                            ? "Job title"
+                            : section === "project"
+                              ? "Project name"
+                              : "Title or name"}
+                          <input
+                            required
+                            placeholder={
+                              section === "employment"
+                                ? "e.g. Frontend engineer"
+                                : "Enter a title"
+                            }
+                            maxLength={180}
+                            value={f.title}
+                            onChange={(e) =>
+                              update(f.id, { title: e.target.value })
+                            }
+                          />
+                        </label>
+                      )}
                       {!["skill", "goal"].includes(section) && (
                         <>
                           <label>
-                            Organization or school
+                            {section === "employment"
+                              ? "Company"
+                              : "Organization or school"}
                             <input
                               maxLength={180}
                               value={f.organization}
@@ -415,22 +435,36 @@ export default function ProfileEditor({
                             />
                           </label>
                           <div className="dates">
-                            {(["start", "end"] as const).map((k) => (
-                              <label key={k}>
-                                {k === "start" ? "Start" : "End"} date
-                                <input
-                                  placeholder="YYYY or YYYY-MM"
-                                  pattern={datePattern}
-                                  value={f[k] ?? ""}
-                                  onChange={(e) =>
-                                    update(f.id, {
-                                      [k]: e.target.value || null,
-                                    })
-                                  }
-                                />
-                              </label>
-                            ))}
+                            <DateField
+                              label="Start date"
+                              value={f.start ?? ""}
+                              onChange={(date) =>
+                                update(f.id, { start: date || null })
+                              }
+                            />
+                            <DateField
+                              label="End date"
+                              disabled={f.end === "Present"}
+                              value={f.end ?? ""}
+                              onChange={(date) =>
+                                update(f.id, { end: date || null })
+                              }
+                            />
                           </div>
+                          {section === "employment" && (
+                            <label className="ongoing">
+                              <input
+                                type="checkbox"
+                                checked={f.end === "Present"}
+                                onChange={(e) =>
+                                  update(f.id, {
+                                    end: e.target.checked ? "Present" : null,
+                                  })
+                                }
+                              />
+                              I currently work here
+                            </label>
+                          )}
                         </>
                       )}
                       <label>

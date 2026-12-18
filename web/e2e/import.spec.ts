@@ -38,7 +38,15 @@ test("import requires review before saving", async ({ page }, info) => {
   await page.getByRole("button", { name: "Analyze and review" }).click();
   await expect(page.getByText("Review your profile")).toBeVisible();
   await page.getByRole("button", { name: /Skills/ }).click();
-  await page.getByLabel("Title or name").fill("Python 3");
+  await page.getByRole("button", { name: "Edit Python", exact: true }).click();
+  const skill = page.getByPlaceholder("Add a skill");
+  await skill.fill("Python 3, SQL");
+  await skill.press("Enter");
+  await page.getByRole("button", { name: "Remove SQL" }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Edit Python 3" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove SQL" })).toHaveCount(0);
   await expect(page.getByText("Save draft")).toBeVisible();
   expect(writes).toBe(0);
 });
@@ -124,6 +132,6 @@ test("resume interrupted analysis without repeating completed batches", async ({
   await expect(page.locator("main").getByRole("alert")).toContainText("part 2");
   await submit.click();
   await page.getByRole("button", { name: /Skills/ }).click();
-  await expect(page.getByLabel("Title or name")).toHaveCount(2);
+  await expect(page.getByPlaceholder("Add a skill")).toHaveCount(2);
   expect(calls).toEqual([0, 1, 1]);
 });

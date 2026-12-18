@@ -704,7 +704,7 @@ export interface components {
             /** Start */
             start?: string | null;
             /** End */
-            end?: string | null;
+            end?: string | "Present" | null;
             /**
              * Details
              * @default

@@ -25,7 +25,9 @@
 }
 .careerDesk h1 {
   font:
-    600 clamp(32px, 4vw, 46px)/1.15 Arial,
+    600 clamp(32px, 4vw, 46px)/1.15 "Manrope Variable",
+    system-ui,
+    sans-serif,
     sans-serif;
   letter-spacing: -0.045em;
 }
@@ -65,7 +67,10 @@
   top: 14px;
 }
 .careerDesk aside h2 {
-  font: 700 11px Arial;
+  font:
+    700 11px "Manrope Variable",
+    system-ui,
+    sans-serif;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #57716b;
@@ -107,11 +112,17 @@
   gap: 10px;
 }
 .careerDesk .record h2 {
-  font: 700 24px/1.25 Arial;
+  font:
+    700 24px/1.25 "Manrope Variable",
+    system-ui,
+    sans-serif;
   letter-spacing: -0.035em;
 }
 .careerDesk .record h3 {
-  font: 700 18px/1.4 Arial;
+  font:
+    700 18px/1.4 "Manrope Variable",
+    system-ui,
+    sans-serif;
   letter-spacing: -0.02em;
   margin: 18px 0 12px;
 }
@@ -285,5 +296,158 @@
   }
   .careerDesk .deskActions {
     width: 100%;
+  }
+}
+.careerDesk,
+.deskBar {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  letter-spacing: -0.012em;
+}
+.careerDesk .record label {
+  font-weight: 700;
+  font-size: 14px;
+  gap: 8px;
+}
+.careerDesk .record article:has(input) {
+  gap: 20px;
+  padding: clamp(14px, 3vw, 26px);
+  border-radius: 20px;
+}
+.careerDesk .record input,
+.careerDesk .record textarea,
+.tokenBox,
+.dateField > div {
+  border: 1px solid #cbdad6;
+  border-radius: 15px;
+  background: #fcfdfd;
+  padding: 13px 15px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.careerDesk .record :is(.dateField > div, .tokenBox) input {
+  border: 0;
+  background: none;
+  padding: 0;
+  outline: none;
+  min-width: 0;
+}
+.dateField > div,
+.tokenBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 52px;
+  padding: 4px 8px 4px 14px;
+}
+.dateField > div:focus-within,
+.tokenBox:focus-within {
+  outline: 2px solid #087457;
+  outline-offset: 2px;
+}
+.dateField button,
+.tokenBox button {
+  border: 0;
+  min-height: 36px;
+  padding: 6px;
+  color: #11614e;
+  background: transparent;
+}
+.dateField button:hover,
+.tokenBox button:hover {
+  background: #ccefe0;
+}
+.dateField > div:has(:disabled) {
+  background: #e7f1ec;
+  color: #487367;
+}
+.careerDesk .record .ongoing {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 10px;
+  font-weight: 600;
+}
+.careerDesk .record .ongoing input {
+  width: 19px;
+  height: 19px;
+  accent-color: #087457;
+}
+.monthPicker {
+  margin: auto;
+  padding: 0;
+  border-radius: 22px;
+  width: min(320px, 90vw);
+  color: #153b37;
+  box-shadow: 0 14px 80px #102e3840;
+}
+.monthPicker::backdrop {
+  background: #112f3559;
+  backdrop-filter: blur(3px);
+}
+.monthPicker > div {
+  padding: 18px;
+}
+.monthPicker :is(header, footer, .yearBar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.yearBar {
+  margin-block: 12px;
+  background: #eef7f3;
+  border-radius: 12px;
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.months button {
+  min-height: 42px;
+}
+.months button[aria-pressed="true"] {
+  background: #07634d;
+  color: white;
+}
+.tokenBox {
+  flex-wrap: wrap;
+  padding: 10px;
+  cursor: text;
+  border-radius: 18px;
+}
+.tokenBox span {
+  display: inline-flex;
+  align-items: center;
+  background: #e3f4ed;
+  border: 1px solid #c1e5d7;
+  padding: 0 4px 0 8px;
+  border-radius: 20px;
+  max-width: 100%;
+}
+.tokenBox span button {
+  min-height: 30px;
+  font-size: 14px;
+  border-radius: 18px;
+  min-width: 0;
+}
+.tokenBox span button:last-child {
+  flex: none;
+  min-width: 30px;
+}
+.tokenBox input {
+  flex: 1 1 130px;
+  margin: 6px;
+}
+.skillsField small {
+  display: block;
+  margin-top: 8px;
+  color: #526568;
+}
+@media (max-width: 780px) {
+  .careerDesk .record input,
+  .careerDesk .record textarea {
+    font-size: 16px;
   }
 }
