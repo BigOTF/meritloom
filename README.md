@@ -38,3 +38,9 @@ In the [Neon console](https://console.neon.tech/), create a free project and a s
 From `api/`, run `uv run alembic upgrade head` to establish the revision marker. The initial revision creates no domain tables. The API returns 503 from `/api/ready` when the database is missing or unavailable.
 
 Run `uv run pytest --live-neon tests/test_database.py` to verify migration reversal and session rollback in a temporary schema. The regular suite skips this check.
+
+## Web
+
+From `web/` use Node 24 and npm. Run `npm ci` followed by `npm run dev` for local development. The production build produces static assets in `out/`.
+
+Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `npm run test:e2e` in order. Playwright uses installed Edge on Windows. On Linux install Chromium with `npx playwright install --with-deps chromium`.

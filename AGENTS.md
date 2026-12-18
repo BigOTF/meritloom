@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 3.
+- Done — steps 0 through 4.
 - In progress — none.
-- Up next — step 4.
-- Handoff notes — Editorial typography and single-view mobile editing preserve document readability.
+- Up next — step 5.
+- Handoff notes — Use Node 24 and static trailing-slash exports. ESLint 9 is deprecated but matches Next plugin peer ranges. Track upgrade compatibility.
 
 ## Scope
 
@@ -27,7 +27,7 @@ Help people turn a resume or an interview into an approved, reusable career reco
 - Root holds AGENTS.md, README.md, .gitignore and deployment/CI configuration as needed. README tracks actual architecture, setup, credentials, screenshots with synthetic data, tests, measured evaluations and deployment status. Never claim planned features are live.
 - api/ uses Python 3.12, uv, pyproject.toml, uv.lock, FastAPI, Pydantic, SQLAlchemy, Alembic and Neon PostgreSQL from the first database operation. Use pooled runtime connections and a separate migration connection. No SQLite substitute. Keep migrations, tests and evaluation alongside app/.
 - api/app/main.py assembles routes and middleware. Thin routes validate schemas and call services. Repositories own database queries, services own transaction boundaries. Separate models, db, security, config, agents and versioned prompts. Add constants and utils only for genuine shared needs. Use typed functions, snake_case, explicit errors, UTC timestamps, stable IDs, constraints and atomic writes. Test with pytest and httpx.
-- web/ uses Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion and Lucide React. Organize app, components, hooks, lib, types, constants, utils, styles, public and e2e as needed. PascalCase components, camelCase functions, typed OpenAPI client, accessible semantic controls. Keep domain rules on the server. Vitest and Playwright cover behavior.
+- web/ uses Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion and Lucide React. Organize app, components, hooks, lib, types, constants, utils, styles, public and e2e as needed. PascalCase components, camelCase functions, typed OpenAPI client, accessible semantic controls. Keep domain rules on the server. Consult installed Next.js guides in web/node_modules/next/dist/docs for framework changes. Ignore the generated web/AGENTS.md in version control. Vitest and Playwright cover behavior.
 - Use a modular monolith. Prefer a static Next.js export served alongside /api by one Dockerized Render service for a same-origin demo. Use fixed app routes and authenticated client data requests. Never embed private data in builds. Check static compatibility early. All authorization lives in FastAPI. GitHub Actions tests both projects. Persist state in Neon, never rely on local disk between requests.
 - Core relationships — User owns Profile, Job and Resume. Draft facts carry source references and approval state. ProfileRevision freezes approved facts. ResumeVersion references a revision, job snapshot and ordered sections with claim-to-fact links. Suggestions are separate from accepted content. Persist bounded interview checkpoints, analysis versions, usage counters and sanitized operational events. Use optimistic concurrency and idempotent retries.
 
@@ -61,7 +61,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 3. Define visual identity and design system before frontend implementation. Specify typography, palette, spacing, layout, motion, focus, responsive document preview and component states. Verify contrast, keyboard flows and small-screen wireframes.
   - Define visual tokens, keyboard order and mobile layouts in DESIGN.md and link README. No runtime signatures. Token data maps semantic roles to colors and sizes.
   - Verify 320px and desktop space budgets, focus restoration, long text, reduced motion and WCAG contrast via sRGB luminance calculation. From root run git diff --check. From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest.
-- [ ] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
+- [x] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
+  - Create web/ with npx create-next-app ., update app/layout.tsx, app/page.tsx, app/globals.css, next.config.ts, package files, vitest.config.mts, playwright.config.ts and tests. Page() returns JSX, metadata stores title and description.
+  - Test title, static route reload and build without remote fonts. From web/ run npm ci, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Run standard API gates.
 - [ ] 5. Establish Docker packaging, same-origin routing, typed API contract and GitHub Actions. Verify clean image build, API errors, deep links, contract drift detection and CI on a clean checkout.
 - [ ] 6. Build design primitives, navigation and landing page with both entry paths and account benefits. Verify keyboard and touch interaction, dropdowns, outside click, Escape, focus return, reduced motion, skeletons, errors and responsive screenshots.
 - [ ] 7. Implement registration, login, logout, session revocation and owner dependencies. Verify hashing, expiry, rotation, CSRF, throttling and two-user denial tests.
@@ -100,6 +102,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 ## Technical decisions
 
+- Use Node 24 and static trailing-slash exports. ESLint 9 is deprecated but matches Next plugin peer ranges. Track upgrade compatibility.
+
 - Editorial typography and single-view mobile editing preserve document readability.
 
 - Direct migrations and isolated transactional test schemas keep development records separate.
@@ -121,3 +125,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 2 pending. Seven local tests and both Ruff checks passed. Live check failed because MERITLOOM_TEST_DATABASE_URL is missing. See README for setup.
 - 2026-12-18 — Step 2. Development migration, five live database suite checks, seven local tests and Ruff passed. No web yet.
 - 2026-12-18 — Step 3. Verified 320 and 1200px layout sums, keyboard paths and text contrast of at least 5.45 on canvas. Ruff and seven local tests passed. Web pending.
+- 2026-12-18 — Step 4. Clean npm ci, lint, strict types, Vitest, static export, Playwright, Ruff and seven API tests passed.
