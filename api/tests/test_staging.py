@@ -9,7 +9,7 @@ def test_staging(live):
     config = c.app.state.settings
     config.staging = True
     path = "/api/auth/register"
-    data = {"email": "operator@example.com", "password": token_urlsafe()}
+    data = {"email": "operator@example.com", "password": "Aa1!" + token_urlsafe()}
     assert c.post(path, json=data).status_code == 403
     token = token_urlsafe(32)
     config.staging_invite = SecretStr(token)

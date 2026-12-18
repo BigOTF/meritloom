@@ -19,7 +19,7 @@ def test_journey(live, monkeypatch, caplog, entry):
     assert c.get("/api/ready").status_code == 200
     account = {
         "email": "privatejourney@example.com",
-        "password": "hidden fictional password",
+        "password": "A1!hidden fictional password",
     }
     c.post("/api/auth/register", json=account)
     conn.execute(text("INSERT INTO ai_quota SELECT id,current_date,1 FROM users"))

@@ -32,12 +32,13 @@ class Account(BaseModel):
     id: UUID
     email: str
     verified: bool
+    guest: bool = False
 
 
 def current_user(request: Request, db: DB) -> Account:
     result = (
         db.execute(
-            text("""SELECT u.id,u.email,u.verified FROM users u JOIN sessions s ON u.id=s.user_id
+            text("""SELECT u.id,CASE WHEN u.guest THEN '' ELSE u.email END email,u.verified,u.guest FROM users u JOIN sessions s ON u.id=s.user_id
     WHERE s.digest=:digest AND s.expires_at>now()"""),
             {"digest": digest(request.cookies.get(COOKIE, ""))},
         )
@@ -59,11 +60,15 @@ def revoke(request: Request, db: Session):
     )
 
 
-def issue_session(response: Response, db: Session, user_id: UUID) -> None:
+def issue_session(
+    response: Response, db: Session, user_id: UUID, guest_id: UUID | None = None
+) -> None:
     token = token_urlsafe(32)
     db.execute(
-        text("INSERT INTO sessions VALUES (:digest,:id,now()+interval '7 days')"),
-        {"digest": digest(token), "id": user_id},
+        text(
+            "INSERT INTO sessions VALUES (:digest,:id,now()+interval '7 days',:guest)"
+        ),
+        {"digest": digest(token), "id": user_id, "guest": guest_id},
     )
     response.set_cookie(
         COOKIE, token, max_age=TTL, httponly=True, secure=True, samesite="lax"

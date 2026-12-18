@@ -23,7 +23,7 @@ def test_approved_only(live):
     c, _ = live
     c.post(
         "/api/auth/register",
-        json={"email": "match@example.com", "password": "synthetic match test"},
+        json={"email": "match@example.com", "password": "A1!synthetic match test"},
     )
     content = {
         "contact": {},

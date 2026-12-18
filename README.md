@@ -4,7 +4,7 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 ![Meritloom landing page](docs/desktop.png)
 
-[Mobile preview](docs/phone.png)
+[Mobile preview](docs/phone.png) · [How it works dialog](docs/guide.png)
 
 ## Architecture
 
@@ -16,7 +16,7 @@ The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI w
 
 Start with Git, uv and Python 3.12. See [the engineering guide](AGENTS.md) for the implementation sequence and verification rules. Keep credentials in ignored local environment files and use synthetic data for tests.
 
-The project is in development. No public deployment or model benchmarks exist yet.
+The project is in development. No public deployment yet.
 
 ## API
 
@@ -24,7 +24,8 @@ From `api/` run the following commands.
 
 ```powershell
 uv sync --locked
-uv run uvicorn app.main:create_app --factory --reload
+uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload --no-access-log
 ```
 
 Check [liveness](http://127.0.0.1:8000/api/health) or browse [local API docs](http://127.0.0.1:8000/api/docs). Configuration defaults to development. Set MERITLOOM_ENVIRONMENT=production to disable the schema and interactive docs.
@@ -57,13 +58,15 @@ From the root run `docker build -t meritloom .` and `docker run --rm -p 8000:800
 
 ## Sessions
 
-Use http://localhost:8000 for local same-origin testing after building the frontend. Configure MERITLOOM_ORIGIN to match the exact browser origin without a trailing slash. Use HTTPS outside localhost. Browser writes require the X-Meritloom header set by the typed client. Passwords must be 12 to 128 characters. Run `uv run pytest --live-neon` in `api/` to include the account and migration tests on the disposable branch.
+Use http://localhost:8000 for local same-origin testing after building the frontend. Configure MERITLOOM_ORIGIN to match the exact browser origin without a trailing slash. Use HTTPS outside localhost. Browser writes require the X-Meritloom header set by the typed client. New passwords require at least eight characters, uppercase and lowercase letters, a number and a symbol. The server caps input at 128 characters. Run `uv run pytest --live-neon` in `api/` to include the account and migration tests on the disposable branch.
 
-## Account email
+## Guest access and accounts
 
-Verify a sending domain in [Resend](https://resend.com/domains) using its DNS records. Create a sending-only [API key](https://resend.com/api-keys) restricted to that domain. Set MERITLOOM_RESEND_KEY and MERITLOOM_SENDER in the API environment and disable email link tracking. Set MERITLOOM_ORIGIN to the browser origin. Request verification from the account screen. Reset and verification links expire after 30 minutes. Tests substitute a fake provider and never send real mail.
+Build first with `npm run build` in web/, then run the API as above. Open http://localhost:8000 to use the full app. Rebuild after UI changes. The standalone Next development server only previews the frontend.
 
-Without mail configuration you can still test registration and sign-in. Recovery requests return a generic acknowledgment when configured and delivery is attempted in the background. Durable retries and live delivery checks remain release work.
+Start with a resume or interview. The first successful guest export uses the allowance for that session across both formats. A fresh browser session can start a new trial. Guest records live in Neon. Sessions expire after seven days and new guest creation clears expired workspaces in batches. Create an account in the same session to keep the workspace. Signing in to an existing account grants temporary access to download the guest document during that session without copying guest facts into the saved profile.
+
+Use your email as a login identifier and a unique Meritloom password. Email ownership is unverified. There is no mail service or password reset. Keep the password in a password manager. Strength labels estimate complexity locally.
 
 ## Dashboard
 

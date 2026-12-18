@@ -21,6 +21,9 @@ test("import requires review before saving", async ({ page }) => {
       },
     }),
   );
+  await page.route("**/api/auth/guest", (route) =>
+    route.fulfill({ json: { guest: true } }),
+  );
   await page.goto("/import/");
   await page.getByLabel("Resume text").fill("Python");
   await page.getByLabel("AI provider").selectOption("groq");

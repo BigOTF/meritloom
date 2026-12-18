@@ -42,14 +42,20 @@ export default function Landing() {
   }
   return (
     <MotionConfig reducedMotion="user">
-      <main>
+      <main className="landing">
         <a href="#intro" className="skip">
           Skip to content
         </a>
         <header className="wrap bar">
           <Brand />
           <nav>
-            <a href="#how">How it works</a>
+            <button
+              className="howTrigger"
+              aria-haspopup="dialog"
+              onClick={() => start("How it works")}
+            >
+              How it works
+            </button>
             <details
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
@@ -67,12 +73,12 @@ export default function Landing() {
               </summary>
               <div className="menu">
                 <a href="#example">Resume example</a>
-                <a href="#profile">Career profile</a>
+                <a href="/dashboard/">Career profile</a>
               </div>
             </details>
           </nav>
           <Link className="action dark" href="/account/">
-            Get started <ArrowUpRight size={17} />
+            Sign in <ArrowUpRight size={17} />
           </Link>
         </header>
         <section id="intro" className="wrap hero">
@@ -84,8 +90,8 @@ export default function Landing() {
               <em>in the right words.</em>
             </h1>
             <p className="lead">
-              Turn your career story into a resume for each role. Keep every
-              claim grounded in work you’ve actually done.
+              Bring your resume and a job description. See what matches, refine
+              each line and download a resume that sounds like you.
             </p>
             <div className="actions">
               <button
@@ -98,9 +104,7 @@ export default function Landing() {
                 <MessagesSquare /> Start from scratch
               </button>
             </div>
-            <p className="note">
-              No resume yet? Start with a guided conversation.
-            </p>
+            <p className="note">One free download · No account needed</p>
           </div>
           <div className="studio" id="example">
             <svg className="thread" viewBox="0 0 500 500" aria-hidden>
@@ -145,31 +149,11 @@ export default function Landing() {
             <small>Illustrative resume</small>
           </div>
         </section>
-        <section id="how" className="wrap steps">
-          <h2>How it works</h2>
-          <div>
-            {[
-              [
-                "Build your profile",
-                "Save your experience once, then reuse it for future applications.",
-              ],
-              [
-                "Bring a job description",
-                "See which requirements match your skills and where details are missing.",
-              ],
-              [
-                "Review every change",
-                "Compare each suggestion with your original words before you decide.",
-              ],
-            ].map(([title, detail], i) => (
-              <article key={title} id={i === 0 ? "profile" : undefined}>
-                <span>0{i + 1}</span>
-                <h3>{title}</h3>
-                <p>{detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <footer className="wrap landingFoot">
+          <span>Meritloom</span>
+          <span>PDF & Word export</span>
+          <span>Review every change</span>
+        </footer>
         <dialog
           ref={modal}
           aria-labelledby="dialog-title"
@@ -181,22 +165,66 @@ export default function Landing() {
             <button aria-label="Close" onClick={() => modal.current?.close()}>
               <X />
             </button>
+            <p className="kicker">Meritloom guide</p>
             <h2 id="dialog-title">{choice}</h2>
-            <p>
-              {choice.startsWith("Upload")
-                ? "Choose PDF, DOCX or pasted text. You’ll be able to review extracted details before saving."
-                : choice.startsWith("Start")
-                  ? "The guided interview asks about your experience one question at a time."
-                  : "Create an account to save your career information and pick up where you left off. "}
-            </p>
-            <Link
-              className="action primary"
-              href={choice.startsWith("Upload") ? "/import/" : "/interview/"}
-            >
-              {choice.startsWith("Upload")
-                ? "Review a resume"
-                : "Start interview"}
-            </Link>
+            {choice === "How it works" ? (
+              <>
+                <ol className="guide">
+                  {[
+                    [
+                      "Build your profile",
+                      "Upload a PDF or Word resume, paste text or answer a few questions. Check your details before approving.",
+                    ],
+                    [
+                      "Bring a job description",
+                      "Paste the role you want. See where your skills match and what information might be missing.",
+                    ],
+                    [
+                      "Review every change",
+                      "Compare the original and tailored versions. Accept or edit each suggestion.",
+                    ],
+                    [
+                      "Download your resume",
+                      "Choose PDF or Word. Your first download is free as a guest. Sign in for more.",
+                    ],
+                  ].map(([title, detail], i) => (
+                    <li key={title}>
+                      <span>0{i + 1}</span>
+                      <div>
+                        <h3>{title}</h3>
+                        <p>{detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <a className="action primary" href="/import/">
+                  Upload a resume <ArrowRight size={18} />
+                </a>
+              </>
+            ) : (
+              <>
+                <p>
+                  {choice.startsWith("Upload")
+                    ? "Choose PDF, DOCX or pasted text. You’ll be able to review extracted details before saving."
+                    : choice.startsWith("Start")
+                      ? "The guided interview asks about your experience one question at a time."
+                      : "Create an account to save your career information and pick up where you left off. "}
+                </p>
+                <Link
+                  className="action primary"
+                  href={
+                    choice.startsWith("Upload") ? "/import/" : "/interview/"
+                  }
+                >
+                  {choice.startsWith("Upload")
+                    ? "Continue as guest"
+                    : "Continue to interview"}
+                </Link>
+                <div className="guestHint">
+                  Guest sessions last 7 days. Sign up to keep your work.
+                </div>
+              </>
+            )}
           </div>
         </dialog>
       </main>

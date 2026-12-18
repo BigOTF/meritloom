@@ -78,7 +78,7 @@ def test_comparison_route(live):
     c, _ = live
     c.post(
         "/api/auth/register",
-        json={"email": "tailor@example.com", "password": "synthetic test password"},
+        json={"email": "tailor@example.com", "password": "A1!synthetic test password"},
     )
     ctx = context()
     p = c.post("/api/profile", json=ctx.content.model_dump(mode="json")).json()

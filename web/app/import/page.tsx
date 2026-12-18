@@ -1,15 +1,20 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api } from "../../lib/api";
 import type { components } from "../../lib/schema";
 import ProfileEditor from "../../components/ProfileEditor";
 import { Feedback } from "../../components/Feedback";
 import { Brand } from "../../components/Landing";
 
+async function ensureWorkspace() {
+  const r = await api.POST("/api/auth/guest");
+  if (!r.response.ok) throw Error();
+}
 type Content = components["schemas"]["Content"];
 type Profile = components["schemas"]["Profile"];
 export default function ImportPage() {
+  const router = useRouter();
   const [text, setText] = useState("");
   const [provider, setProvider] = useState<"groq" | "gemini">();
   const [busy, wait] = useState(false);
@@ -23,6 +28,7 @@ export default function ImportPage() {
     fail("");
     setText("");
     try {
+      await ensureWorkspace();
       const kind = file.name.split(".").pop()?.toLowerCase();
       if (!["pdf", "docx"].includes(kind ?? "") || file.size > 5242880) {
         fail("Use PDF or DOCX up to 5 MiB.");
@@ -42,7 +48,7 @@ export default function ImportPage() {
       if (!r.ok) {
         fail(
           r.status === 401
-            ? "Sign in first."
+            ? "Refresh to reconnect."
             : "Unable to read file. Paste the text instead.",
         );
         return;
@@ -59,9 +65,10 @@ export default function ImportPage() {
     wait(true);
     fail("");
     try {
+      await ensureWorkspace();
       const existing = await api.GET("/api/profile");
       if (!existing.response.ok) {
-        fail("Sign in to import a resume.");
+        fail("Please refresh to reconnect.");
         return;
       }
       const r = await api.POST("/api/extract", { body: { text, provider } });
@@ -99,10 +106,8 @@ export default function ImportPage() {
           <h1>Import a resume</h1>
           <fieldset disabled={busy}>
             <p>
-              <Link href="/account/" className="underline">
-                Sign in
-              </Link>{" "}
-              before importing. Remove private information before analysis.
+              Your first download is free. Remove private information before
+              analysis.
             </p>
             <label>
               PDF or DOCX
@@ -144,9 +149,21 @@ export default function ImportPage() {
             >
               Analyze and review
             </button>
-            <Link href="/dashboard/" className="action">
+            <button
+              type="button"
+              onClick={async () => {
+                wait(true);
+                try {
+                  await ensureWorkspace();
+                  router.push("/dashboard/");
+                } catch {
+                  fail("Unable to start a workspace. Please retry.");
+                  wait(false);
+                }
+              }}
+            >
               Enter manually instead
-            </Link>
+            </button>
           </fieldset>
           <Feedback busy={busy} error={error} />
         </section>

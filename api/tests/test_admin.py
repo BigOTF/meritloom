@@ -8,7 +8,7 @@ def test_dashboard(live):
         assert c.get(url).status_code == 401
     c.post(
         "/api/auth/register",
-        json={"email": "staff@example.com", "password": "synthetic password"},
+        json={"email": "staff@example.com", "password": "A1!synthetic password"},
     )
     for url in [path, "/admin/", "/admin/index.html"]:
         assert c.get(url).status_code == 403

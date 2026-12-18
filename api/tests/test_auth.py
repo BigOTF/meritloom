@@ -5,7 +5,7 @@ from app.config.settings import Settings
 from app.main import create_app
 from app.security.session import COOKIE, digest
 
-data = {"email": "sample@example.com", "password": "a long synthetic passphrase"}
+data = {"email": "sample@example.com", "password": "A1!a long synthetic passphrase"}
 
 
 def test_origin_and_header():
@@ -50,7 +50,7 @@ def test_sessions(live):
     assert c.get("/api/auth/me").status_code == 401
     assert (
         c.post(
-            "/api/auth/login", json={**data, "password": "incorrect long password"}
+            "/api/auth/login", json={**data, "password": "A1!incorrect long password"}
         ).status_code
         == 401
     )

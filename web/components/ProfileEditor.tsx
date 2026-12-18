@@ -399,6 +399,11 @@ export default function ProfileEditor({
           </form>
           <Feedback busy={busy} error={error} />
           <p role="status">{!dirty && notice}</p>
+          {approved && !dirty && (
+            <a className="action primary" href="/jobs/">
+              Tailor to a job <ArrowRight size={17} />
+            </a>
+          )}
           {saved?.approved_version && !approved && (
             <small>
               Version {saved.approved_version} remains approved until you

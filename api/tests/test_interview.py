@@ -21,7 +21,7 @@ def test_resume(live):
     client, _ = live
     client.post(
         "/api/auth/register",
-        json={"email": "interview@example.com", "password": "fictional passphrase"},
+        json={"email": "interview@example.com", "password": "A1!fictional passphrase"},
     )
     payload = {"cursor": 0, "answer": "Designer"}
     assert client.post("/api/interview", json=payload).status_code == 200

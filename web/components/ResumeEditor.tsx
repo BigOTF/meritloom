@@ -14,6 +14,7 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
   const displayed = original ? doc.baseline : body.content;
   const locked = d.busy || d.dirty || !!d.issue;
   const [exportError, setExportError] = useState("");
+  const [gate, setGate] = useState(false);
   const [downloading, setDownloading] = useState(false);
   async function download(kind: "pdf" | "docx") {
     setDownloading(true);
@@ -26,7 +27,12 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
           kind +
           "?version=" +
           doc.version,
+        { headers: { "X-Meritloom": "1" } },
       );
+      if (r.status === 402) {
+        setGate(true);
+        return;
+      }
       if (!r.ok) {
         setExportError(
           r.status === 422
@@ -97,6 +103,29 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
             Download {kind.toUpperCase()}
           </button>
         ))}
+        {gate && (
+          <section className="downloadGate" role="alert">
+            <strong>You’ve used your free download.</strong>
+            <p>
+              Create an account to keep this resume, or sign in to download it
+              again.
+            </p>
+            <a
+              className="action primary"
+              href={
+                "/account/#register&doc=" + doc.id + "&version=" + doc.version
+              }
+            >
+              Create account
+            </a>
+            <a
+              className="action"
+              href={"/account/#doc=" + doc.id + "&version=" + doc.version}
+            >
+              Sign in
+            </a>
+          </section>
+        )}
         {exportError && <p role="alert">{exportError}</p>}
       </div>
       <div className="rowTools">

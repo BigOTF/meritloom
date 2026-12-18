@@ -5,6 +5,17 @@ test("home refresh, sample and keyboard", async ({ page }, info) => {
   await expect(page).toHaveTitle(/Meritloom/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.screenshot({ path: info.outputPath("desktop.png") });
+  const guide = page.getByRole("button", { name: "How it works" });
+  await guide.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText(
+    "Bring a job description",
+  );
+  await page.screenshot({
+    path: info.outputPath("guide.png"),
+    animations: "disabled",
+  });
+  await page.keyboard.press("Escape");
+  await expect(guide).toBeFocused();
   await page.getByText("Explore").click();
   await page.keyboard.press("Escape");
   await expect(page.getByText("Resume example")).toBeHidden();

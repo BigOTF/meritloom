@@ -39,6 +39,11 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByText("Download PDF").click();
   expect((await download).suggestedFilename()).toBe("resume-v1.pdf");
+  await page.route("**/export/docx?*", (r) =>
+    r.fulfill({ status: 402, json: {} }),
+  );
+  await page.getByText("Download DOCX").click();
+  await expect(page.getByText("Create account")).toBeVisible();
   await page.getByLabel("Resume template").selectOption("modern");
   await expect(page.locator(".document")).toHaveClass(/modern/);
   await page.getByText("Reject", { exact: true }).click();

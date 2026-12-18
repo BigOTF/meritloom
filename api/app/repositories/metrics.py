@@ -57,8 +57,8 @@ count(*) FILTER (WHERE kind='export') exports"""
 def metrics(db: Session) -> Metrics:
     totals = (
         db.execute(
-            text(f"""SELECT (SELECT count(*) FROM users) registrations,
-    (SELECT count(distinct user_id) FROM sessions WHERE expires_at>now()) active,
+            text(f"""SELECT (SELECT count(*) FROM users WHERE NOT guest) registrations,
+    (SELECT count(distinct user_id) FROM sessions JOIN users ON users.id=sessions.user_id WHERE NOT guest AND expires_at>now()) active,
     {COUNTS} FROM app_events""")
         )
         .mappings()

@@ -14,6 +14,9 @@ test("interview resumes after a skipped topic", async ({ page }) => {
       },
     });
   });
+  await page.route("**/api/auth/guest", (route) =>
+    route.fulfill({ json: { guest: true } }),
+  );
   await page.goto("/interview/");
   await page.getByText("Skip question").click();
   await expect(page.getByText("What next?")).toBeVisible();

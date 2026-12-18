@@ -19,7 +19,3 @@ services:
         sync: false
       - key: MERITLOOM_ORIGIN
         sync: false
-      - key: MERITLOOM_RESEND_KEY
-        sync: false
-      - key: MERITLOOM_SENDER
-        sync: false

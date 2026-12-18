@@ -4,12 +4,14 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26.
-- In progress — step 27.
+- Done — steps 0 through 26 and guest access revision 26a.
+- In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
-- Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and Resend configuration. Human review remains pending before production.
+- Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
 
 ## Scope
+
+The latest user request removes transactional mail, verification and email recovery from the product and release gates. Earlier mail steps describe historical work only. Admin access still requires manual operator verification.
 
 Help people turn a resume or an interview into an approved, reusable career record and use it to apply for specific jobs. Deliver a complete path from either entry point through evidence-backed tailoring, transparent analysis, editing and machine-readable downloads. Support students, first-time applicants, graduates, career changers and experienced professionals. Add broader career tools after the core release. Never promise ATS acceptance or hiring outcomes.
 
@@ -34,7 +36,7 @@ Help people turn a resume or an interview into an approved, reusable career reco
 ## Security and AI requirements
 
 - Never commit credentials, actual environment files, private data or real resumes. Only placeholder .env.example templates. Document credential acquisition at each integration. Keep provider keys server-side. No private payloads, prompts, tokens or contact details in logs, analytics, traces or test artifacts.
-- Use Argon2id, revocable opaque sessions with hashed tokens, secure HttpOnly SameSite cookies, CSRF and origin checks, restrictive CORS, rate limits and expiring single-use email tokens. Scope every query and download to its authenticated owner. Deny admin access by default and verify role on every admin endpoint. Audit privileged actions. Test cross-user access and deletion including derived data.
+- Use Argon2id, revocable opaque sessions with hashed tokens, secure HttpOnly SameSite cookies, CSRF and origin checks, restrictive CORS, rate limits and manual admin verification. Scope every query and download to its authenticated owner. Deny admin access by default and verify role on every admin endpoint. Audit privileged actions. Test cross-user access and deletion including derived data.
 - Validate file signatures, type, size, archive expansion, page count and processing time. Isolate parsers, discard temporary files on all exits, reject encrypted or unsupported content safely. Never execute embedded content or fetch document links. Treat postings and model output as untrusted. Escape rendered output.
 - LangChain adapters behind one model gateway for Groq and Gemini. LangGraph orchestrates explicit typed nodes and approval pauses. No autonomous tools for untrusted content. Separate instructions from data, minimize and redact inputs, review provider terms and obtain informed consent. Never fall back to a provider outside the user's permitted set.
 - Validate structured outputs with Pydantic. Bound context, output tokens, timeouts, retries and per-user quotas across providers. Cache only where justified with owner, input revision, model and prompt version in keys, expiry and deletion. Use approved facts as long-term memory and bounded summaries for conversation. Start with relational retrieval. Require measured retrieval gains before pgvector.
@@ -145,8 +147,11 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Harden api/app/main.py, app/db/session.py, tests/test_journeys.py, web/e2e and README. protect(request, call_next) returns private responses with defensive headers. Test synthetic profile to export payloads, dependency review, log capture, recovery after database outage and owner erasure.
   - Exercise both entry paths on disposable Neon, bounded ingestion, mobile keyboard and browser refresh. Clear owner-specific throttle keys in api/app/routes/account.py on deletion. From api/ run uv run pytest --live-neon tests/test_journeys.py and uv audit. From web/ run npm audit. In web/ run npm run build and npm run test:e2e.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
-  - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator mailbox. No migration credentials at runtime.
+- [x] 26a. Offer a guest journey and one server-counted download, simplify account access and move How it works into a header dialog.
+  - Update api/app/{security/session,routes/auth,routes/account,routes/exports,config/settings,repositories/metrics}.py, migration 0010, tests, web/app/{account,import,interview,jobs}, components, globals, schema, e2e, docs and staging config. guest(request,response,db) -> Account, register upgrades guest in place, login grants session-bound guest export only. Use a guest flag and atomic download counter. Registration requires 8+ characters, uppercase, lowercase, digit and symbol. Preserve legacy login.
+  - Test stale and repeated downloads, upgrade, login isolation, disabled mail, modal focus and password feedback. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest --live-neon, uv run python -m app.contract and uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e.
+- [ ] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
+  - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator email identifier. No migration credentials at runtime.
   - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
 
@@ -162,6 +167,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Count one export per guest session across both formats. Preserve guest work on registration. Existing-account login grants temporary export access without importing a profile. Use email only as an identifier. No mail provider or password reset.
 
 - Keep staging on a manual deployment branch and restrict registration by operator email and secret invite.
 
@@ -256,3 +263,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 25. Both providers passed the fixed extraction and job probe with three correct local links each. Ruff, 38 offline tests, ESLint, types and Vitest passed. Human review pending.
 - 2026-12-18 — Step 26. Ruff, 38 offline and four live-inclusive checks, lint, types, Vitest, clean build, 12 browser tests and both audits passed. Private CI 50267546187 verified Docker.
 - 2026-12-18 — Step 27 pending. Staging registration checks passed with live Neon, 38 offline tests, both linters, types, Vitest, build and 12 browser tests. Live service, mail and restore checks pending.
+- 2026-12-18 — Step 26a. Migration 0010 applied. Ruff, 59 live-inclusive API tests, ESLint, typecheck, two Vitest tests, build and 12 browser tests passed. Edge confirmed the guest interview and a PDF followed by a blocked Word export and signup. Mail checks removed by request.

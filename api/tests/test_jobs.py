@@ -26,7 +26,7 @@ def test_labels():
 
 def test_job_ownership(live):
     c, _ = live
-    login = {"email": "owner@example.com", "password": "synthetic job test"}
+    login = {"email": "owner@example.com", "password": "A1!synthetic job test"}
     c.post("/api/auth/register", json=login)
     job = c.post("/api/jobs", json={"description": "Python required"}).json()
     path = "/api/jobs/" + job["id"]

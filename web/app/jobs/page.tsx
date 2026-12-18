@@ -257,7 +257,7 @@ export default function JobsPage() {
               {provider
                 ? "By continuing, you send the posting and selected career excerpts to this provider for classification and ranking. Remove private information first. Free services may use inputs for training."
                 : "No text leaves Meritloom for AI processing in local mode."}{" "}
-              This saves the posting to your account.
+              This saves the posting in your workspace.
             </p>
             <button className="primary">
               Save and compare <ArrowRight size={18} />

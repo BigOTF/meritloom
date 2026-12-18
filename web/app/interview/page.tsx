@@ -17,11 +17,21 @@ export default function Interview() {
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   useEffect(() => {
+    const controller = new AbortController();
     api
-      .GET("/api/interview")
+      .POST("/api/auth/guest", { signal: controller.signal })
+      .then((r) => {
+        if (!r.response.ok) throw Error();
+        return api.GET("/api/interview");
+      })
       .then((r) => (r.data ? set(r.data) : fail("Sign in to resume.")))
-      .catch(() => fail("Refresh to retry."))
-      .finally(() => wait(false));
+      .catch(() => {
+        if (!controller.signal.aborted) fail("Refresh to retry.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) wait(false);
+      });
+    return () => controller.abort();
   }, []);
   async function send(value: string | null) {
     if (!state) return;

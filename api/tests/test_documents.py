@@ -3,9 +3,10 @@ from uuid import uuid4
 from sqlalchemy import text
 
 
-def seed(c):
-    account = {"email": "doc@example.com", "password": "synthetic document"}
-    c.post("/api/auth/register", json=account)
+def seed(c, guest=False):
+    account = {"email": "doc@example.com", "password": "A1!synthetic document"}
+    if not guest:
+        c.post("/api/auth/register", json=account)
     content = {
         "contact": {"name": "Ada"},
         "facts": [{"id": str(uuid4()), "section": "skill", "title": "JS"}],

@@ -33,7 +33,7 @@ def test_dates_and_ids():
 def test_profile(live):
     client, conn = live
     root = "/api/profile"
-    login = {"email": "person@example.com", "password": "fictional passphrase"}
+    login = {"email": "person@example.com", "password": "A1!fictional passphrase"}
     client.post("/api/auth/register", json=login)
     assert client.get(root).json() is None
     first = client.post(root, json=content).json()
