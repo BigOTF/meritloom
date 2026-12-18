@@ -62,9 +62,9 @@ def test_neon(request):
             conn.execute(text(f"SET LOCAL search_path TO {schema}"))
             config = Config("alembic.ini", attributes={"connection": conn})
             for action, target, revision in [
-                (command.upgrade, "head", "0007"),
+                (command.upgrade, "head", "0008"),
                 (command.downgrade, "base", None),
-                (command.upgrade, "head", "0007"),
+                (command.upgrade, "head", "0008"),
             ]:
                 action(config, target)
                 assert (

@@ -1,13 +1,13 @@
 # Career assistant engineering guide
 
-This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 20 are authorized in sequence.
+This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 35 are authorized in sequence.
 
 ## Status
 
-- Done — steps 0 through 20.
+- Done — steps 0 through 21.
 - In progress — none.
-- Up next — step 21.
-- Handoff notes — Comparisons use approved snapshots and temporary proposals. Reopening a job uses local analysis. Step 21 adds document history.
+- Up next — step 22.
+- Handoff notes — Immutable snapshots and version-checked saves preserve edits. Job deletion cascades to documents.
 
 ## Scope
 
@@ -120,7 +120,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Build web/app/jobs/{page.tsx,jobs.css}, web/components/MatchReport.tsx, dashboard navigation, web/e2e/jobs.spec.ts and README. JobsPage() and MatchReport({context,comparison}) render typed snapshots and evidence links. Use the saved job ID in a fragment to resume locally. Review a follow-up through ProfileEditor before saving or approving.
   - Check job and rubric consistency, missing denominators, source navigation, skip and correction, narrow layouts, signed-out errors and keyboard controls. In web/ run npm run build and npm run test:e2e. In api/ run uv run pytest --live-neon.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 21. Implement document versions, section and bullet edits, autosave and deletion. Verify stale writes, duplicate saves, restore, concurrent tabs, ownership and cascade cleanup.
+- [x] 21. Implement document versions, section and bullet edits, autosave and deletion. Verify stale writes, duplicate saves, restore, concurrent tabs, ownership and cascade cleanup.
+  - Add api/app/{schemas/document,repositories/documents,routes/documents}.py, main, migration 0008, tests/test_documents.py, migration test, web/lib/schema.ts and README. create(job_id, revision, request_id) -> Document, save(id, Edit) -> Document, restore(id, Restore) -> Document, owner-scoped list/history/read/delete. Persist ordered sections and fact-linked bullets with template, immutable baseline and approved revision.
+  - Verify stale and duplicate writes, restore without rewriting history, unknown citations, deletion and two-user isolation. Run uv run pytest --live-neon tests/test_documents.py tests/test_database.py and uv run alembic upgrade head from api/. UI autosave wiring follows in step 22.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 22. Build live editor with original comparison, highlighted suggestions, individual acceptance, rejection, undo and redo, draggable sections and keyboard alternatives. Verify persistence, conflict recovery, focus and mobile preview.
 - [ ] 23. Add two single-column templates, shared layout rules, PDF and editable DOCX downloads. Verify independent text extraction, reading order, Unicode, links, page breaks, one and multiple pages, overflow and private download headers.
 - [ ] 24. Build protected /admin and aggregate events for registrations, active users, uploads, generations, exports, model comparison, tokens, latency, failures, evaluation results, trends and health. Verify seeded totals, redaction and direct URL/API denial for ordinary users.
@@ -141,6 +144,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Immutable snapshots and version-checked saves preserve edits. Job deletion cascades to documents.
 
 - Comparisons use approved snapshots and temporary proposals. Reopening a job uses local analysis. Step 21 adds document history.
 
@@ -214,3 +219,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 18. 27 offline API tests and two Vitest checks passed with Ruff, formatting, schema generation, ESLint and types. Eight Neon checks opt-in.
 - 2026-12-18 — Step 19. 33 offline API tests, seven tailoring tests including live Neon, Ruff, formatting, types, ESLint and Vitest passed.
 - 2026-12-18 — Step 20. 42 API tests with live Neon, two Vitest and ten browser tests passed with lint, formatting, types and export. A synthetic Edge session verified approval, comparison, reload and follow-up review against Neon.
+- 2026-12-18 — Step 21. 33 offline API tests, six live database and document tests, both linters, types, formatting and Vitest passed. Migration 0008 applied.

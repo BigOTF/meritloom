@@ -130,3 +130,7 @@ Sign in and open **My profile → Match a job**. Save a job to compare your appr
 Bookmark the comparison URL to reopen the saved job. Refresh uses the latest approved revision and local ranking. It does not preserve a historical AI proposal. Document history and exports remain later milestones.
 
 ![Synthetic job comparison with evidence and changed wording](docs/jobs.png)
+
+## Resume versions
+
+Create a document from an approved profile and a saved job. The baseline and locally verified suggestions are frozen separately. Each autosave includes a request ID and expected version. Retrying the latest identical save returns that version. Stale edits return 409. Restoring an older snapshot creates a new version. Deleting a job, profile or account also deletes dependent resumes and their history.
