@@ -1,0 +1,43 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: API checks
+        working-directory: api
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+          uv run python -m app.contract
+      - name: Web checks
+        working-directory: web
+        run: |
+          npm ci
+          npm run contract
+          git diff --exit-code -- lib/schema.ts
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Container checks
+        run: |
+          docker build -t meritloom .
+          docker run -d -p 8000:8000 meritloom
+          curl -fsS --retry 10 --retry-connrefused http://localhost:8000/api/health | grep '"ok"'
+          curl -fsS http://localhost:8000/ | grep Meritloom
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/missing)" = 404
