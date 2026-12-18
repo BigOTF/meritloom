@@ -1,0 +1,20 @@
+[project]
+name = "meritloom-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi", "uvicorn", "pydantic>=2", "pydantic-settings"]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pytest",
+    "httpx",
+    "httpx2>=2.18.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP"]

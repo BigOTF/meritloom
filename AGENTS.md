@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 0.
+- Done — steps 0 through 1.
 - In progress — none.
-- Up next — step 1.
-- Handoff notes — Use Meritloom and main. Git trust scoped to this workspace per invocation.
+- Up next — step 2.
+- Handoff notes — Use an app factory and separate liveness from readiness. Starlette TestClient uses httpx2 alongside httpx.
 
 ## Scope
 
@@ -50,7 +50,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Goal and files — establish main, AGENTS.md, README.md and .gitignore. No functions or data structures.
   - Edge cases and tests — nested secrets must stay ignored while examples remain trackable. No application linters yet.
   - Verify from root with git rev-parse --show-toplevel, git check-ignore -v api/.env web/.env.local, git ls-files --others --ignored --exclude-standard, git diff --cached --check and git diff --cached --name-only.
-- [ ] 1. Scaffold uv API, settings, health endpoint, Ruff and pytest. Verify clean locked install, health response and safe invalid configuration errors.
+- [x] 1. Scaffold uv API, settings, health endpoint, Ruff and pytest. Verify clean locked install, health response and safe invalid configuration errors.
+  - Goal — typed liveness endpoint. Files api/pyproject.toml, uv.lock, .python-version, .env.example, app/{main,config/settings}.py, tests/test_health.py and README.md.
+  - create_app(settings: Settings | None = None) -> FastAPI and health() -> Health. Settings restrict environment, Health has literal status.
+  - Test valid JSON and rejection of unknown environments without leaking values. From api/ run uv sync --locked, uv run ruff check ., uv run ruff format --check . and uv run pytest.
 - [ ] 2. Connect Neon, set up SQLAlchemy, Alembic and isolated test database. Document Neon console connection setup. Verify upgrade, downgrade and re-upgrade on a disposable branch, transaction rollback and readiness failure.
 - [ ] 3. Define visual identity and design system before frontend implementation. Specify typography, palette, spacing, layout, motion, focus, responsive document preview and component states. Verify contrast, keyboard flows and small-screen wireframes.
 - [ ] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
@@ -92,6 +95,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 ## Technical decisions
 
+- Use an app factory and separate liveness from readiness. Starlette TestClient uses httpx2 alongside httpx.
+
 - Use Meritloom and main. Git trust scoped to this workspace per invocation.
 
 - Prefer one API and database over independently deployed agents. Keep workflows testable with fake providers and deterministic fixtures.
@@ -103,3 +108,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 - 2026-12-18 — Inspected workspace including hidden entries. Git reported no repository. Drafted roadmap for approval. No application, tests or linters exist yet.
 - 2026-12-18 — Step 0. Verified root, staged files, whitespace and secret exclusions. Neither linter exists yet.
+- 2026-12-18 — Step 1. Locked sync, Ruff lint and format, and three tests passed. Frontend not scaffolded.
