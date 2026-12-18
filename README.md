@@ -164,6 +164,8 @@ One held-out synthetic profile and one posting give single observations. Repeate
 
 ## Privacy and recovery checks
 
+The [staging runbook](docs/staging.md) covers a restricted Render deployment. Live staging and production verification remain pending.
+
 Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the isolated Neon test branch. Both cases simulate loss and recovery of the database connection, then register, approve synthetic facts, tailor, download both formats and delete the account. The paste path uses a simulated extractor. The interview runs locally. Checks cover captured application logs, discarded sessions and cascading deletion of versions, usage and contact records. Shared IP throttling remains in force after deletion.
 
 Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency checks. Audit results describe known advisories at the time of each run.

@@ -5,9 +5,9 @@ This is the single source of truth for project scope, working agreements, decisi
 ## Status
 
 - Done — steps 0 through 26.
-- In progress — none.
-- Up next — step 27.
-- Handoff notes — Keep provider probes synthetic and bounded. Require independent human review before production.
+- In progress — step 27.
+- Up next — live staging verification for step 27.
+- Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and Resend configuration. Human review remains pending before production.
 
 ## Scope
 
@@ -146,6 +146,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Exercise both entry paths on disposable Neon, bounded ingestion, mobile keyboard and browser refresh. Clear owner-specific throttle keys in api/app/routes/account.py on deletion. From api/ run uv run pytest --live-neon tests/test_journeys.py and uv audit. From web/ run npm audit. In web/ run npm run build and npm run test:e2e.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
+  - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator mailbox. No migration credentials at runtime.
+  - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
 
 ### Subsequent enhancements
@@ -160,6 +162,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Keep staging on a manual deployment branch and restrict registration by operator email and secret invite.
 
 - Check the current engine for readiness and clear owner throttle keys while retaining the shared IP budget.
 
@@ -251,3 +255,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 24. 37 offline and six Neon checks passed. Migration 0009 applied. Ruff, web lint, types, Vitest, export and 12 browser tests passed.
 - 2026-12-18 — Step 25. Both providers passed the fixed extraction and job probe with three correct local links each. Ruff, 38 offline tests, ESLint, types and Vitest passed. Human review pending.
 - 2026-12-18 — Step 26. Ruff, 38 offline and four live-inclusive checks, lint, types, Vitest, clean build, 12 browser tests and both audits passed. Private CI 50267546187 verified Docker.
+- 2026-12-18 — Step 27 pending. Staging registration checks passed with live Neon, 38 offline tests, both linters, types, Vitest, build and 12 browser tests. Live service, mail and restore checks pending.

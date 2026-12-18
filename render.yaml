@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: meritloom-staging
+    runtime: docker
+    plan: free
+    branch: staging
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/ready
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MERITLOOM_STAGING
+        value: "true"
+      - key: MERITLOOM_STAGING_EMAIL
+        sync: false
+      - key: MERITLOOM_STAGING_INVITE
+        sync: false
+      - key: MERITLOOM_DATABASE_URL
+        sync: false
+      - key: MERITLOOM_ORIGIN
+        sync: false
+      - key: MERITLOOM_RESEND_KEY
+        sync: false
+      - key: MERITLOOM_SENDER
+        sync: false

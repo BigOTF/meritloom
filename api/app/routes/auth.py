@@ -1,3 +1,4 @@
+from secrets import compare_digest
 from uuid import uuid4
 
 from argon2 import PasswordHasher
@@ -36,6 +37,20 @@ def register(
     data: Credentials, request: Request, response: Response, db: DB
 ) -> Account:
     email = data.email.lower()
+    settings = request.app.state.settings
+    if settings.staging:
+        invite = settings.staging_invite
+        if (
+            not settings.staging_email
+            or email != settings.staging_email.lower()
+            or not invite
+            or len(invite.get_secret_value().strip()) < 32
+            or not compare_digest(
+                invite.get_secret_value().encode(),
+                request.headers.get("x-staging-invite", "").encode(),
+            )
+        ):
+            raise HTTPException(403, "Registration is restricted on staging")
     check_attempt(request, email)
     uid = uuid4()
     row = db.scalar(

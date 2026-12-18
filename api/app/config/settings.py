@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import EmailStr, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     resend_key: SecretStr | None = None
     sender: str | None = None
+    staging: bool = False
+    staging_email: EmailStr | None = None
+    staging_invite: SecretStr | None = None
     origin: str = "http://localhost:8000"
     database_url: SecretStr | None = None
     migration_url: SecretStr | None = None
