@@ -1,0 +1,128 @@
+.jobs {
+  padding-bottom: 72px;
+  overflow-wrap: anywhere;
+}
+.jobIntro {
+  max-width: 800px;
+  padding: 42px 0 20px;
+}
+.jobs .brief {
+  max-width: 760px;
+}
+.jobColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 24px 0 52px;
+  align-items: start;
+}
+.jobColumns .panel {
+  margin: 0;
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 30px);
+}
+.jobs h2 {
+  font-size: 32px;
+  margin: 8px 0 16px;
+}
+.jobTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.jobs summary {
+  justify-content: space-between;
+  cursor: pointer;
+  min-height: 52px;
+}
+.jobs summary:hover,
+.jobs summary strong,
+.jobs .source {
+  color: var(--green);
+}
+.jobs summary span:first-child:before,
+.posting summary:before {
+  content: "＋";
+  color: var(--green);
+  margin-right: 6px;
+}
+.jobs details[open] > summary span:first-child:before,
+.posting[open] summary:before {
+  content: "−";
+}
+.jobs .posting summary {
+  justify-content: flex-start;
+}
+.metric,
+.preview article {
+  border-top: 1px solid #d1ddd7;
+}
+.metric p,
+.jobColumns p {
+  font-size: 15px;
+  color: var(--sub);
+}
+.jobs .measure {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+  font-size: 14px;
+}
+.measure > *:not(:first-child) {
+  text-align: right;
+}
+.labels {
+  margin: 24px 0 10px;
+  font-weight: bold;
+}
+.jobs .source {
+  max-width: 100%;
+  font-size: 14px;
+  text-align: left;
+  white-space: normal;
+  display: block;
+  border: 0;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.preview article {
+  padding: 18px 10px;
+  scroll-margin: 40px;
+}
+.preview article:focus {
+  outline: 3px solid var(--green);
+}
+.preview .revised {
+  background: #ebf6ed;
+  border-left: 3px solid var(--green);
+}
+.preview small {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 11px;
+}
+.preview h3 {
+  font-size: 18px;
+  font-weight: bold;
+}
+.preview p,
+.posting p {
+  white-space: pre-wrap;
+}
+.jobs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+@media (max-width: 960px) {
+  .jobColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jobs .measure {
+    font-size: 13px;
+  }
+  .jobIntro {
+    padding: 15px 0;
+  }
+}

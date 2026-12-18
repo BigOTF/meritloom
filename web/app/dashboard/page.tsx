@@ -52,7 +52,12 @@ export default function Dashboard() {
           Loading your profile…
         </div>
       ) : (
-        <ProfileEditor initial={profile} />
+        <>
+          <Link href="/jobs/" className="action primary">
+            Match a job
+          </Link>
+          <ProfileEditor initial={profile} />
+        </>
       )}
     </main>
   );

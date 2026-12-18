@@ -10,7 +10,7 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 See the [design system](DESIGN.md) for the visual identity, responsive editor layouts and accessibility requirements.
 
-The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. Upcoming AI workflows will propose evidence-linked edits for review. The approved profile remains separate from each application.
+The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI workflows propose evidence-linked edits for review. The approved profile remains separate from each application.
 
 ## Development
 
@@ -69,7 +69,7 @@ Without mail configuration you can still test registration and sign-in. Recovery
 
 ![Career profile review](docs/dashboard.png)
 
-After building the web app, start the API and open [Meritloom](http://localhost:8000/). Choose Get started, create an account and open your career profile. Add a skill or role, save the draft, then review and approve it. Uploads and interviews are preview entry points until the extraction and onboarding milestones.
+After building the web app, start the API and open [Meritloom](http://localhost:8000/). Choose Get started, create an account and open your career profile. Add a skill or role, save the draft, then review and approve it. You can also import a resume or start a resumable interview.
 
 ## Career records
 
@@ -122,3 +122,11 @@ Concept similarity uses binary cosine over case-folded word sets after removing 
 ## Tailoring boundaries
 
 POST /api/jobs/{job_id}/tailor requires the profile ID and approved revision shown by the match endpoint. The baseline is that approved profile snapshot. Local ranking prioritizes required matches and evidence counts. Allowed wording changes expand a small list of standalone technology abbreviations or start a first-person sentence with its original action verb. Optional AI selects among prevalidated candidates. Unknown IDs, altered text or provider failure trigger a local proposal. A comparison never writes the profile. The two reports can legitimately be identical.
+
+## Job workspace
+
+Sign in and open **My profile → Match a job**. Save a job to compare your approved profile with a temporary tailored proposal. The default mode keeps analysis local. Selecting Groq or Gemini shares job text and selected career excerpts with that provider. Expand rows for formulas, filter gaps, follow a source link, or submit an answer for review. Saving a draft and approving it are separate actions.
+
+Bookmark the comparison URL to reopen the saved job. Refresh uses the latest approved revision and local ranking. It does not preserve a historical AI proposal. Document history and exports remain later milestones.
+
+![Synthetic job comparison with evidence and changed wording](docs/jobs.png)
