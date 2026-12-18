@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/{job_id}/tailor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare */
+        post: operations["compare_api_jobs__job_id__tailor_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs/{job_id}/quality": {
         parameters: {
             query?: never;
@@ -389,6 +406,45 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** Change */
+        Change: {
+            /**
+             * Fact Id
+             * Format: uuid
+             */
+            fact_id: string;
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+            /** Reason */
+            reason: string;
+            /** Ai Selected */
+            ai_selected: boolean;
+        };
+        /** Comparison */
+        Comparison: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Revision */
+            revision: number;
+            baseline: components["schemas"]["Content"];
+            proposed: components["schemas"]["Content"];
+            /** Changes */
+            changes: components["schemas"]["Change"][];
+            before: components["schemas"]["Report"];
+            after: components["schemas"]["Report"];
+            /** Mode */
+            mode: string;
         };
         /** Confirm */
         Confirm: {
@@ -855,6 +911,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    compare_api_jobs__job_id__tailor_post: {
+        parameters: {
+            query: {
+                revision: number;
+                profile_id: string;
+                provider?: ("groq" | "gemini") | null;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

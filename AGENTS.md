@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 18.
+- Done — steps 0 through 19.
 - In progress — none.
-- Up next — step 19.
-- Handoff notes — Report separate quality.v1 ratios and transparent binary concept cosine. AI feedback requires a source quote.
+- Up next — step 20.
+- Handoff notes — Keep proposed text separate and validate each change against an approved fact and deterministic transformation.
 
 ## Scope
 
@@ -112,7 +112,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add api/app/agents/quality.py, routes/quality.py, main, prompts, tests/test_quality.py and TS schema. evaluate(job: Job, content: Content) -> Report computes versioned ratio signals, concept cosine and issue records with fact IDs. Optional structured AI flags only for quoted phrases.
   - Check known ratios, undefined signals, concept similarity ordering, fabricated AI excerpts and contact omissions.
   - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
-- [ ] 19. Build tailoring and factual validation graph with immutable baseline and proposed bullet changes. Verify fabricated numbers, altered dates, exaggerated responsibility, invalid citations, rejection paths and unchanged profile.
+- [x] 19. Build tailoring and factual validation graph with immutable baseline and proposed bullet changes. Verify fabricated numbers, altered dates, exaggerated responsibility, invalid citations, rejection paths and unchanged profile.
+  - Add api/app/agents/tailoring.py, routes/tailoring.py, main, prompts, tests/test_tailoring.py, README and web/lib/schema.ts. tailor(context: Context, suggest: Callable | None) -> Comparison returns snapshots, two reports and a fact-linked change list. Reject stale profile revisions.
+  - Test unsupported metrics, titles, role inflation, invalid IDs, date changes, negations, unchanged baseline and fallback. Run uv run pytest --live-neon tests/test_tailoring.py from api/.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 20. Build job workspace with interactive before/after breakdowns, source links, missing evidence and follow-ups. Verify identical rubric and job for both versions, score explanations, keyboard use and unavailable signals.
 - [ ] 21. Implement document versions, section and bullet edits, autosave and deletion. Verify stale writes, duplicate saves, restore, concurrent tabs, ownership and cascade cleanup.
 - [ ] 22. Build live editor with original comparison, highlighted suggestions, individual acceptance, rejection, undo and redo, draggable sections and keyboard alternatives. Verify persistence, conflict recovery, focus and mobile preview.
@@ -135,6 +138,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Keep proposed text separate and validate each change against an approved fact and deterministic transformation.
 
 - Report separate quality.v1 ratios and transparent binary concept cosine. AI feedback requires a source quote.
 
@@ -202,3 +207,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 16. 24 offline tests, seven job and database checks with Neon, both linters, formatting, types and Vitest passed. Development migrated to 0007.
 - 2026-12-18 — Step 17. 25 offline tests, live approved-only and stale revision checks, Ruff, ESLint, typecheck and two Vitest tests passed.
 - 2026-12-18 — Step 18. 27 offline API tests and two Vitest checks passed with Ruff, formatting, schema generation, ESLint and types. Eight Neon checks opt-in.
+- 2026-12-18 — Step 19. 33 offline API tests, seven tailoring tests including live Neon, Ruff, formatting, types, ESLint and Vitest passed.

@@ -1,4 +1,8 @@
 PROMPTS = {
+    "tailoring": (
+        "tailoring.v1",
+        "Select up to five relevant fact IDs from the supplied candidates, most relevant first. Copy their suggested wording exactly into text. Never invent an ID or change the candidate text.",
+    ),
     "quality": (
         "quality.v1",
         "Flag grammar or clarity problems only. Return the supplied zero-based index and a nonempty exact quote from its text. Never score or rewrite.",
