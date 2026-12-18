@@ -26,7 +26,7 @@ test("edit, review, approve and retain a conflicting draft", async ({
       body: JSON.stringify(saved),
     });
   });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/#edit");
   await page.getByLabel("Full name").fill("Ada Morgan");
   await page.getByText("Work experience").click();
   await expect(page.getByText(/No entries yet/)).toBeVisible();
@@ -79,7 +79,7 @@ test("anonymous dashboard", async ({ page }) => {
   await page.route("**/api/profile", (route) =>
     route.fulfill({ status: 401, json: {} }),
   );
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/#edit");
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "Sign in",
   );
@@ -98,7 +98,7 @@ test("save progress stays on the action for a long mobile review", async ({
     await wait;
     return route.fulfill({ status: 409, json: {} });
   });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/#edit");
   await page.getByText("Projects").click();
   for (let i = 0; i < 4; i++) {
     await page.getByText("Add entry").click();

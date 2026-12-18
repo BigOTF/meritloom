@@ -45,7 +45,7 @@ export default function Page() {
       <header className="bar">
         <Brand />
         <Link className="action" href="/dashboard/">
-          My profile
+          New chat
         </Link>
       </header>
       {error && (
@@ -58,7 +58,7 @@ export default function Page() {
       ) : list ? (
         <section className="panel">
           <h1>My resumes</h1>
-          <Link href="/jobs/" className="action primary">
+          <Link href="/dashboard/" className="action primary">
             Match a new job
           </Link>
           {!list.length && (

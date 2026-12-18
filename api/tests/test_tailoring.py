@@ -89,3 +89,26 @@ def test_comparison_route(live):
     assert c.post(path, params=params).json()["baseline"] == p["content"]
     assert c.post(path, params=params | {"revision": 2}).status_code == 409
     assert c.get("/api/profile").json()["content"] == p["content"]
+
+
+def test_role_bullets_keep_words():
+    ctx = context()
+    role = ctx.content.facts[0]
+    role.details = "Designed pages.\nBuilt Python tools."
+    updated = tailor(ctx).proposed.facts
+    assert (
+        next(f for f in updated if f.id == role.id).details
+        == "Built Python tools.\nDesigned pages."
+    )
+    assert role.details.startswith("Designed")
+
+
+def test_prose_posting_prioritizes_approved_stack():
+    ctx = context()
+    ctx.job.description = "You will develop user interfaces with React."
+    ctx.job.requirements = analyze(ctx.job.description)
+    role = ctx.content.facts[0]
+    role.stack = "SQL, React"
+    role.details = "Created SQL reports.\nBuilt React components."
+    ctx.matches = match(ctx.job, ctx.content.facts)
+    assert tailor(ctx).proposed.facts[0].details.startswith("Built React")

@@ -73,7 +73,7 @@ export default function Landing() {
               </summary>
               <div className="menu">
                 <a href="#example">Resume example</a>
-                <a href="/dashboard/">Career profile</a>
+                <a href="/dashboard/">Workspace</a>
               </div>
             </details>
           </nav>

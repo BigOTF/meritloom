@@ -5,14 +5,29 @@ import { Brand } from "../../components/Landing";
 import ProfileEditor from "../../components/ProfileEditor";
 import { api } from "../../lib/api";
 import type { components } from "../../lib/schema";
-import { CircleUserRound, Files, BriefcaseBusiness } from "lucide-react";
+import {
+  CircleUserRound,
+  Files,
+  MessagesSquare,
+  FileUser,
+  Upload,
+  BriefcaseBusiness,
+} from "lucide-react";
+import CareerChat from "../../components/CareerChat";
+import "../editor/editor.css";
+import "./chat.css";
 
 export default function Dashboard() {
+  const [session, newSession] = useState(0);
   const [profile, setProfile] = useState<
     components["schemas"]["Profile"] | null
   >();
+  const [mode, view] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
+    const sync = () => view(location.hash.slice(1));
+    queueMicrotask(sync);
+    window.addEventListener("hashchange", sync);
     const controller = new AbortController();
     api
       .GET("/api/profile", { signal: controller.signal })
@@ -29,7 +44,10 @@ export default function Dashboard() {
         if (!controller.signal.aborted)
           setError("Connection lost. Refresh to try again.");
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      window.removeEventListener("hashchange", sync);
+    };
   }, []);
   return (
     <main className="wrap">
@@ -38,16 +56,22 @@ export default function Dashboard() {
         <nav aria-label="Workspace">
           {profile !== undefined && (
             <>
-              <Link href="/jobs/">
-                <BriefcaseBusiness size={17} /> Match a job
-              </Link>
+              <a href="#chat" onClick={() => newSession((n) => n + 1)}>
+                <MessagesSquare size={16} /> New chat
+              </a>
+              <a href="#resume">
+                <FileUser size={16} /> My resume
+              </a>
               <Link href="/editor/">
-                <Files size={17} /> My resumes
+                <Files size={16} /> Tailored resumes
               </Link>
+              <a href="#applications">
+                <BriefcaseBusiness size={16} /> Applications
+              </a>
             </>
           )}
           <Link href="/account/" className="action">
-            <CircleUserRound size={18} /> Account
+            <CircleUserRound size={18} /> Settings
           </Link>
         </nav>
       </header>
@@ -63,8 +87,26 @@ export default function Dashboard() {
         <div role="status" className="skeleton">
           Loading your profile…
         </div>
+      ) : mode === "edit" || mode === "resume" ? (
+        <>
+          <div className="resumeSwitch">
+            <Link href="/import/">
+              <Upload size={16} /> Upload a new resume
+            </Link>
+          </div>
+          <ProfileEditor
+            key={mode}
+            initial={profile}
+            startReview={mode === "resume" && !!profile}
+            onSaved={setProfile}
+          />
+        </>
       ) : (
-        <ProfileEditor initial={profile} />
+        <CareerChat
+          key={mode + session}
+          profile={profile}
+          applications={mode === "applications"}
+        />
       )}
     </main>
   );

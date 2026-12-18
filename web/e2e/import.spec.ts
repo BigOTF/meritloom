@@ -118,6 +118,6 @@ test("file upload opens local preview and replaces broken imports on explicit sa
   expect(writes).toBe(0);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.getByText("Save resume & continue").click();
-  await page.waitForURL("**/jobs/");
+  await page.waitForURL("**/dashboard/#chat");
   expect(writes).toBe(1);
 });

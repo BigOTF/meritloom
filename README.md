@@ -102,6 +102,10 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 
 ## Review an import
 
+![Guided tailoring conversation using a synthetic role](docs/tailoring-chat.png)
+
+The dashboard opens a guided tailoring chat. Send a target role and then a posting, or paste the full posting at once. Standard matching is local. Optional AI matching shares posting text and selected excerpts with the configured providers. Each successful request saves a job snapshot and a separate, downloadable proposal. Applications lists those saved targets and their resumes. The chat transcript is temporary. Use My resume for corrections or a fresh upload.
+
 On /import/ drop a PDF or DOCX for a local preview, or paste text and select Preview resume. Saving approves the displayed content for tailoring. File import does not contact AI providers.
 
 In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.
@@ -132,13 +136,13 @@ Concept similarity uses binary cosine over case-folded word sets after removing 
 
 ## Tailoring boundaries
 
-POST /api/jobs/{job_id}/tailor requires the profile ID and approved revision shown by the match endpoint. The baseline is that approved profile snapshot. Local ranking prioritizes required matches and evidence counts. Allowed wording changes expand a small list of standalone technology abbreviations or start a first-person sentence with its original action verb. Optional AI selects among prevalidated candidates. Unknown IDs, altered text or provider failure trigger a local proposal. A comparison never writes the profile. The two reports can legitimately be identical.
+POST /api/jobs/{job_id}/tailor requires the profile ID and approved revision shown by the match endpoint. The baseline is that approved profile snapshot. Local ranking prioritizes required matches, evidence counts and exact mentions of approved technologies. It can reorder complete responsibility lines within a role. Allowed wording changes expand a small list of standalone technology abbreviations or start a first-person sentence with its original action verb. Optional AI selects among prevalidated candidates. Unknown IDs, altered text or provider failure trigger a local proposal. A comparison never writes the profile. The two reports can legitimately be identical.
 
 ## Job workspace
 
-Sign in and open **My profile → Match a job**. Save a job to compare your approved profile with a temporary tailored proposal. The default mode keeps analysis local. Enabling AI permits Groq and Google Gemini to process job text and selected career excerpts. Expand rows for formulas, filter gaps, follow a source link, or submit an answer for review. Saving a draft and approving it are separate actions.
+Open **New chat** from the dashboard and paste a posting. Choose **Match details** for the detailed comparison. The default mode keeps analysis local. Enabling AI permits Groq and Google Gemini to process job text and selected career excerpts. Expand rows for formulas, filter gaps, follow a source link, or submit an answer for review. Saving a draft and approving it are separate actions.
 
-Bookmark the comparison URL to reopen the saved job. Refresh uses the latest approved revision and local ranking. It does not preserve a historical AI proposal. Document history and exports remain later milestones.
+Bookmark the comparison URL to reopen the saved job. Refresh uses the latest approved revision and local ranking. It does not preserve a historical AI proposal. Open **Tailored resumes** for the saved document, history and exports.
 
 ![Synthetic job comparison with evidence and changed wording](docs/jobs.png)
 

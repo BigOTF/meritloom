@@ -10,6 +10,8 @@ from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel, Field
 
+from app.agents.jobs import split
+from app.agents.matching import supports
 from app.agents.quality import Report, evaluate
 from app.repositories.usage import QuotaExceeded
 from app.routes.matching import Context
@@ -74,7 +76,15 @@ def candidate(fact: Fact, terms: list[str]) -> Fact:
             r"I (built|created|developed|designed|implemented|led|managed|reduced|improved|automated|supported|tested|maintained) (.+)",
             fact.details,
         )
-        if action:
+        if len(fact.details.splitlines()) > 1:
+            # Move whole source bullets, without changing their words or attribution.
+            lines = fact.details.split("\n")
+
+            def relevance(line: str) -> int:
+                return sum(term.casefold() in line.casefold() for term in terms)
+
+            updated.details = "\n".join(sorted(lines, key=relevance, reverse=True))
+        elif action:
             updated.details = f"{action[1].capitalize()} {action[2]}"
     return updated
 
@@ -97,6 +107,19 @@ def tailor(
             linked[uid].append(req.term)
             if req.kind == "required":
                 required.add(uid)
+    # Local requirements may be complete sentences. Rank exact, approved
+    # technology mentions without treating them as new required qualifications.
+    posting = "\n".join(split(job.description))
+    for uid, fact in by_id.items():
+        skills = fact.title.split(":", 1)[-1] if fact.section == "skill" else fact.stack
+        for raw in skills.split(","):
+            term = raw.strip()
+            if not 2 <= len(term) <= 60 or term in linked[uid]:
+                continue
+            if supports(term, fact) and re.search(
+                r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])", posting, re.IGNORECASE
+            ):
+                linked[uid].append(term)
     ranked = sorted(by_id, key=lambda uid: (uid not in required, -len(linked[uid])))
     options = {uid: candidate(by_id[uid], linked[uid]) for uid in ranked if linked[uid]}
 
@@ -149,7 +172,11 @@ def tailor(
                 if item.title != original.title:
                     reasons.append("Expanded a matching skill abbreviation")
                 if item.details != original.details:
-                    reasons.append("Started the bullet with its original action verb")
+                    reasons.append(
+                        "Prioritized relevant bullets"
+                        if "\n" in original.details
+                        else "Started the bullet with its original action verb"
+                    )
                 if uid in selected:
                     reasons.append("Selected by AI from approved evidence")
                 changes.append(

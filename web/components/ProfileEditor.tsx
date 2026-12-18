@@ -69,7 +69,11 @@ export default function ProfileEditor({
   initial,
   proposal,
   imported,
+  startReview = false,
+  onSaved,
 }: {
+  startReview?: boolean;
+  onSaved?: (profile: Profile | null) => void;
   imported?: number;
   initial: Profile | null;
   proposal?: Content;
@@ -80,7 +84,7 @@ export default function ProfileEditor({
     proposal ?? initial?.content ?? empty,
   );
   const [section, select] = useState<Section>("contact");
-  const [review, setReview] = useState(Boolean(proposal));
+  const [review, setReview] = useState(Boolean(proposal) || startReview);
   const [pending, setPending] = useState<Action | null>(null);
   const busy = !!pending;
   const reduced = useReducedMotion();
@@ -143,6 +147,7 @@ export default function ProfileEditor({
         const result = await api.DELETE("/api/profile", { body: ref });
         if (!result.response.ok) throw new Error();
         setSaved(null);
+        onSaved?.(null);
         setData(empty);
         select("contact");
         setReview(false);
@@ -187,6 +192,7 @@ export default function ProfileEditor({
         return;
       }
       setSaved(result.data);
+      onSaved?.(result.data);
       setData(result.data.content);
       if (intake && review) {
         if (action === "save") {
@@ -200,7 +206,7 @@ export default function ProfileEditor({
           setSaved(approval.data);
           setData(approval.data.content);
         }
-        router.push("/jobs/");
+        router.push("/dashboard/#chat");
         return;
       }
       setNotice(action === "approve" ? "Profile approved." : "Draft saved.");
@@ -219,7 +225,11 @@ export default function ProfileEditor({
     void persist("save");
   }
   return (
-    <div className={intake ? "careerDesk resumeIntake" : "careerDesk"}>
+    <div
+      className={
+        intake || startReview ? "careerDesk resumeIntake" : "careerDesk"
+      }
+    >
       <section className="profileTop">
         <div>
           <p className="kicker">Your workspace</p>
@@ -618,7 +628,7 @@ export default function ProfileEditor({
                       : "Save draft"}
                 </button>
               ) : approved ? (
-                <a className="action primary" href="/jobs/">
+                <a className="action primary" href="/dashboard/#chat">
                   Tailor to a job <ArrowRight size={17} />
                 </a>
               ) : review && saved && data.facts.length > 0 ? (

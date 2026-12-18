@@ -53,3 +53,34 @@ def test_documents(live):
     assert c.delete(url + "?version=2").status_code == 409
     assert c.delete(url + "?version=3").status_code == 204
     assert conn.scalar(text("SELECT COUNT(*) FROM document_versions")) == 0
+
+
+def test_chat_document(live):
+    c, _ = live
+    _, base = seed(c)
+    data = {
+        "title": "Engineer",
+        "description": "JavaScript required.",
+        "request_id": str(uuid4()),
+        "profile_id": base["profile_id"],
+        "revision": 1,
+    }
+    url = "/api/documents/generate"
+    result = c.post(url, json=data)
+    assert result.status_code == 201
+    doc = result.json()
+    assert doc["body"]["content"] == doc["proposal"]
+    assert doc["proposal"]["facts"][0]["title"] == "JavaScript (JS)"
+    assert c.get("/api/profile").json()["content"] == doc["baseline"]
+    assert c.post(url, json=data).json() == doc
+    assert c.post(url, json=data | {"title": "Another"}).status_code == 409
+    assert (
+        c.get("/api/documents/" + doc["id"] + "/export/pdf?version=1").status_code
+        == 200
+    )
+    c.post(
+        "/api/auth/register",
+        json={"email": "outsider@example.com", "password": "A1!synthetic outsider"},
+    )
+    assert c.post(url, json=data).status_code in {404, 409}
+    assert c.get("/api/documents").json() == []

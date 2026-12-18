@@ -55,7 +55,13 @@ def append(db: Session, doc: UUID, version: int, key: UUID, body: Body):
 
 
 def create(
-    db: Session, owner: UUID, data: Create, name: str, result: Comparison
+    db: Session,
+    owner: UUID,
+    data: Create,
+    name: str,
+    result: Comparison,
+    *,
+    tailored: bool = False,
 ) -> Document:
     inserted = db.scalar(
         text("""INSERT INTO documents(id,user_id,profile_id,revision,job_id,name,baseline,proposal)
@@ -78,7 +84,11 @@ def create(
             inserted,
             1,
             data.request_id,
-            Body(content=result.baseline, template="classic", rejected=[]),
+            Body(
+                content=result.proposed if tailored else result.baseline,
+                template="classic",
+                rejected=[],
+            ),
         )
     current = get(db, owner, data.request_id)
     if (current.job_id, current.profile_id, current.revision) != (

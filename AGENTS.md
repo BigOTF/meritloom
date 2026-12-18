@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26i.
+- Done — steps 0 through 26 and revisions 26a through 26j.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -197,7 +197,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - web/app/import/page.tsx, web/components/{ProfileEditor,ResumeEditor,MatchReport}.tsx, profile.css, e2e/import.spec.ts, README.md. review(text:string) submits local extraction only. Save a replacement Content draft and approve its returned version, with retry for interrupted approval. Verify immediate mobile preview, old imports excluded, manual content retained, optional edits and stack display.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26j. Chat from a saved resume directly to a downloadable tailored copy.
+  - api/app/{routes/documents,repositories/documents}.py and tests/test_documents.py. generate(data: TailorRequest, user, db, request) -> Document uses a request UUID, approved revision, title, description and optional AI consent. Preserve baseline and test retry, owner access and export on isolated Neon. web/lib/schema.ts, web/app/{dashboard,editor}/page.tsx, components/{CareerChat,ProfileEditor,ResumeEditor}.tsx, chat.css, e2e and README. CareerChat({profile}) supports role first or a pasted posting, compact preview, download, comparison, applications and saved versions. Verify empty, mobile, role clarification and failure recovery.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Create a job and validated proposal together. Preserve original evidence and rank whole lines by approved technology matches. Applications shows saved job targets. AI processing is opt-in.
 
 - Use local import by default. Save and approve the preview via version-bound requests. Keep manual and interview entries.
 
@@ -319,3 +325,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26g. Checked supplied PDF locally and synthetic guest import. Ruff and formatting passed, 51 API tests passed and 17 skipped. Web lint, typecheck, build, two unit and 17 browser tests passed.
 - 2026-12-18 — Step 26h. 52 API tests passed, 17 skipped. Both linters, format, contract, types and two unit tests passed. Verified supplied CV locally.
 - 2026-12-18 — Step 26i. 52 API passed, 17 skipped. Both linters, format, types, production build, two unit and 15 browser tests passed.
+- 2026-12-18 — Step 26j. 54 API tests passed and 18 skipped offline, two live Neon document tests passed. Both linters, formatting, contract, types, build, two web unit and 16 browser tests passed. Verified synthetic guest generation, PDF download and second download gate.

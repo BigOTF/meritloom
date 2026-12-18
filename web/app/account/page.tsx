@@ -153,7 +153,7 @@ export default function AccountPage() {
                   </>
                 )}
                 <Link href="/dashboard/" className="action primary">
-                  Open career profile
+                  Open workspace
                 </Link>
                 <Link href="/import/" className="action">
                   Import a resume

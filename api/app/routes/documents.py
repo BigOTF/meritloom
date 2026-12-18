@@ -1,14 +1,67 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import Field
 
 from app.agents.tailoring import tailor
 from app.repositories import documents
+from app.routes import jobs, tailoring
 from app.routes.matching import retrieve
 from app.schemas.document import Create, Document, Edit, Restore, Summary, VersionInfo
 from app.security.session import DB, User
 
 router = APIRouter(prefix="/api/documents")
+
+
+class TailorRequest(jobs.Submission):
+    request_id: UUID
+    profile_id: UUID
+    revision: int = Field(ge=1)
+
+
+@router.post("/generate", status_code=201)
+def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Document:
+    """Save the posting and the validated proposal together, leaving the profile unchanged."""
+    try:
+        previous = documents.get(db, user.id, data.request_id)
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+    else:
+        job = jobs.read_job(previous.job_id, user, db)
+        if (
+            previous.profile_id,
+            previous.revision,
+            job.description,
+            job.title,
+            job.company,
+        ) != (
+            data.profile_id,
+            data.revision,
+            data.description,
+            data.title,
+            data.company,
+        ):
+            raise HTTPException(409, "Request already used")
+        return previous
+    submission = jobs.Submission(
+        description=data.description,
+        title=data.title,
+        company=data.company,
+        provider=data.provider,
+    )
+    job = jobs.create(submission, user, db, request)
+    result = tailoring.compare(
+        job.id, data.revision, data.profile_id, user, db, request, data.provider
+    )
+    key = Create(
+        job_id=job.id,
+        profile_id=data.profile_id,
+        revision=data.revision,
+        request_id=data.request_id,
+    )
+    name = " · ".join(filter(None, [job.title, job.company])) or "Tailored resume"
+    return documents.create(db, user.id, key, name, result, tailored=True)
 
 
 @router.post("", status_code=201)

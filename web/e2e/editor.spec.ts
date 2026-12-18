@@ -51,7 +51,7 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await page.getByText("Accept", { exact: true }).click();
   await expect(page.getByText("Suggestion accepted")).toBeVisible();
   await page.getByLabel("Move skill down").press("Enter");
-  await expect(page.locator(".document h3").first()).toHaveText("employment");
+  await expect(page.locator(".document h3").first()).toHaveText("Experience");
   await page.getByLabel("Undo").click();
   await page.getByLabel("Redo").click();
   await expect(page.getByText(/Saved · v[2-9]/)).toBeVisible();
