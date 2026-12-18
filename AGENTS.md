@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 4.
+- Done — steps 0 through 5.
 - In progress — none.
-- Up next — step 5.
-- Handoff notes — Use Node 24 and static trailing-slash exports. ESLint 9 is deprecated but matches Next plugin peer ranges. Track upgrade compatibility.
+- Up next — step 6.
+- Handoff notes — Pin Ubuntu 24.04 for Chromium. Keep host environments outside the non-root image.
 
 ## Scope
 
@@ -64,7 +64,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
   - Create web/ with npx create-next-app ., update app/layout.tsx, app/page.tsx, app/globals.css, next.config.ts, package files, vitest.config.mts, playwright.config.ts and tests. Page() returns JSX, metadata stores title and description.
   - Test title, static route reload and build without remote fonts. From web/ run npm ci, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Run standard API gates.
-- [ ] 5. Establish Docker packaging, same-origin routing, typed API contract and GitHub Actions. Verify clean image build, API errors, deep links, contract drift detection and CI on a clean checkout.
+- [x] 5. Establish Docker packaging, same-origin routing, typed API contract and GitHub Actions. Verify clean image build, API errors, deep links, contract drift detection and CI on a clean checkout.
+  - Dockerfile, .dockerignore, .github/workflows/ci.yml, api/app/main.py, api/tests/test_static.py, web/lib/api.ts and contract tests, README. mount_web(app: FastAPI, directory: Path) -> None and createClient<paths>() via openapi-fetch. Health shape and OpenAPI contract snapshot.
+  - Check missing assets, nested pages, error JSON and drift. Run standard API and web gates, docker build -t meritloom . and docker run -d -p 8000:8000 meritloom in CI. Verify gh run view --exit-status with the candidate run ID.
 - [ ] 6. Build design primitives, navigation and landing page with both entry paths and account benefits. Verify keyboard and touch interaction, dropdowns, outside click, Escape, focus return, reduced motion, skeletons, errors and responsive screenshots.
 - [ ] 7. Implement registration, login, logout, session revocation and owner dependencies. Verify hashing, expiry, rotation, CSRF, throttling and two-user denial tests.
 - [ ] 8. Integrate Resend verification and recovery, account UI and account deletion. Document domain verification and key setup. Verify token replay prevention, generic responses, mail failure, session invalidation and deletion.
@@ -102,6 +104,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 ## Technical decisions
 
+- Pin Ubuntu 24.04 for Chromium. Keep host environments outside the non-root image.
+
 - Use Node 24 and static trailing-slash exports. ESLint 9 is deprecated but matches Next plugin peer ranges. Track upgrade compatibility.
 
 - Editorial typography and single-view mobile editing preserve document readability.
@@ -126,3 +130,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 2. Development migration, five live database suite checks, seven local tests and Ruff passed. No web yet.
 - 2026-12-18 — Step 3. Verified 320 and 1200px layout sums, keyboard paths and text contrast of at least 5.45 on canvas. Ruff and seven local tests passed. Web pending.
 - 2026-12-18 — Step 4. Clean npm ci, lint, strict types, Vitest, static export, Playwright, Ruff and seven API tests passed.
+- 2026-12-18 — Step 5. Clean CI 50210560230 passed API, web, schema comparison and Docker checks. Local checks passed.
