@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from app.agents.alignment import optimize
+from app.agents.alignment import optimize, rescore
 from app.agents.jobs import analyze
 from app.routes.jobs import Job
 from app.schemas.profile import Contact, Content, Fact
@@ -101,3 +101,18 @@ def test_never_drop_coverage_for_bullet_limit():
     )
     assert report.before == report.after == 100
     assert not report.iterations[0].kept
+
+
+def test_answer_coverage():
+    posting = "Required skills: SQL, React, Python"
+    job = Job(id=uuid4(), description=posting, requirements=analyze(posting))
+    original = Content(
+        contact=Contact(),
+        facts=[Fact(id=uuid4(), section="employment", title="React developer")],
+    )
+    copy = original.model_copy(deep=True)
+    copy.facts[0].details = "Never used SQL."
+    assert rescore(job, original, copy).after == 33
+    copy.facts[0].details = "Built Python reports with SQL."
+    report = rescore(job, original, copy)
+    assert report.before == 33 and report.after == 100 and not report.missing

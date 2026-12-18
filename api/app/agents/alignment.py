@@ -262,8 +262,25 @@ def optimize(
             "Expand supported abbreviations",
         ][step - 1]
         notes.append(Attempt(label=label, score=score(matched), kept=accepted))
-        if not terms or (score(hits) or 0) >= 95:
+        if not terms or (score(hits) or 0) == 100:
             break
+    return best, rescore(job, baseline, best, notes)
+
+
+def rescore(
+    job: Job, baseline: Content, best: Content, notes: list[Attempt] | None = None
+) -> Alignment:
+    groups = keywords(job)
+    terms = [term for values in groups.values() for term in values]
+    source = {f.id: f for f in baseline.facts}
+    initial = coverage(baseline, terms)
+    hits = coverage(best, terms)
+
+    def score(values):
+        return round(100 * len(values) / len(terms)) if terms else None
+
+    if notes is None:
+        notes = [Attempt(label="Your confirmed evidence", score=score(hits), kept=True)]
     gaps = [t for t in terms if t not in hits]
     questions = []
     for f in best.facts:
@@ -271,7 +288,7 @@ def optimize(
             questions.append(
                 f"What other contribution or outcome can you verify for {f.title}?"
             )
-    if gaps and (score(hits) or 0) < 95:
+    if gaps:
         questions.extend(
             f"Where, if anywhere, did you use {term}, and what did you deliver?"
             for term in gaps[:3]
@@ -302,7 +319,7 @@ def optimize(
             changes.append("Added a summary from an approved role.")
         elif f != source[f.id]:
             changes.append(f"Updated {f.section} · {source[f.id].title}")
-    return best, Alignment(
+    return Alignment(
         before=score(initial),
         after=score(hits),
         total=len(terms),

@@ -145,6 +145,10 @@ def save(
 def restore(
     db: Session, owner: UUID, doc: UUID, target: int, mutation: Mutation
 ) -> Document:
+    return save(db, owner, doc, mutation, version_body(db, owner, doc, target))
+
+
+def version_body(db: Session, owner: UUID, doc: UUID, target: int) -> Body:
     payload = db.scalar(
         text("""SELECT v.payload FROM document_versions v JOIN documents d ON d.id=v.document_id
     WHERE d.user_id=:owner AND d.id=:id AND v.version=:v"""),
@@ -152,7 +156,7 @@ def restore(
     )
     if payload is None:
         raise HTTPException(404, "Version not found")
-    return save(db, owner, doc, mutation, Body.model_validate(payload))
+    return Body.model_validate(payload)
 
 
 def remove(db: Session, owner: UUID, doc: UUID, version: int):

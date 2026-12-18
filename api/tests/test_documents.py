@@ -85,3 +85,45 @@ def test_chat_document(live):
     )
     assert c.post(url, json=data).status_code in {404, 409}
     assert c.get("/api/documents").json() == []
+
+
+def test_chat_evidence(live):
+    c, _ = live
+    _, base = seed(c)
+    doc = c.post(
+        "/api/documents/generate",
+        json={
+            "description": "JavaScript and SQL required.",
+            "request_id": str(uuid4()),
+            "profile_id": base["profile_id"],
+            "revision": 1,
+        },
+    ).json()
+    assert doc["alignment"]["after"] == 50
+    url = "/api/documents/" + doc["id"]
+    path = url + "/evidence"
+    data = {
+        "request_id": str(uuid4()),
+        "version": 1,
+        "fact_id": doc["proposal"]["facts"][0]["id"],
+        "term": "SQL",
+        "answer": "Wrote SQL reports for inventory.",
+    }
+    assert c.post(path, json=data | {"answer": "Never used SQL."}).status_code == 422
+    updated = c.post(path, json=data).json()
+    assert updated["alignment"]["after"] == 100
+    assert updated["body"]["content"]["facts"][0]["details"] == data["answer"]
+    assert c.post(path, json=data).json() == updated
+    assert c.post(path, json=data | {"request_id": str(uuid4())}).status_code == 409
+    assert c.get("/api/profile").json()["content"] == doc["baseline"]
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    pdf = c.get(url + "/export/pdf?version=2")
+    assert data["answer"] in PdfReader(BytesIO(pdf.content)).pages[0].extract_text()
+    c.post(
+        "/api/auth/register",
+        json={"email": "other@example.com", "password": "A1!synthetic outsider"},
+    )
+    assert c.post(path, json=data).status_code == 404

@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26n.
+- Done — steps 0 through 26 and revisions 26a through 26o.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -217,7 +217,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Update api/app/agents/alignment.py keywords(job) and optimize(job, baseline, ranked, include_summary), tests/test_alignment.py, README.md and web/components/CareerChat.tsx, app/dashboard/chat.css, e2e/chat.spec.ts. Use grouped terms and per-pass scores, filter hiring notices and test unchanged, missing and improved coverage with narrow layouts.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26o. Resolve job gaps in chat before opening the final editor.
+  - Add api/app/routes/documents.py answer(doc, data, user, db) and app/agents/alignment.py rescore(job, baseline, content) using confirmed per-fact evidence, versioned writes and original job terms. Update web/components/CareerChat.tsx, app/dashboard/chat.css, lib/schema.ts and README. Test gaps, negation, skip, replay, owner isolation and download in tests/test_documents.py, tests/test_alignment.py and web/e2e/chat.spec.ts. Also run uv run pytest --live-neon tests/test_documents.py from api/.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Save confirmed lines in versioned copies only. Recompute all terms after each answer and keep skipped gaps visible.
 
 - Keep all counted terms inspectable and never accept a lower coverage trial. A flat score can still reflect reordered evidence.
 
@@ -354,3 +360,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26l. 61 API passed, 18 skipped offline. Two live document tests, 17 browser tests, two unit tests, contract, types, build and both linters passed. Verified supplied PDF locally against a synthetic job in both export formats.
 - 2026-12-18 — Step 26m. Ruff and 62 API tests passed with 18 integrations skipped. Web lint, types, two unit tests, export build and 17 browser tests passed.
 - 2026-12-18 — Step 26n. 64 API tests passed, 18 integrations skipped. Ruff, web lint and types, production build, two unit and 17 browser tests passed.
+- 2026-12-18 — Step 26o. Ruff, 65 offline tests with 19 integrations skipped, three live Neon document tests including PDF evidence, lint, types, two unit tests, build and 18 browser tests passed.

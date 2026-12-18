@@ -74,6 +74,19 @@ export default function CareerChat({
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [result, show] = useState<S["Generated"]>();
+  const [skipped, skip] = useState<string[]>([]);
+  const [answer, setAnswer] = useState("");
+  const [entry, select] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const evidenceRetry = useRef<{ key: string; id: string } | null>(null);
+  const entries =
+    result?.body.content.facts.filter((f) =>
+      ["employment", "project", "skill", "achievement"].includes(f.section),
+    ) ?? [];
+  const gap = result?.alignment?.missing.find(
+    (term) => !skipped.includes(term),
+  );
   const [addSummary, include] = useState(false);
   const retry = useRef<{ key: string; id: string } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -175,7 +188,61 @@ export default function CareerChat({
       wait(false);
     }
   }
+  function resetAnswer() {
+    setAnswer("");
+    select("");
+    fail("");
+    evidenceRetry.current = null;
+  }
+  async function confirmEvidence() {
+    if (!result || !gap || !entry || !answer.trim() || saving) return;
+    const key = JSON.stringify([result.id, result.version, entry, gap, answer]);
+    if (evidenceRetry.current?.key !== key)
+      evidenceRetry.current = { key, id: crypto.randomUUID() };
+    setSaving(true);
+    fail("");
+    try {
+      const response = await api.POST("/api/documents/{doc}/evidence", {
+        params: { path: { doc: result.id } },
+        body: {
+          request_id: evidenceRetry.current.id,
+          version: result.version,
+          fact_id: entry,
+          answer: answer.trim(),
+          term: gap,
+        },
+      });
+      if (!response.data) {
+        fail(
+          response.response.status === 409
+            ? "This copy changed. Open your saved application to review the latest version."
+            : response.response.status === 422
+              ? "Write a short, factual example including " +
+                gap +
+                " in one line. Choose another entry if this one is full."
+              : "Couldn’t save this answer. Check your session and retry.",
+        );
+        return;
+      }
+      show(response.data);
+      setNotice(
+        "Saved to this copy · " +
+          result.alignment.after +
+          "% → " +
+          response.data.alignment.after +
+          "%",
+      );
+      resetAnswer();
+    } catch {
+      fail("Connection interrupted. Try saving your answer again.");
+    } finally {
+      setSaving(false);
+    }
+  }
   function clear() {
+    resetAnswer();
+    skip([]);
+    setNotice("");
     show(undefined);
     include(false);
     write("");
@@ -201,7 +268,7 @@ export default function CareerChat({
             </a>
           </div>
           {(role || result) && (
-            <button disabled={busy} onClick={clear}>
+            <button disabled={busy || saving} onClick={clear}>
               <RotateCcw size={16} /> Start over
             </button>
           )}
@@ -249,29 +316,121 @@ export default function CareerChat({
               className="editor chatResult"
             >
               <h1>{result.name}</h1>
-              <p role="status">
-                {JSON.stringify(result.body.content.facts) ===
-                JSON.stringify(result.baseline.facts)
-                  ? "I found no supported changes for this posting. Your original wording is intact."
-                  : "Your tailored copy is ready. Review the changes or download it below."}
-              </p>
+              {notice && <p role="status">{notice}</p>}
               {result.alignment && <Coverage report={result.alignment} />}
-              <ResumeEditor initial={result} compact />
-              {result.alignment && (
-                <div className="alignment">
-                  <Rescore report={result.alignment} />
-                  {result.alignment.questions.length > 0 && (
-                    <>
-                      <h3>Can you fill these gaps?</h3>
-                      <ol>
-                        {result.alignment.questions.map((q) => (
-                          <li key={q}>{q}</li>
-                        ))}
-                      </ol>
-                      <a href="#resume">Review my resume and add evidence</a>
-                    </>
+              {gap && entries.length > 0 ? (
+                <motion.section
+                  key={gap}
+                  className="gapChat"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="gapPrompt" aria-live="polite">
+                    <Sparkles size={20} />
+                    <div>
+                      <small>Check your experience</small>
+                      <h2>Where have you used {gap}?</h2>
+                      <p>
+                        I couldn’t find this term in your draft. What did you do
+                        with it, and what was the result? Mention any other
+                        relevant skills in the same answer.
+                      </p>
+                    </div>
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void confirmEvidence();
+                    }}
+                  >
+                    <fieldset disabled={saving}>
+                      <label>
+                        Where should this go?
+                        <select
+                          value={entry}
+                          required
+                          onChange={(e) => select(e.target.value)}
+                        >
+                          <option value="">
+                            Choose a role, project, achievement or skill
+                          </option>
+                          {entries.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {[f.title, f.organization, f.start]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Your resume line
+                        <textarea
+                          rows={3}
+                          required
+                          maxLength={450}
+                          value={answer}
+                          onChange={(e) =>
+                            setAnswer(e.target.value.replace(/[\r\n]+/g, " "))
+                          }
+                          placeholder={"Describe your work using " + gap + "…"}
+                        />
+                      </label>
+                      <p>
+                        Confirm only what’s true. This line goes into your
+                        tailored copy exactly as written. Your saved profile
+                        stays unchanged.
+                      </p>
+                      <div className="gapActions">
+                        <button
+                          className="primary action"
+                          type="submit"
+                          disabled={!entry || !answer.trim()}
+                        >
+                          {saving ? "Saving…" : "Confirm & rescore"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            skip([...skipped, gap]);
+                            resetAnswer();
+                            setNotice("");
+                          }}
+                        >
+                          Skip this question
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            skip(result.alignment.missing);
+                            resetAnswer();
+                            setNotice("");
+                          }}
+                        >
+                          Review draft now
+                        </button>
+                      </div>
+                    </fieldset>
+                  </form>
+                </motion.section>
+              ) : (
+                <>
+                  {result.alignment && (
+                    <p role="status">
+                      {result.alignment.after === 100
+                        ? "All counted terms are covered. Review the wording before downloading."
+                        : gap
+                          ? "Add a role, project, achievement or skill in your profile to provide more evidence."
+                          : "Review your draft below. Any remaining gaps are shown above."}
+                    </p>
                   )}
-                </div>
+                  <ResumeEditor initial={result} compact />
+                  {result.alignment && (
+                    <div className="alignment">
+                      <Rescore report={result.alignment} />
+                    </div>
+                  )}
+                </>
               )}
             </motion.div>
           ) : (

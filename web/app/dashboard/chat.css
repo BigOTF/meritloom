@@ -432,3 +432,71 @@
     min-width: 135px;
   }
 }
+.gapChat {
+  margin: 22px 0;
+}
+.gapPrompt {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 8px 22px 22px;
+  background: #e7f5ef;
+  color: #075b49;
+}
+.gapPrompt svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.gapPrompt small {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.chatDesk .gapPrompt h2 {
+  font-size: 22px;
+  margin: 6px 0;
+}
+.gapChat fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  background: white;
+  border: 1px solid #c5dbd2;
+  border-radius: 20px;
+  padding: clamp(14px, 3vw, 24px);
+  box-shadow: 0 12px 36px #143b300d;
+}
+.gapChat label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  min-width: 0;
+}
+.gapChat select,
+.gapChat textarea {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.6;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #a3c4ba;
+  padding: 12px;
+  background: #fafcfb;
+  border-radius: 12px;
+}
+.gapChat p {
+  font-size: 14px;
+}
+.gapActions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gapActions button {
+  font-weight: 700;
+  font-size: 14px;
+}
+.gapActions button:disabled {
+  opacity: 0.55;
+}

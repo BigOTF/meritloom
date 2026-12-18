@@ -3,12 +3,20 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
 
-from app.agents.alignment import Alignment, optimize
+from app.agents.alignment import Alignment, optimize, rescore
 from app.agents.tailoring import tailor
 from app.repositories import documents
 from app.routes import jobs, tailoring
 from app.routes.matching import retrieve
-from app.schemas.document import Create, Document, Edit, Restore, Summary, VersionInfo
+from app.schemas.document import (
+    Create,
+    Document,
+    Edit,
+    Mutation,
+    Restore,
+    Summary,
+    VersionInfo,
+)
 from app.security.session import DB, User
 
 router = APIRouter(prefix="/api/documents")
@@ -77,6 +85,36 @@ def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Gener
     )
     doc = documents.create(db, user.id, key, name, result, tailored=True)
     return Generated(**doc.model_dump(), alignment=report)
+
+
+class Evidence(Mutation):
+    fact_id: UUID
+    term: str = Field(min_length=1, max_length=300)
+    answer: str = Field(min_length=8, max_length=450, pattern=r"^[^\r\n]+$")
+
+
+@router.post("/{doc}/evidence")
+def answer(doc: UUID, data: Evidence, user: User, db: DB) -> Generated:
+    current = documents.get(db, user.id, doc)
+    job = jobs.read_job(current.job_id, user, db)
+    body = documents.version_body(db, user.id, doc, data.version)
+    before = rescore(job, current.baseline, body.content)
+    fact = next((f for f in body.content.facts if f.id == data.fact_id), None)
+    if (
+        not fact
+        or fact.section not in {"employment", "project", "skill", "achievement"}
+        or data.term not in before.missing
+    ):
+        raise HTTPException(422, "Choose an existing entry and an open gap.")
+    details = "\n".join(filter(None, [fact.details, data.answer]))
+    if len(details) > 3000 or len(data.answer.split()) < 3:
+        raise HTTPException(422, "Use one short example.")
+    fact.details = details
+    report = rescore(job, current.baseline, body.content)
+    if data.term not in report.strong:
+        raise HTTPException(422, "Include a confirmed example with the requested term.")
+    saved = documents.save(db, user.id, doc, data, body)
+    return Generated(**saved.model_dump(), alignment=report)
 
 
 @router.post("", status_code=201)

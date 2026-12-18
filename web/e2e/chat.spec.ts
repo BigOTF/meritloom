@@ -83,3 +83,80 @@ test("role, posting, retry, tailored preview and original", async ({
   await page.getByText("Start over").click();
   await expect(box).toHaveValue("");
 });
+
+test("resolve evidence before download and keep skipped gaps visible", async ({
+  page,
+}) => {
+  const fact = {
+    id: "role",
+    section: "employment",
+    title: "Developer",
+    source: "resume",
+    details: "Built React pages.",
+  };
+  const content = { contact: { name: "Example" }, facts: [fact] };
+  const example = "Built SQL reports for finance.";
+  const doc = (saved: boolean) => ({
+    id: "d",
+    version: saved ? 2 : 1,
+    name: "Developer",
+    job_id: "j",
+    baseline: content,
+    proposal: content,
+    body: {
+      content: saved
+        ? {
+            ...content,
+            facts: [{ ...fact, details: fact.details + "\n" + example }],
+          }
+        : content,
+      template: "classic",
+      rejected: [],
+    },
+    alignment: {
+      before: 33,
+      after: saved ? 67 : 33,
+      total: 3,
+      hits: saved ? 2 : 1,
+      strong: saved ? ["React", "SQL"] : ["React"],
+      missing: saved ? ["Rust"] : ["SQL", "Rust"],
+      groups: { Technology: ["React", "SQL", "Rust"] },
+      priorities: [],
+      changes: ["Edited Developer"],
+      iterations: [],
+      questions: [],
+    },
+  });
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({ json: { id: "p", version: 1, approved_version: 1, content } }),
+  );
+  await page.route("**/api/documents/generate", (r) =>
+    r.fulfill({ json: doc(false) }),
+  );
+  await page.route("**/api/documents/d/evidence", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      term: "SQL",
+      fact_id: "role",
+      version: 1,
+      answer: example,
+    });
+    return r.fulfill({ json: doc(true) });
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/dashboard/");
+  const box = page.getByLabel("Message Meritloom");
+  await box.fill("Required skills: React, SQL, Rust");
+  await box.press("Enter");
+  await expect(page.getByText("Where have you used SQL?")).toBeVisible();
+  await expect(page.getByText("Download PDF")).toHaveCount(0);
+  await page.getByRole("combobox").selectOption("role");
+  await page.getByLabel("Your resume line").fill(example);
+  await page.getByText("Confirm & rescore").click();
+  await expect(page.getByText("Where have you used Rust?")).toBeVisible();
+  await expect(page.getByText(/33% → 67%/)).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
+  await page.getByText("Skip this question").click();
+  await expect(page.locator(".document")).toContainText(example);
+  await expect(page.getByText("2 matched · 1 missing")).toBeVisible();
+  await expect(page.getByText("Download PDF")).toBeEnabled();
+});
