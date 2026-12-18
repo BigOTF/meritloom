@@ -22,13 +22,21 @@ import { Brand } from "../../components/Landing";
 
 async function ensureWorkspace() {
   const r = await api.POST("/api/auth/guest");
-  if (!r.response.ok) throw Error();
+  if (!r.data) throw Error();
+  return r.data.id;
 }
 type Content = components["schemas"]["Content"];
 type Profile = components["schemas"]["Profile"];
 export default function ImportPage() {
   const router = useRouter();
   const [text, setText] = useState("");
+  const checkpoint = useRef<{
+    owner: string;
+    text: string;
+    local: boolean;
+    pages: Content[];
+    total: number;
+  } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [paste, mode] = useState(false);
   const [fileName, name] = useState("");
@@ -72,6 +80,7 @@ export default function ImportPage() {
         );
         return;
       }
+      checkpoint.current = null;
       setText((await r.json()).text);
       name(file.name);
       expand(false);
@@ -87,46 +96,92 @@ export default function ImportPage() {
     wait(true);
     fail("");
     try {
-      await ensureWorkspace();
+      const owner = await ensureWorkspace();
       const existing = await api.GET("/api/profile");
       if (!existing.response.ok) {
         fail("Please refresh to reconnect.");
         return;
       }
-      const r = await api.POST("/api/extract", {
-        body: { text, provider: local ? null : "auto" },
-      });
-      if (!r.data) {
-        const code = r.response.status;
-        fail(
-          code === 429
-            ? "Daily AI limit reached. You can still import without AI."
-            : code === 503
-              ? "AI analysis is unavailable. Try importing without AI."
-              : code === 422
-                ? local
-                  ? "Add section headings like Skills or Education, or enter details manually."
-                  : "Check for readable career entries. For a very long resume, import one section at a time."
-                : "Couldn’t analyze this resume. Your text is still here.",
-        );
-        return;
+      let progress = checkpoint.current;
+      if (
+        !progress ||
+        progress.owner !== owner ||
+        progress.text !== text ||
+        progress.local !== local
+      ) {
+        progress = { owner, text, local, pages: [], total: 1 };
+        checkpoint.current = progress;
       }
+      while (progress.pages.length < progress.total) {
+        const batch = progress.pages.length;
+        status(
+          batch === 0
+            ? "Organizing your experience…"
+            : "Analyzing part " + (batch + 1) + " of " + progress.total + "…",
+        );
+        const r = await api.POST("/api/extract", {
+          body: { text, provider: local ? null : "auto", batch },
+        });
+        if (!r.data) {
+          const code = r.response.status;
+          if (code === 429)
+            fail("Daily AI limit reached. You can still import without AI.");
+          else if (code === 503)
+            fail("Analysis is unavailable. Retry or import without AI.");
+          else if (code === 422)
+            fail(
+              local
+                ? "Add section headings like Skills or Education, or enter details manually."
+                : "Check for readable career entries. For a very long resume, import one section at a time.",
+            );
+          else if (code === 401 || code === 403)
+            fail(
+              "Session interrupted. Allow cookies for this site and try again.",
+            );
+          else
+            fail(
+              "Analysis interrupted (HTTP " +
+                code +
+                "). Retry to continue from part " +
+                (batch + 1) +
+                ", or import without AI.",
+            );
+          return;
+        }
+        const total = "total_batches" in r.data ? r.data.total_batches : 1;
+        if (
+          !Number.isInteger(total) ||
+          total < 1 ||
+          total > 16 ||
+          (batch > 0 && progress.total !== total)
+        ) {
+          checkpoint.current = null;
+          fail("The analysis changed. Please retry.");
+          return;
+        }
+        progress.total = total;
+        progress.pages.push(r.data);
+      }
+      const facts = progress.pages.flatMap((page) => page.facts);
       const old = existing.data?.content;
-      const contact = { ...r.data.contact };
+      const contact = { ...progress.pages[0].contact };
       for (const k of ["name", "phone", "location", "email"] as const) {
         const v = old?.contact[k];
         if (v) contact[k] = v;
       }
-      if ((old?.facts.length ?? 0) + r.data.facts.length > 150) {
+      if ((old?.facts.length ?? 0) + facts.length > 150) {
         fail("This would exceed 150 profile entries. Import fewer sections.");
         return;
       }
+      checkpoint.current = null;
       show({
         profile: existing.data ?? null,
-        proposal: { contact, facts: [...(old?.facts ?? []), ...r.data.facts] },
+        proposal: { contact, facts: [...(old?.facts ?? []), ...facts] },
       });
     } catch {
-      fail("Import unavailable. Try again.");
+      fail(
+        "Connection interrupted. Retry to continue, or import without AI. Your text is still here.",
+      );
     } finally {
       wait(false);
     }
@@ -141,6 +196,7 @@ export default function ImportPage() {
     );
   const invalid = text.length > 32000;
   const clear = () => {
+    checkpoint.current = null;
     name("");
     setText("");
     expand(false);
@@ -258,7 +314,11 @@ export default function ImportPage() {
               <textarea
                 value={text}
                 rows={paste ? 7 : 4}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  checkpoint.current = null;
+                  fail("");
+                  setText(e.target.value);
+                }}
                 placeholder="Paste your resume here, including your experience, education and skills…"
               />
               <span>{text.length.toLocaleString()} / 32,000</span>
@@ -296,6 +356,7 @@ export default function ImportPage() {
               <button
                 className="quiet"
                 onClick={() => {
+                  checkpoint.current = null;
                   keepLocal(!local);
                   fail("");
                 }}

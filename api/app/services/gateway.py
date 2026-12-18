@@ -43,8 +43,24 @@ def redact(data: str) -> str:
     return re.sub(r"(?i)https?://\S+", "[link]", data)
 
 
+def completion_budget(task: str, data: str) -> int:
+    # Reserve room for JSON structure and reasoning, then budget each line label.
+    if task == "extract":
+        return min(1536, 768 + 40 * len(data.splitlines()))
+    return OUTPUT_LIMIT
+
+
+class Truncated(ValueError):
+    pass
+
+
 def request(
-    provider: str, key: SecretStr, system: SystemMessage, user: HumanMessage
+    provider: str,
+    key: SecretStr,
+    system: SystemMessage,
+    user: HumanMessage,
+    *,
+    output_limit: int = OUTPUT_LIMIT,
 ) -> tuple[str, int | None]:
     model = MODELS[provider]
     if provider == "groq":
@@ -52,7 +68,7 @@ def request(
         headers = {"Authorization": "Bearer " + key.get_secret_value()}
         body = {
             "model": model,
-            "max_completion_tokens": OUTPUT_LIMIT,
+            "max_completion_tokens": output_limit,
             "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [
@@ -68,7 +84,7 @@ def request(
             "contents": [{"role": "user", "parts": [{"text": user.content}]}],
             "generationConfig": {
                 "temperature": 0,
-                "maxOutputTokens": OUTPUT_LIMIT,
+                "maxOutputTokens": output_limit,
                 "responseMimeType": "application/json",
             },
         }
@@ -76,9 +92,13 @@ def request(
     response.raise_for_status()
     value = response.json()
     if provider == "groq":
+        if value["choices"][0].get("finish_reason") == "length":
+            raise Truncated(value.get("usage", {}).get("total_tokens"))
         return value["choices"][0]["message"]["content"], value.get("usage", {}).get(
             "total_tokens"
         )
+    if value["candidates"][0].get("finishReason") == "MAX_TOKENS":
+        raise Truncated(value.get("usageMetadata", {}).get("totalTokenCount"))
     return value["candidates"][0]["content"]["parts"][0]["text"], value.get(
         "usageMetadata", {}
     ).get("totalTokenCount")
@@ -123,7 +143,13 @@ class Gateway:
                 tokens = None
                 retry = True
                 try:
-                    content, total = request(provider, key, system, user)
+                    content, total = request(
+                        provider,
+                        key,
+                        system,
+                        user,
+                        output_limit=completion_budget(task, data),
+                    )
                     if type(total) is int and 0 <= total < 2**31:
                         tokens = total
                     result = schema.model_validate_json(
@@ -131,6 +157,12 @@ class Gateway:
                     )
                     status = "ok"
                     return result
+                except Truncated as exc:
+                    status = "output_limit"
+                    total = exc.args[0]
+                    if type(total) is int and 0 <= total < 2**31:
+                        tokens = total
+                    retry = False
                 except httpx.HTTPStatusError as error:
                     code = error.response.status_code
                     status = "rate_limited" if code == 429 else "provider_error"

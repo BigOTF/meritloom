@@ -127,3 +127,40 @@ def test_concurrent_quota(request):
     finally:
         with engine.begin() as conn:
             conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+
+
+def test_extraction_budget_and_truncation(gateway, monkeypatch):
+    assert ai.completion_budget("extract", "0: skill") == 808
+    assert ai.completion_budget("extract", "x\n" * 20) == 1536
+    post = Mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={
+                    "choices": [{"finish_reason": "length"}],
+                    "usage": {"total_tokens": 810},
+                },
+                request=httpx.Request("POST", "https://example.com"),
+            ),
+            httpx.Response(
+                200,
+                json={
+                    "candidates": [
+                        {"content": {"parts": [{"text": '{"skill":"Python"}'}]}}
+                    ]
+                },
+                request=httpx.Request("POST", "https://example.com"),
+            ),
+        ]
+    )
+    monkeypatch.setattr(httpx, "post", post)
+    result = gateway.generate(
+        uuid4(), "extract", "0: Python", ("groq", "gemini"), ai.SmokeReply
+    )
+    assert result.skill == "Python"
+    assert post.call_args_list[0].kwargs["json"]["max_completion_tokens"] == 808
+    assert (
+        post.call_args_list[1].kwargs["json"]["generationConfig"]["maxOutputTokens"]
+        == 808
+    )
+    assert gateway.meter.finish.call_args_list[0].args[1::2] == ("output_limit", 810)

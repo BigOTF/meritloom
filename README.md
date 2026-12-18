@@ -94,7 +94,7 @@ Create a free-tier key in [Groq Console](https://console.groq.com/keys) and [Goo
 
 From api/ run `uv run python -m app.services.gateway` for synthetic checks. The command sends only a fixed Python skill example with instructions and an output schema. It exits unsuccessfully if either key is missing or the response fails validation. Run `uv run pytest --live-neon` for the isolated database concurrency test.
 
-The gateway accepts an ordered list of permitted providers. Each attempt consumes one of 20 requests per user per UTC day, including retries. Input is capped at 6,000 UTF-8 bytes including system instructions and schema. Output is capped at 1,024 tokens. Network and malformed responses allow one retry per provider. PostgreSQL events record model, prompt version, status, duration and reported token total. Never pass full contact records. Pattern redaction alone cannot remove all personal details.
+The gateway accepts an ordered list of permitted providers. Each attempt consumes one of 20 requests per user per UTC day, including retries. Input is capped at 6,000 UTF-8 bytes including system instructions and schema. Extraction reserves 768 output tokens plus 40 per numbered line, capped at 1,536. Other tasks allow 1,024. A reported output cutoff triggers fallback to the next permitted provider. Network and malformed responses allow one retry per provider. PostgreSQL events record model, prompt version, status, duration and reported token total. Never pass full contact records. Pattern redaction alone cannot remove all personal details.
 
 ## Document ingestion
 
@@ -102,7 +102,7 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 
 ## Review an import
 
-On /import/ drop a file, browse or paste text. Preview the text and remove private details before analysis. The AI action permits Groq and Google Gemini in that order. Each batch of up to 20 lines uses the existing daily budget. Choose import without AI for local section detection based on standard headings. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
+On /import/ drop a file, browse or paste text. Preview the text and remove private details before analysis. The AI action permits Groq and Google Gemini in that order. Each request sends the reviewed text to the API, which sends only the current batch of up to 20 lines to the model. Each attempt counts toward the daily budget. If interrupted, choose Analyze and review again in the same tab. Editing the text, changing accounts or modes, or refreshing resets progress. We preserve the source wording and avoid summarization. Choose import without AI for local section detection based on standard headings. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
 
 In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.
 

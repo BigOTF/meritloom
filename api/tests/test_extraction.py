@@ -57,3 +57,26 @@ def test_local_sections_and_consent():
         "Ada Example\nSkills: Python\nEducation\nBSc Physics", local_labels
     )
     assert [f.section for f in result.facts] == ["skill", "education"]
+
+
+def test_page_offsets_and_empty_batch():
+    import pytest
+
+    from app.agents.extraction import extract_page
+
+    source = "Synthetic Applicant\n" + "\n".join(f"Entry {i}" for i in range(41))
+    seen = []
+
+    def classify(payload):
+        seen.append(payload)
+        return Labels(
+            items=[] if "Entry 20" in payload else [Label(line=0, section="skill")]
+        )
+
+    assert not extract_page(source, classify, 1).facts
+    result = extract_page(source, classify, 2)
+    assert result.total_batches == 3 and result.facts[0].evidence == "Entry 40"
+    assert len(seen) == 2 and seen[-1] == "0: Entry 40"
+    with pytest.raises(ValueError):
+        extract_page(source, classify, 3)
+    assert len(seen) == 2

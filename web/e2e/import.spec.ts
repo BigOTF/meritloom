@@ -73,7 +73,9 @@ test("browse, preview and recover without sending to AI", async ({
   await page.getByText("Preview and edit text").click();
   await expect(page.getByLabel("Resume text")).toHaveValue("Skills: Python");
   await page.getByRole("button", { name: "Analyze and review" }).click();
-  await expect(page.locator("main").getByRole("alert")).toContainText("unavailable");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "unavailable",
+  );
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.screenshot({
     path: info.outputPath("import-mobile.png"),
@@ -82,4 +84,46 @@ test("browse, preview and recover without sending to AI", async ({
   await page.getByText("Prefer to import without AI?").click();
   await page.getByRole("button", { name: "Import without AI" }).click();
   await expect(page.getByText("Review your profile")).toBeVisible();
+});
+test("resume interrupted analysis without repeating completed batches", async ({
+  page,
+}) => {
+  const calls: number[] = [];
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({ body: "null", contentType: "application/json" }),
+  );
+  await page.route("**/api/auth/guest", (r) =>
+    r.fulfill({ json: { id: "test", guest: true } }),
+  );
+  await page.route("**/api/extract", (r) => {
+    const { batch } = r.request().postDataJSON();
+    calls.push(batch);
+    if (calls.length === 2) return r.fulfill({ status: 504, body: "Timeout" });
+    const title = ["Python", "SQL"][batch];
+    return r.fulfill({
+      json: {
+        total_batches: 2,
+        contact: { name: "Sample" },
+        facts: [
+          {
+            id: String(batch),
+            section: "skill",
+            title,
+            source: "resume",
+            evidence: title,
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/import/");
+  await page.getByText("Paste text").click();
+  await page.getByLabel("Resume text").fill("Python and SQL");
+  const submit = page.getByRole("button", { name: "Analyze and review" });
+  await submit.click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("part 2");
+  await submit.click();
+  await page.getByRole("button", { name: /Skills/ }).click();
+  await expect(page.getByLabel("Title or name")).toHaveCount(2);
+  expect(calls).toEqual([0, 1, 1]);
 });

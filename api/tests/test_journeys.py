@@ -43,6 +43,12 @@ def test_journey(live, monkeypatch, caplog, entry):
             headers={"Content-Type": "text/plain"},
         )
         body = c.post("/api/extract", json={**pasted.json(), "provider": "groq"}).json()
+        assert "total_batches" not in body
+        long_text = "Sample Applicant\n" + "\n".join(f"Project {i}" for i in range(45))
+        page = c.post(
+            "/api/extract", json={"text": long_text, "provider": "auto", "batch": 2}
+        ).json()
+        assert page["total_batches"] == 3 and page["facts"][0]["title"] == "Project 40"
     else:
         state = c.get("/api/interview").json()
         while state["question"]:

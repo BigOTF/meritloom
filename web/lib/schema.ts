@@ -674,6 +674,14 @@ export interface components {
             request_id: string;
             body: components["schemas"]["Body"];
         };
+        /** Extraction */
+        Extraction: {
+            contact: components["schemas"]["Contact"];
+            /** Facts */
+            facts: components["schemas"]["Fact"][];
+            /** Total Batches */
+            total_batches: number;
+        };
         /** Fact */
         Fact: {
             /**
@@ -729,6 +737,8 @@ export interface components {
         Input: {
             /** Text */
             text: string;
+            /** Batch */
+            batch?: number | null;
             /** Provider */
             provider?: ("groq" | "gemini" | "auto") | null;
         };
@@ -1735,7 +1745,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Content"];
+                    "application/json": components["schemas"]["Extraction"] | components["schemas"]["Content"];
                 };
             };
             /** @description Validation Error */

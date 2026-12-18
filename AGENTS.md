@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26c.
+- Done — steps 0 through 26 and revisions 26a through 26d.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -157,6 +157,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Edit api/app/{agents/extraction,services/gateway,routes/extraction,routes/jobs,routes/interview,routes/tailoring}.py and tests. batches(lines) yields bounded lists, extract(text,classify) reassembles validated labels with source offsets. Auto mode permits configured Groq and Gemini only when disclosed. Keep individual API restrictions and local paths.
   - Update web/app/{import,interview,jobs}, schema, e2e and README. ImportPage() handles drop, browse, paste and review with busy and error states. Interview() uses a centered chat, inline topic progress and bottom composer. Check keyboard, retry, large input, overlapping indexes, upload replacement, provider failure, consent and mobile overflow.
   - From api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_journeys.py and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e.
+- [x] 26d. Keep long imports within request timeouts and allocate completion tokens per batch without summarizing evidence.
+  - Edit api/app/{agents/extraction,routes/extraction,services/gateway}.py, tests/test_{extraction,gateway,journeys}.py, web/app/import/page.tsx, next.config.ts, web/lib/schema.ts, web/e2e/import.spec.ts and README. extract_page(text,classify,batch) returns content plus batch count. Preserve single-call compatibility. Cache completed pages in component memory only for the same session owner, text and mode.
+  - Test invalid offsets, empty intermediate pages, output allocation, truncation, retry and no duplicate facts. From api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_journeys.py and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify a synthetic multi-batch import on localhost.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
   - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator email identifier. No migration credentials at runtime.
   - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
@@ -174,6 +177,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Preserve exact source lines. Budget extraction output by line count and keep completed batches in tab memory only to limit repeat model calls.
 
 - Use disclosed automatic routing for AI actions, keep local heading extraction available and validate line references within each batch.
 
@@ -277,3 +282,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26a. Migration 0010 applied. Ruff, 59 live-inclusive API tests, ESLint, typecheck, two Vitest tests, build and 12 browser tests passed. Edge confirmed the guest interview and a PDF followed by a blocked Word export and signup. Mail checks removed by request.
 - 2026-12-18 — Step 26b. Ruff, 44 offline tests, ESLint, types, Vitest, build and 13 browser checks passed. Edge verified guest replies, skip and reload on localhost:3000. Reviewed desktop and mobile screenshots.
 - 2026-12-18 — Step 26c. Ruff, 46 offline tests, two live Neon journeys, lint, types, Vitest, build and 14 browser checks passed. Verified a guest import and a 7,024-byte synthetic AI probe with 31 grounded entries. Reviewed both layouts.
+- 2026-12-18 — Step 26d. Both linters, formatting, contract, typecheck and build passed. API 48 passed and 17 skipped offline, two live journeys passed. Two web unit and 15 browser tests passed including interrupted retry. A synthetic three-batch import reached review with live AI.

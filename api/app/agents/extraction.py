@@ -30,6 +30,7 @@ class Labels(BaseModel):
 class State(TypedDict, total=False):
     lines: list[str]
     labels: list[Label]
+    total_batches: int
     facts: list[Fact]
 
 
@@ -83,7 +84,18 @@ def local_labels(payload: str) -> Labels:
     return Labels(items=items)
 
 
+class Extraction(Content):
+    total_batches: int = Field(ge=1, le=16)
+
+
 def extract(text: str, classify: Callable[[str], Labels]) -> Content:
+    page = extract_page(text, classify, None)
+    return Content(contact=page.contact, facts=page.facts)
+
+
+def extract_page(
+    text: str, classify: Callable[[str], Labels], batch: int | None
+) -> Extraction:
     lines = [s.strip() for s in text.splitlines() if s.strip()]
     email = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
     phone = re.search(r"(?<!\w)\+?\d[\d ().-]{8,}\d(?!\w)", text)
@@ -130,13 +142,18 @@ def extract(text: str, classify: Callable[[str], Labels]) -> Content:
             groups = list(batches(state["lines"]))
             if len(groups) > 16:
                 raise ValueError("Too many batches")
-        for group in groups:
+        if batch is not None and not 0 <= batch < len(groups):
+            raise ValueError("Invalid batch")
+        for index, group in enumerate(groups):
+            if batch is not None and index != batch:
+                offset += len(group)
+                continue
             payload = "\n".join(f"{i}: {line}" for i, line in enumerate(group))
             for item in classify(payload).items:
                 if 0 <= item.line < len(group):
                     labels.append(item.model_copy(update={"line": item.line + offset}))
             offset += len(group)
-        return {"labels": labels}
+        return {"labels": labels, "total_batches": len(groups)}
 
     def verify(state: State):
         seen = set()
@@ -168,4 +185,8 @@ def extract(text: str, classify: Callable[[str], Labels]) -> Content:
     graph.add_edge("verify", END)
     with tracing_context(enabled=False):
         result = graph.compile().invoke({"lines": safe}) if safe else {"facts": []}
-    return Content(contact=contact, facts=result["facts"])
+    return Extraction(
+        contact=contact,
+        facts=result["facts"],
+        total_batches=result.get("total_batches", 1),
+    )

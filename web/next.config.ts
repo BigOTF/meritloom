@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   ...(process.env.NODE_ENV === "development"
     ? {
         devIndicators: false,
+        experimental: { proxyTimeout: 120_000 },
         async rewrites() {
           return [
             {
