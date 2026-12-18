@@ -80,3 +80,11 @@ A signed-in user can maintain one profile. Each manual fact has a stable ID and 
 From `api/` run `uv run python -m evaluation.runner` for the fixture self-check. Seven synthetic cases with 11 labeled claims passed. This measures fixture consistency only. No model has been benchmarked.
 
 To compare synthetic outputs, run `uv run python -m evaluation.runner predictions.json`. Supply a JSON object mapping every case ID in [the dataset](api/evaluation/cases.json) to a list of field, value and evidence objects. Use synthetic data only. Precision divides exact matches by unique predictions. Recall divides matches by gold claims. Undefined ratios appear as null. Any missing, duplicate or unexpected triple fails the run. Alternative wording needs human review.
+
+## Model gateway setup
+
+Create a free-tier key in [Groq Console](https://console.groq.com/keys) and [Google AI Studio](https://aistudio.google.com/apikey). Use projects without paid billing. Set MERITLOOM_GROQ_API_KEY and MERITLOOM_GEMINI_API_KEY in the ignored api/.env file. Keep secrets out of web builds, logs, screenshots and Git. Check [Groq limits](https://console.groq.com/docs/rate-limits) and [Gemini pricing and data use](https://ai.google.dev/gemini-api/docs/pricing) before using a provider with personal data.
+
+From api/ run `uv run python -m app.services.gateway` for synthetic checks. The command sends only a fixed Python skill example with instructions and an output schema. It exits unsuccessfully if either key is missing or the response fails validation. Run `uv run pytest --live-neon` for the isolated database concurrency test.
+
+The gateway accepts an ordered list of permitted providers. Each attempt consumes one of 20 requests per user per UTC day, including retries. Input is capped at 6,000 UTF-8 bytes including system instructions and schema. Output is capped at 1,024 tokens. Network and malformed responses allow one retry per provider. PostgreSQL events record model, prompt version, status, duration and reported token total. Never pass full contact records. Pattern redaction alone cannot remove all personal details.

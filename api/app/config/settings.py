@@ -9,6 +9,8 @@ class Settings(BaseSettings):
         env_prefix="MERITLOOM_", env_file=".env", hide_input_in_errors=True
     )
     environment: Literal["development", "test", "production"] = "development"
+    groq_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
     resend_key: SecretStr | None = None
     sender: str | None = None
     origin: str = "http://localhost:8000"
