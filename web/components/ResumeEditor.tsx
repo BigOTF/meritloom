@@ -13,6 +13,39 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
   const sections = Array.from(new Set(facts.map((f) => f.section)));
   const displayed = original ? doc.baseline : body.content;
   const locked = d.busy || d.dirty || !!d.issue;
+  const [exportError, setExportError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  async function download(kind: "pdf" | "docx") {
+    setDownloading(true);
+    setExportError("");
+    try {
+      const r = await fetch(
+        "/api/documents/" +
+          doc.id +
+          "/export/" +
+          kind +
+          "?version=" +
+          doc.version,
+      );
+      if (!r.ok) {
+        setExportError(
+          r.status === 422
+            ? "Check the document length or try the other format."
+            : "Refresh the saved version and retry.",
+        );
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = "resume-v" + doc.version + "." + kind;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } catch {
+      setExportError("Connection lost. Please retry.");
+    } finally {
+      setDownloading(false);
+    }
+  }
   function patch(id: string, fields: Partial<S["Fact"]>, reject = false) {
     edit({
       ...body,
@@ -40,6 +73,32 @@ export default function ResumeEditor({ initial }: { initial: S["Document"] }) {
   }
   return (
     <>
+      <div className="rowTools">
+        <select
+          aria-label="Resume template"
+          value={body.template}
+          onChange={(e) =>
+            edit({
+              ...body,
+              template: e.target.value === "classic" ? "classic" : "modern",
+            })
+          }
+        >
+          <option value="classic">Classic</option>
+          <option value="modern">Modern</option>
+        </select>
+        {(["pdf", "docx"] as const).map((kind) => (
+          <button
+            key={kind}
+            disabled={locked || downloading || original}
+            className="primary"
+            onClick={() => download(kind)}
+          >
+            Download {kind.toUpperCase()}
+          </button>
+        ))}
+        {exportError && <p role="alert">{exportError}</p>}
+      </div>
       <div className="rowTools">
         <button
           disabled={locked}

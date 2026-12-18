@@ -33,6 +33,14 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
     return route.fulfill({ json: doc });
   });
   await page.goto("/editor/#doc");
+  await page.route("**/export/pdf?*", (r) =>
+    r.fulfill({ body: "%PDF", contentType: "application/pdf" }),
+  );
+  const download = page.waitForEvent("download");
+  await page.getByText("Download PDF").click();
+  expect((await download).suggestedFilename()).toBe("resume-v1.pdf");
+  await page.getByLabel("Resume template").selectOption("modern");
+  await expect(page.locator(".document")).toHaveClass(/modern/);
   await page.getByText("Reject", { exact: true }).click();
   await page.getByText("Revisit suggestion").click();
   await page.getByText("Accept", { exact: true }).click();

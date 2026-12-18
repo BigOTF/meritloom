@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 22.
+- Done — steps 0 through 23.
 - In progress — none.
-- Up next — step 23.
-- Handoff notes — Keep editor undo history in memory and serialize debounced version writes. Conflict resolution is explicit.
+- Up next — step 24.
+- Handoff notes — Verify export text before serving. Unsupported PDF glyphs require DOCX. ReportLab ships through the production lockfile without Dockerfile changes.
 
 ## Scope
 
@@ -128,7 +128,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add web/app/editor/{page.tsx,editor.css}, components/ResumeEditor.tsx, hooks/useDraft.ts, e2e/editor.spec.ts. Update jobs and dashboard links. useDraft(document: Document) manages Body undo/redo and serialized debounced saves. ResumeEditor renders original, editable proposal decisions, order, preview and history.
   - Test save during typing, conflicts, retry, undo/redo, accept/reject, restore, pointer/keyboard movement and narrow layout. In web/ run npm run build and npm run test:e2e.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
-- [ ] 23. Add two single-column templates, shared layout rules, PDF and editable DOCX downloads. Verify independent text extraction, reading order, Unicode, links, page breaks, one and multiple pages, overflow and private download headers.
+- [x] 23. Add two single-column templates, shared layout rules, PDF and editable DOCX downloads. Verify independent text extraction, reading order, Unicode, links, page breaks, one and multiple pages, overflow and private download headers.
+  - Add api/app/services/exports.py, routes/exports.py, main, dependencies and tests/test_exports.py. Update ResumeEditor, editor styles, tests, contract and Dockerfile. render(body: Body, kind: str) -> bytes uses common ordered blocks in Classic and Modern. Version-bound downloads require owner session.
+  - Test text extraction, accented text, safe links, long unbroken strings, multiple pages, headers and ownership. In api/ run uv run pytest --live-neon tests/test_exports.py. In web/ run npm run build and npm run test:e2e.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 24. Build protected /admin and aggregate events for registrations, active users, uploads, generations, exports, model comparison, tokens, latency, failures, evaluation results, trends and health. Verify seeded totals, redaction and direct URL/API denial for ordinary users.
 - [ ] 25. Run release evaluations across providers and prompts. Freeze thresholds before held-out runs. Report extraction, matching, unsupported claims, injection failures, latency, tokens and human review. Block release on any accepted unsupported claim in the suite. Verify regression detection and publish measured results.
 - [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
@@ -147,6 +150,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Verify export text before serving. Unsupported PDF glyphs require DOCX. ReportLab ships through the production lockfile without Dockerfile changes.
 
 - Keep editor undo history in memory and serialize debounced version writes. Conflict resolution is explicit.
 
@@ -226,3 +231,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 20. 42 API tests with live Neon, two Vitest and ten browser tests passed with lint, formatting, types and export. A synthetic Edge session verified approval, comparison, reload and follow-up review against Neon.
 - 2026-12-18 — Step 21. 33 offline API tests, six live database and document tests, both linters, types, formatting and Vitest passed. Migration 0008 applied.
 - 2026-12-18 — Step 22. Ruff, formatting, 33 offline API tests, lint, types, Vitest, export and eleven browser tests passed.
+- 2026-12-18 — Step 23. 37 offline API tests, five live-inclusive export checks, both linters, types, build, Vitest and eleven browser tests passed. Inspected PDF and Word renderings of both templates.

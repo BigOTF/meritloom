@@ -1,0 +1,56 @@
+from io import BytesIO
+from uuid import uuid4
+from xml.etree import ElementTree
+from zipfile import ZipFile
+
+import pytest
+from pypdf import PdfReader
+
+from app.schemas.document import Body
+from app.schemas.profile import Contact, Content, Fact
+from app.services.exports import render
+
+
+@pytest.mark.parametrize("template", ["classic", "modern"])
+@pytest.mark.parametrize("count", [1, 55])
+def test_round_trip(template, count):
+    rows = [
+        Fact(
+            id=uuid4(),
+            section="project",
+            title=f"Projet {i}",
+            details="Built tools for 40 users & maintained https://example.com/docs",
+        )
+        for i in range(count)
+    ]
+    rows[0].details += "\n" + "a" * 210
+    body = Body(
+        content=Content(contact=Contact(name="Renée Costa"), facts=rows),
+        template=template,
+        rejected=[],
+    )
+    pdf = PdfReader(BytesIO(render(body, "pdf")))
+    assert (len(pdf.pages) == 1) == (count == 1)
+    with ZipFile(BytesIO(render(body, "docx"))) as archive:
+        xml = ElementTree.fromstring(archive.read("word/document.xml"))
+        doc = " ".join(
+            node.text or "" for node in xml.iter() if node.tag.endswith("}t")
+        )
+    for value in [doc, " ".join(p.extract_text() for p in pdf.pages)]:
+        assert value.index("Renée") < value.index("Projet 0")
+        assert "https://example.com/docs" in value
+        assert f"Projet {count - 1}" in value
+
+
+def test_private_download(live):
+    from test_documents import seed
+
+    c, _ = live
+    login, d = seed(c)
+    path = "/api/documents/" + d["id"] + "/export/pdf"
+    assert c.get(path + "?version=2").status_code == 409
+    r = c.get(path + "?version=1")
+    assert r.content.startswith(b"%PDF") and "no-store" in r.headers["cache-control"]
+    assert "attachment" in r.headers["content-disposition"]
+    c.post("/api/auth/register", json=login | {"email": "other@example.com"})
+    assert c.get(path + "?version=1").status_code == 404

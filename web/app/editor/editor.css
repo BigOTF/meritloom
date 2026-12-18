@@ -117,3 +117,13 @@
     font-size: 14px;
   }
 }
+.document.modern {
+  font-family: Arial, sans-serif;
+}
+.document.modern h2,
+.document.modern h3 {
+  color: var(--green);
+}
+.document.classic h2 {
+  text-align: center;
+}

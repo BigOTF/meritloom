@@ -14,6 +14,7 @@ from app.db.session import build_engine, session_scope
 from app.routes.account import router as account_router
 from app.routes.auth import router
 from app.routes.documents import router as documents_router
+from app.routes.exports import router as exports_router
 from app.routes.extraction import router as extraction_router
 from app.routes.ingest import router as ingest_router
 from app.routes.interview import router as interview_router
@@ -52,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = config
     app.include_router(router)
+    app.include_router(exports_router)
     app.include_router(documents_router)
     app.include_router(tailoring_router)
     app.include_router(quality_router)

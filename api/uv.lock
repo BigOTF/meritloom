@@ -552,6 +552,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "pypdf" },
     { name = "python-docx" },
+    { name = "reportlab" },
     { name = "sqlalchemy" },
     { name = "uvicorn" },
 ]
@@ -560,7 +561,6 @@ dependencies = [
 dev = [
     { name = "httpx2" },
     { name = "pytest" },
-    { name = "reportlab" },
     { name = "ruff" },
 ]
 
@@ -579,6 +579,7 @@ requires-dist = [
     { name = "pydantic-settings" },
     { name = "pypdf", specifier = ">=7.4.1" },
     { name = "python-docx", specifier = ">=1.2.0" },
+    { name = "reportlab", specifier = ">=5.1.3" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },
     { name = "uvicorn" },
 ]
@@ -587,7 +588,6 @@ requires-dist = [
 dev = [
     { name = "httpx2", specifier = ">=2.18.1" },
     { name = "pytest" },
-    { name = "reportlab", specifier = ">=5.1.3" },
     { name = "ruff" },
 ]
 
