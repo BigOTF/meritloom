@@ -1,0 +1,105 @@
+# Career assistant engineering guide
+
+This is the single source of truth for project scope, working agreements, decisions and progress. If files disagree, inspect the repository, trust observed behavior and correct this guide. Meritloom is the working name. Steps 0 through 5 are authorized in sequence.
+
+## Status
+
+- Done — steps 0 through 0.
+- In progress — none.
+- Up next — step 1.
+- Handoff notes — Use Meritloom and main. Git trust scoped to this workspace per invocation.
+
+## Scope
+
+Help people turn a resume or an interview into an approved, reusable career record and use it to apply for specific jobs. Deliver a complete path from either entry point through evidence-backed tailoring, transparent analysis, editing and machine-readable downloads. Support students, first-time applicants, graduates, career changers and experienced professionals. Add broader career tools after the core release. Never promise ATS acceptance or hiring outcomes.
+
+## Working agreement
+
+1. Inspect status, existing names, exports, tests and conventions before edits. Preserve owner changes. Review owner implementations and suggest minimal fixes. Stay within one step.
+2. Before implementing each step expand its numbered entry here with goal, file paths, function signatures, data structures, edge cases, tests and exact verification commands with working directories. Mark inapplicable fields with reasons. Record the current step in Status.
+3. Run Python commands inside api/ with uv and frontend commands inside web/ with npm or npx. Use npx create-next-app . exclusively to create Next.js in an empty web/. Run repository operations from root. No root src/, root Python files or frontend under api/. Create directories on demand.
+4. After each step run its checks and both configured linters. Standard gates once available are uv run ruff check ., uv run ruff format --check . and uv run pytest from api/, npm run lint, npm run typecheck and npm run test from web/. Add npm run build and npm run test:e2e for UI and release changes. Record unavailable pre-scaffold checks explicitly. Missing required tests, credentials for required live checks or failures block completion. Fix and rerun.
+5. Review staged diff and secret exposure. Tick only verified work, refresh all Status fields, append dated Log with verification outcomes, record decisions and update README as relevant. Commit each step separately with a meaningful message before advancing. Verify clean status or account for unrelated changes. Never add an assistant contributor or co-author.
+6. “Next” authorizes exactly one pending step, then summarize and stop. For multiple requested steps repeat sequentially. No external publication or paid commitments without authorization. Explain costs first.
+
+## Architecture and conventions
+
+- Root holds AGENTS.md, README.md, .gitignore and deployment/CI configuration as needed. README tracks actual architecture, setup, credentials, screenshots with synthetic data, tests, measured evaluations and deployment status. Never claim planned features are live.
+- api/ uses Python 3.12, uv, pyproject.toml, uv.lock, FastAPI, Pydantic, SQLAlchemy, Alembic and Neon PostgreSQL from the first database operation. Use pooled runtime connections and a separate migration connection. No SQLite substitute. Keep migrations, tests and evaluation alongside app/.
+- api/app/main.py assembles routes and middleware. Thin routes validate schemas and call services. Repositories own database queries, services own transaction boundaries. Separate models, db, security, config, agents and versioned prompts. Add constants and utils only for genuine shared needs. Use typed functions, snake_case, explicit errors, UTC timestamps, stable IDs, constraints and atomic writes. Test with pytest and httpx.
+- web/ uses Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion and Lucide React. Organize app, components, hooks, lib, types, constants, utils, styles, public and e2e as needed. PascalCase components, camelCase functions, typed OpenAPI client, accessible semantic controls. Keep domain rules on the server. Vitest and Playwright cover behavior.
+- Use a modular monolith. Prefer a static Next.js export served alongside /api by one Dockerized Render service for a same-origin demo. Use fixed app routes and authenticated client data requests. Never embed private data in builds. Check static compatibility early. All authorization lives in FastAPI. GitHub Actions tests both projects. Persist state in Neon, never rely on local disk between requests.
+- Core relationships — User owns Profile, Job and Resume. Draft facts carry source references and approval state. ProfileRevision freezes approved facts. ResumeVersion references a revision, job snapshot and ordered sections with claim-to-fact links. Suggestions are separate from accepted content. Persist bounded interview checkpoints, analysis versions, usage counters and sanitized operational events. Use optimistic concurrency and idempotent retries.
+
+## Security and AI requirements
+
+- Never commit credentials, actual environment files, private data or real resumes. Only placeholder .env.example templates. Document credential acquisition at each integration. Keep provider keys server-side. No private payloads, prompts, tokens or contact details in logs, analytics, traces or test artifacts.
+- Use Argon2id, revocable opaque sessions with hashed tokens, secure HttpOnly SameSite cookies, CSRF and origin checks, restrictive CORS, rate limits and expiring single-use email tokens. Scope every query and download to its authenticated owner. Deny admin access by default and verify role on every admin endpoint. Audit privileged actions. Test cross-user access and deletion including derived data.
+- Validate file signatures, type, size, archive expansion, page count and processing time. Isolate parsers, discard temporary files on all exits, reject encrypted or unsupported content safely. Never execute embedded content or fetch document links. Treat postings and model output as untrusted. Escape rendered output.
+- LangChain adapters behind one model gateway for Groq and Gemini. LangGraph orchestrates explicit typed nodes and approval pauses. No autonomous tools for untrusted content. Separate instructions from data, minimize and redact inputs, review provider terms and obtain informed consent. Never fall back to a provider outside the user's permitted set.
+- Validate structured outputs with Pydantic. Bound context, output tokens, timeouts, retries and per-user quotas across providers. Cache only where justified with owner, input revision, model and prompt version in keys, expiry and deletion. Use approved facts as long-term memory and bounded summaries for conversation. Start with relational retrieval. Require measured retrieval gains before pgvector.
+- Models propose changes only. Verify evidence IDs, dates, quantities, credentials, employers and meaning. Block unsupported claims, ask for clarification or omit. Revalidate edits and distinguish user assertions. Never promote tailored content to the master without explicit approval. Use deterministic calculations, publish scoring rules and expose uncertainty.
+
+## Numbered implementation plan
+
+Each entry includes its acceptance check in addition to the working agreement. Expand only the active entry before coding.
+
+### MVP — complete application and deployment
+
+- [x] 0. Initialize Git after approval, add ignore rules, guide and README baseline. Verify repository root, ignored secrets, trackable example files and staged contents.
+  - Goal and files — establish main, AGENTS.md, README.md and .gitignore. No functions or data structures.
+  - Edge cases and tests — nested secrets must stay ignored while examples remain trackable. No application linters yet.
+  - Verify from root with git rev-parse --show-toplevel, git check-ignore -v api/.env web/.env.local, git ls-files --others --ignored --exclude-standard, git diff --cached --check and git diff --cached --name-only.
+- [ ] 1. Scaffold uv API, settings, health endpoint, Ruff and pytest. Verify clean locked install, health response and safe invalid configuration errors.
+- [ ] 2. Connect Neon, set up SQLAlchemy, Alembic and isolated test database. Document Neon console connection setup. Verify upgrade, downgrade and re-upgrade on a disposable branch, transaction rollback and readiness failure.
+- [ ] 3. Define visual identity and design system before frontend implementation. Specify typography, palette, spacing, layout, motion, focus, responsive document preview and component states. Verify contrast, keyboard flows and small-screen wireframes.
+- [ ] 4. Scaffold Next.js with npm, configure strict checks, Vitest, Playwright and static build. Verify clean install, route refresh, test discovery and production export.
+- [ ] 5. Establish Docker packaging, same-origin routing, typed API contract and GitHub Actions. Verify clean image build, API errors, deep links, contract drift detection and CI on a clean checkout.
+- [ ] 6. Build design primitives, navigation and landing page with both entry paths and account benefits. Verify keyboard and touch interaction, dropdowns, outside click, Escape, focus return, reduced motion, skeletons, errors and responsive screenshots.
+- [ ] 7. Implement registration, login, logout, session revocation and owner dependencies. Verify hashing, expiry, rotation, CSRF, throttling and two-user denial tests.
+- [ ] 8. Integrate Resend verification and recovery, account UI and account deletion. Document domain verification and key setup. Verify token replay prevention, generic responses, mail failure, session invalidation and deletion.
+- [ ] 9. Implement career facts, source references, drafts, revision approval and profile CRUD. Verify incomplete dates, overlapping roles, conflicting edits, ownership and immutable revision history.
+- [ ] 10. Build dashboard and manual profile review editor for contact, education, employment, projects, certifications, skills, achievements and goals. Verify empty, partial, correction, approval and reload flows.
+- [ ] 11. Create synthetic AI evaluation fixtures, expected evidence and deterministic runner. Verify reproducible metrics, malicious input cases, diverse experience levels and deliberately failing examples.
+- [ ] 12. Build gateway, provider adapters, prompt registry, quotas, redaction and sanitized telemetry. Document Groq console and Google AI Studio keys. Verify mocked timeouts, malformed output, concurrent quotas, consent restrictions, fallback and synthetic live smoke tests.
+- [ ] 13. Add validated PDF, DOCX and text ingestion using a license-reviewed PDF parser and python-docx. Verify synthetic files, malformed archives, oversized and scanned inputs, paste fallback and cleanup.
+- [ ] 14. Build extraction graph and import review flow. Parse, normalize, attach source spans, validate and pause for approval. Measure field precision and recall, verify corrections and prevent silent saves.
+- [ ] 15. Build adaptive interview graph and chat UI with one question per turn, optional prompts for overlooked achievements and resumable checkpoints. Verify skipped topics, no employment, branching, duplicate submissions and restart recovery.
+- [ ] 16. Build job intake and analysis graph for title, company, required and preferred skills, duties, experience and keywords. Verify source excerpts, ambiguous requirements, injection resistance and deletion.
+- [ ] 17. Retrieve approved facts, match skills and generate targeted follow-ups. Verify synonyms, negations, missing qualifications, skipped answers and approval before profile updates.
+- [ ] 18. Implement versioned analysis rubric and quality graph. Report keyword coverage, semantic relevance, required/preferred matches, experience, gaps, structure, readability, formatting, weak bullets, measurable results, grammar, clarity, repetition and contact completeness. Verify hand-calculated fixtures, missing denominators, semantic calibration and evidence for each recommendation.
+- [ ] 19. Build tailoring and factual validation graph with immutable baseline and proposed bullet changes. Verify fabricated numbers, altered dates, exaggerated responsibility, invalid citations, rejection paths and unchanged profile.
+- [ ] 20. Build job workspace with interactive before/after breakdowns, source links, missing evidence and follow-ups. Verify identical rubric and job for both versions, score explanations, keyboard use and unavailable signals.
+- [ ] 21. Implement document versions, section and bullet edits, autosave and deletion. Verify stale writes, duplicate saves, restore, concurrent tabs, ownership and cascade cleanup.
+- [ ] 22. Build live editor with original comparison, highlighted suggestions, individual acceptance, rejection, undo and redo, draggable sections and keyboard alternatives. Verify persistence, conflict recovery, focus and mobile preview.
+- [ ] 23. Add two single-column templates, shared layout rules, PDF and editable DOCX downloads. Verify independent text extraction, reading order, Unicode, links, page breaks, one and multiple pages, overflow and private download headers.
+- [ ] 24. Build protected /admin and aggregate events for registrations, active users, uploads, generations, exports, model comparison, tokens, latency, failures, evaluation results, trends and health. Verify seeded totals, redaction and direct URL/API denial for ordinary users.
+- [ ] 25. Run release evaluations across providers and prompts. Freeze thresholds before held-out runs. Report extraction, matching, unsupported claims, injection failures, latency, tokens and human review. Block release on any accepted unsupported claim in the suite. Verify regression detection and publish measured results.
+- [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
+- [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
+- [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
+
+### Subsequent enhancements
+
+- [ ] 29. Add saved job library and application tracker. Verify deduplication, status history, filtering, isolation and deletion.
+- [ ] 30. Add personalized cover letter graph and editor. Verify evidence, company details, unsupported claims and export.
+- [ ] 31. Add interview preparation graph grounded in job and CV. Verify question relevance, evidence-linked answer guidance and bounded sessions.
+- [ ] 32. Expand gap analysis into career development recommendations. Verify priorities, user goals and separation of proposed learning from earned qualifications.
+- [ ] 33. Add LinkedIn profile optimization. Verify factual consistency, length constraints and user-controlled copying.
+- [ ] 34. Enable multiple career profiles and richer history management. Verify switching, version comparison, restoration and no cross-profile retrieval.
+- [ ] 35. Benchmark retrieval and scaling options. Adopt pgvector or background workers only when justified. Compare recall, latency, isolation and operating cost against baseline. Verify rollback.
+- [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
+
+## Technical decisions
+
+- Use Meritloom and main. Git trust scoped to this workspace per invocation.
+
+- Prefer one API and database over independently deployed agents. Keep workflows testable with fake providers and deterministic fixtures.
+- Start with one active profile per account and allow multiple revisions. Keep raw upload retention transient. Store only reviewable evidence needed for traceability.
+- Compare the actual baseline and proposed document using the same job snapshot. Label a profile-derived baseline when no original exists. Show matched counts and denominators, separate semantic signals and qualitative feedback. No invented aggregate score.
+- Free tiers target development and low-volume demos. Check current limits, provider privacy terms, parser licensing and production hosting costs before adoption. No automatic paid fallback.
+
+## Log
+
+- 2026-12-18 — Inspected workspace including hidden entries. Git reported no repository. Drafted roadmap for approval. No application, tests or linters exist yet.
+- 2026-12-18 — Step 0. Verified root, staged files, whitespace and secret exclusions. Neither linter exists yet.
