@@ -495,6 +495,33 @@ export interface components {
              */
             guest: boolean;
         };
+        /** Alignment */
+        Alignment: {
+            /** Before */
+            before: number | null;
+            /** After */
+            after: number | null;
+            /** Total */
+            total: number;
+            /** Hits */
+            hits: number;
+            /** Groups */
+            groups: {
+                [key: string]: string[];
+            };
+            /** Strong */
+            strong: string[];
+            /** Missing */
+            missing: string[];
+            /** Priorities */
+            priorities: string[];
+            /** Changes */
+            changes: string[];
+            /** Iterations */
+            iterations: string[];
+            /** Questions */
+            questions: string[];
+        };
         /** Body */
         Body: {
             content: components["schemas"]["Content"];
@@ -743,6 +770,39 @@ export interface components {
             source: "manual" | "resume" | "interview";
             /** Evidence */
             evidence?: string | null;
+        };
+        /** Generated */
+        Generated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Version */
+            version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Revision */
+            revision: number;
+            baseline: components["schemas"]["Content"];
+            proposal: components["schemas"]["Content"];
+            body: components["schemas"]["Body"];
+            alignment: components["schemas"]["Alignment"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -999,6 +1059,11 @@ export interface components {
             title: string;
             /** Provider */
             provider?: ("groq" | "gemini" | "auto") | null;
+            /**
+             * Include Summary
+             * @default false
+             */
+            include_summary: boolean;
             /**
              * Request Id
              * Format: uuid
@@ -1303,7 +1368,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Document"];
+                    "application/json": components["schemas"]["Generated"];
                 };
             };
             /** @description Validation Error */

@@ -36,6 +36,19 @@ test("role, posting, retry, tailored preview and original", async ({
         id: key,
         version: 1,
         name: body.title,
+        alignment: {
+          before: 0,
+          after: 100,
+          total: 1,
+          hits: 1,
+          strong: ["JavaScript"],
+          missing: [],
+          groups: { Technology: ["JavaScript"] },
+          priorities: ["Check accuracy"],
+          iterations: ["Rank approved evidence"],
+          changes: ["Expanded JS"],
+          questions: [],
+        },
         job_id: "test",
         baseline: content,
         proposal: proposed,
@@ -54,6 +67,9 @@ test("role, posting, retry, tailored preview and original", async ({
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".document")).toContainText("JavaScript (JS)");
+  await page.getByText("ATS alignment").click();
+  await expect(page.getByText("0 → 100/100")).toBeVisible();
+  await expect(page.getByText("Strong matches")).toBeVisible();
   await expect(page.getByText("Download PDF")).toBeEnabled();
   await page.getByText("Compare original").click();
   await expect(page.getByText("Download PDF")).toBeDisabled();

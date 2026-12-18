@@ -71,7 +71,7 @@ def candidate(fact: Fact, terms: list[str]) -> Fact:
         name = aliases.get(fact.title.casefold())
         if name and any(t.casefold() == name.casefold() for t in terms):
             updated.title = f"{name} ({fact.title})"
-    if fact.section in {"employment", "achievement", "project"} and fact.details:
+    if fact.section in {"employment", "project"} and fact.details:
         action = re.fullmatch(
             r"I (built|created|developed|designed|implemented|led|managed|reduced|improved|automated|supported|tested|maintained) (.+)",
             fact.details,
@@ -121,7 +121,12 @@ def tailor(
             ):
                 linked[uid].append(term)
     ranked = sorted(by_id, key=lambda uid: (uid not in required, -len(linked[uid])))
-    options = {uid: candidate(by_id[uid], linked[uid]) for uid in ranked if linked[uid]}
+    options = {
+        uid: candidate(by_id[uid], linked[uid])
+        for uid in ranked
+        if linked[uid]
+        and by_id[uid].section in {"employment", "project", "skill", "goal"}
+    }
 
     def propose(state: State):
         fallback = {"plan": Plan(picks=[]), "mode": "Local"}
@@ -130,7 +135,7 @@ def tailor(
         rows = []
         for uid, f in options.items():
             row = {"fact_id": str(uid), "terms": linked[uid][:3], "text": wording(f)}
-            if len(json.dumps([*rows, row]).encode()) <= 4000:
+            if len(json.dumps([*rows, row]).encode()) <= 3600:
                 rows.append(row)
             if len(rows) == 12:
                 break

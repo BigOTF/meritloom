@@ -120,7 +120,8 @@ def save(
         return current
     if mutation.version != current.version:
         raise HTTPException(409, "Version changed. Reload before saving.")
-    source = {f.id: f for f in current.baseline.facts}
+    # Only the server-generated proposal may introduce a derived summary.
+    source = {f.id: f for f in current.proposal.facts}
     if not set(body.rejected) <= source.keys() or len(body.content.facts) != len(
         source
     ):

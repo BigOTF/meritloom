@@ -333,7 +333,9 @@ export default function ResumeEditor({
                 {facts
                   .filter((f) => f.section === key)
                   .map((f) => {
-                    const base = doc.baseline.facts.find((x) => x.id === f.id)!;
+                    const base =
+                      doc.baseline.facts.find((x) => x.id === f.id) ??
+                      doc.proposal.facts.find((x) => x.id === f.id)!;
                     const proposed = doc.proposal.facts.find(
                       (x) => x.id === f.id,
                     )!;

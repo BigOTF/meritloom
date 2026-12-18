@@ -69,6 +69,7 @@ def test_chat_document(live):
     result = c.post(url, json=data)
     assert result.status_code == 201
     doc = result.json()
+    assert doc["alignment"]["after"] == 100
     assert doc["body"]["content"] == doc["proposal"]
     assert doc["proposal"]["facts"][0]["title"] == "JavaScript (JS)"
     assert c.get("/api/profile").json()["content"] == doc["baseline"]

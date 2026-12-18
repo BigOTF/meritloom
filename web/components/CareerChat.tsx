@@ -73,7 +73,8 @@ export default function CareerChat({
   const [ai, enable] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
-  const [result, show] = useState<S["Document"]>();
+  const [result, show] = useState<S["Generated"]>();
+  const [addSummary, include] = useState(false);
   const retry = useRef<{ key: string; id: string } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   if (applications) return <Applications />;
@@ -102,6 +103,17 @@ export default function CareerChat({
       </section>
     );
   const { id, approved_version: revision } = profile;
+  const canAdd =
+    profile.version === revision &&
+    profile.content.facts.some(
+      (f) => f.section === "employment" && f.details,
+    ) &&
+    !profile.content.facts.some(
+      (f) =>
+        f.section === "goal" &&
+        /^(professional )?summary$/i.test(f.title) &&
+        f.details,
+    );
   async function send() {
     const text = message.trim();
     if (!text || busy || !revision) return;
@@ -127,7 +139,7 @@ export default function CareerChat({
           "",
         )
         .trim() || "Tailored resume";
-    const key = JSON.stringify([id, revision, title, text, ai]);
+    const key = JSON.stringify([id, revision, title, text, ai, addSummary]);
     if (retry.current?.key !== key)
       retry.current = { key, id: crypto.randomUUID() };
     wait(true);
@@ -138,6 +150,7 @@ export default function CareerChat({
           description: text,
           company: "",
           profile_id: id,
+          include_summary: canAdd && addSummary,
           revision,
           request_id: retry.current.id,
           provider: ai ? "auto" : null,
@@ -164,6 +177,7 @@ export default function CareerChat({
   }
   function clear() {
     show(undefined);
+    include(false);
     write("");
     setRole("");
     fail("");
@@ -241,7 +255,74 @@ export default function CareerChat({
                   ? "I found no supported changes for this posting. Your original wording is intact."
                   : "Your tailored copy is ready. Review the changes or download it below."}
               </p>
+              {result.alignment && (
+                <details className="alignment">
+                  <summary>
+                    ATS alignment{" "}
+                    <b>
+                      {result.alignment.before ?? "—"} →{" "}
+                      {result.alignment.after === null
+                        ? "Unscored"
+                        : result.alignment.after + "/100"}
+                    </b>
+                  </summary>
+                  <p>
+                    {result.alignment.hits} of {result.alignment.total} distinct
+                    job terms appear in the tailored resume. The score is the
+                    percentage with literal evidence, rounded to a whole number.
+                    It estimates keyword coverage, not hiring odds.
+                  </p>
+                  <h3>Job keywords</h3>
+                  {Object.entries(result.alignment.groups).map(
+                    ([name, terms]) =>
+                      terms.length > 0 && (
+                        <p key={name}>
+                          <strong>{name}</strong> · {terms.join(", ")}
+                        </p>
+                      ),
+                  )}
+                  <h3>Strong matches</h3>
+                  <p>
+                    {result.alignment.strong.join(", ") || "No confirmed terms"}
+                  </p>
+                  <h3>Missing or weak</h3>
+                  <p>
+                    {result.alignment.missing.join(", ") ||
+                      "No additional terms identified"}
+                  </p>
+                  <h3>Priorities for review</h3>
+                  <ol>
+                    {result.alignment.priorities.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                </details>
+              )}
               <ResumeEditor initial={result} compact />
+              {result.alignment && (
+                <div className="alignment">
+                  <h3>Rescore and changes</h3>
+                  {result.alignment.iterations.map((step) => (
+                    <p key={step}>{step}</p>
+                  ))}
+                  <ul>
+                    {result.alignment.changes.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                  {result.alignment.questions.length > 0 && (
+                    <>
+                      <h3>Can you fill these gaps?</h3>
+                      <ol>
+                        {result.alignment.questions.map((q) => (
+                          <li key={q}>{q}</li>
+                        ))}
+                      </ol>
+                      <a href="#resume">Review my resume and add evidence</a>
+                    </>
+                  )}
+                </div>
+              )}
             </motion.div>
           ) : (
             <form
@@ -250,6 +331,17 @@ export default function CareerChat({
                 void send();
               }}
             >
+              {canAdd && (
+                <label className="summaryChoice">
+                  <input
+                    type="checkbox"
+                    disabled={busy}
+                    checked={addSummary}
+                    onChange={(e) => include(e.target.checked)}
+                  />{" "}
+                  Should I add a 2–3 line summary?
+                </label>
+              )}
               <div className="chatInput">
                 <textarea
                   ref={box}

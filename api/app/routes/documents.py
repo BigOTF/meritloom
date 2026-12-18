@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
 
+from app.agents.alignment import Alignment, optimize
 from app.agents.tailoring import tailor
 from app.repositories import documents
 from app.routes import jobs, tailoring
@@ -13,14 +14,19 @@ from app.security.session import DB, User
 router = APIRouter(prefix="/api/documents")
 
 
+class Generated(Document):
+    alignment: Alignment
+
+
 class TailorRequest(jobs.Submission):
+    include_summary: bool = False
     request_id: UUID
     profile_id: UUID
     revision: int = Field(ge=1)
 
 
 @router.post("/generate", status_code=201)
-def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Document:
+def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Generated:
     """Save the posting and the validated proposal together, leaving the profile unchanged."""
     try:
         previous = documents.get(db, user.id, data.request_id)
@@ -43,7 +49,12 @@ def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Docum
             data.company,
         ):
             raise HTTPException(409, "Request already used")
-        return previous
+        expected, report = optimize(
+            job, previous.baseline, previous.proposal, data.include_summary
+        )
+        if expected != previous.proposal:
+            raise HTTPException(409, "Request already used")
+        return Generated(**previous.model_dump(), alignment=report)
     submission = jobs.Submission(
         description=data.description,
         title=data.title,
@@ -61,7 +72,11 @@ def generate(data: TailorRequest, user: User, db: DB, request: Request) -> Docum
         request_id=data.request_id,
     )
     name = " · ".join(filter(None, [job.title, job.company])) or "Tailored resume"
-    return documents.create(db, user.id, key, name, result, tailored=True)
+    result.proposed, report = optimize(
+        job, result.baseline, result.proposed, data.include_summary
+    )
+    doc = documents.create(db, user.id, key, name, result, tailored=True)
+    return Generated(**doc.model_dump(), alignment=report)
 
 
 @router.post("", status_code=201)

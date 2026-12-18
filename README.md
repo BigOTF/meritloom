@@ -134,6 +134,10 @@ For employment, project and achievement entries, use details or title. Report di
 
 Concept similarity uses binary cosine over case-folded word sets after removing common words and normalizing a small dictionary of technology aliases and related verbs. Divide the shared count by the square root of the product of both set sizes. This approximates topic overlap and can miss context or negation. Optional AI feedback must quote approved text and never changes a score.
 
+## ATS alignment
+
+Generated resumes report literal keyword coverage out of 100. Each distinct extracted term counts once. A boundary-aware, case-insensitive match in a non-negated evidence clause earns one hit. Coverage is round(100 × hits / terms), unavailable without terms. Keyword groups are heuristic, and 95 is a stopping point for editing, never an ATS guarantee. The initial pass selects source bullets, a second favors distinct supported terms, and a third expands known abbreviations. Later passes are discarded without gains. Review edits against the original. The report describes the generated snapshot before subsequent manual edits.
+
 ## Tailoring boundaries
 
 POST /api/jobs/{job_id}/tailor requires the profile ID and approved revision shown by the match endpoint. The baseline is that approved profile snapshot. Local ranking prioritizes required matches, evidence counts and exact mentions of approved technologies. It can reorder complete responsibility lines within a role. Allowed wording changes expand a small list of standalone technology abbreviations or start a first-person sentence with its original action verb. Optional AI selects among prevalidated candidates. Unknown IDs, altered text or provider failure trigger a local proposal. A comparison never writes the profile. The two reports can legitimately be identical.

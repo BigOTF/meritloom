@@ -243,3 +243,53 @@
     opacity: 0.46;
   }
 }
+.alignment {
+  padding: 14px 18px;
+  background: white;
+  border: 1px solid #dce7e1;
+  border-radius: 16px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.alignment summary {
+  font-weight: 700;
+  min-height: 34px;
+  justify-content: space-between;
+}
+.alignment summary b {
+  padding: 4px 10px;
+  color: #08664f;
+  background: #e0f5ea;
+  border-radius: 12px;
+}
+.alignment summary:after {
+  content: "+";
+}
+.alignment[open] summary:after {
+  content: "−";
+}
+.alignment h3 {
+  font:
+    700 15px "Manrope Variable",
+    system-ui,
+    sans-serif;
+  margin: 14px 0 6px;
+}
+.alignment :is(ul, ol) {
+  padding-left: 20px;
+  list-style: disc;
+}
+.alignment ol {
+  list-style: decimal;
+}
+.summaryChoice {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.summaryChoice input {
+  accent-color: #066b4c;
+}

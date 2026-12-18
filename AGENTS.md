@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26k.
+- Done — steps 0 through 26 and revisions 26a through 26l.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -205,7 +205,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - web/components/{ProfileEditor,ProfileFields,ResumeEditor}.tsx, profile.css, app/dashboard/{page.tsx,chat.css}, e2e/import.spec.ts, api/app/{agents/extraction,services/exports}.py, tests/test_{exports,extraction}.py. SkillField({items,onChange}) groups by source and splits only at top-level commas. Test nested punctuation, line wraps, deletion and loading. Verify blocks(body) puts actual summaries first in both formats and preserves user order elsewhere.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26l. Apply the evidence-first writing prompt and show deterministic alignment and iteration notes.
+  - api/app/prompts/registry.py, agents/{tailoring,alignment}.py, routes/documents.py, repositories/documents.py, tests/test_{alignment,documents}.py, web/lib/schema.ts, components/CareerChat.tsx, app/dashboard/chat.css, e2e/chat.spec.ts and README. optimize(job, baseline, ranked, include_summary) -> tuple[Content, Alignment] uses only approved evidence and up to three passes. Generated(Document) includes alignment, grouped terms, five priorities, questions, changes and trace. Test no evidence, missing summary, unsupported numbers, bullet counts, score, retries and PDF. In api/ run uv run pytest --live-neon tests/test_documents.py.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Use versioned job and ranking prompts with deterministic selection, editing, iteration and scoring. Require opt-in to derive a missing summary and keep its original view separate in ResumeEditor.
 
 - Group chips visually while retaining their source records. Pin only real summaries above editable sections. Check loading and preview semantics in profile and editor browser tests.
 
@@ -333,3 +339,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 26i. 52 API passed, 17 skipped. Both linters, format, types, production build, two unit and 15 browser tests passed.
 - 2026-12-18 — Step 26j. 54 API tests passed and 18 skipped offline, two live Neon document tests passed. Both linters, formatting, contract, types, build, two web unit and 16 browser tests passed. Verified synthetic guest generation, PDF download and second download gate.
 - 2026-12-18 — Step 26k. 57 API passed, 18 skipped. Both linters, format, build, types, two unit and 17 browser tests passed.
+- 2026-12-18 — Step 26l. 61 API passed, 18 skipped offline. Two live document tests, 17 browser tests, two unit tests, contract, types, build and both linters passed. Verified supplied PDF locally against a synthetic job in both export formats.
