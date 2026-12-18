@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config.settings import Settings
 from app.db.session import build_engine, session_scope
+from app.routes.account import router as account_router
 from app.routes.auth import router
 
 
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = config
     app.include_router(router)
+    app.include_router(account_router)
 
     @app.middleware("http")
     async def protect(request: Request, call_next):

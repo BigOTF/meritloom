@@ -71,9 +71,9 @@ export default function Landing() {
               </div>
             </details>
           </nav>
-          <button className="dark" onClick={() => start("Your career profile")}>
+          <Link className="action dark" href="/account/">
             Get started <ArrowUpRight size={17} />
-          </button>
+          </Link>
         </header>
         <section id="intro" className="wrap hero">
           <div>
@@ -187,7 +187,7 @@ export default function Landing() {
                 ? "Resume uploads are coming soon. You’ll be able to review extracted details before saving."
                 : choice.startsWith("Start")
                   ? "The guided interview is coming soon. It will ask about your experience one question at a time."
-                  : "Create an account to save your career information and pick up where you left off. Account access is coming soon."}
+                  : "Create an account to save your career information and pick up where you left off. "}
             </p>
           </div>
         </dialog>
