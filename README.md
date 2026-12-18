@@ -106,3 +106,7 @@ Use /interview/ to answer one question at a time. Submitted answers and skipped 
 ## Job analysis
 
 Authenticated POST /api/jobs accepts description, optional title and company, and an optional provider. Local analysis uses headings and language cues. AI analysis sends only the description after filtering, with an explicit provider selection. Both modes retain exact excerpts for review. Unknown terms remain keywords. GET or DELETE /api/jobs/{job_id} is owner-scoped. Treat automatic labels as suggestions, especially when a sentence mixes requirements and preferences.
+
+## Matching and follow-up
+
+The matching endpoint reads the latest approved snapshot only. Matches link to fact IDs using explicit terms and a small alias dictionary. The matcher ignores goal entries and screens for negation and learning language. It can miss nuanced evidence. A missing link means the system found no supporting text. Follow-up answers produce unsaved suggestions, which require separate profile review and approval.

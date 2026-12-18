@@ -89,6 +89,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/{job_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matches */
+        get: operations["matches_api_jobs__job_id__match_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jobs/{job_id}/follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow Up */
+        post: operations["follow_up_api_jobs__job_id__follow_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/jobs": {
         parameters: {
             query?: never;
@@ -339,15 +373,6 @@ export interface components {
              */
             email: string;
         };
-        /** Answer */
-        Answer: {
-            /** Cursor */
-            cursor: number;
-            /** Answer */
-            answer: string | null;
-            /** Provider */
-            provider?: ("groq" | "gemini") | null;
-        };
         /** Confirm */
         Confirm: {
             /**
@@ -388,6 +413,20 @@ export interface components {
             contact: components["schemas"]["Contact"];
             /** Facts */
             facts: components["schemas"]["Fact"][];
+        };
+        /** Context */
+        Context: {
+            job: components["schemas"]["Job"];
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Revision */
+            revision: number;
+            content: components["schemas"]["Content"];
+            /** Matches */
+            matches: components["schemas"]["Match"][];
         };
         /** Credentials */
         Credentials: {
@@ -504,6 +543,15 @@ export interface components {
             /** Requirements */
             requirements: components["schemas"]["Requirement"][];
         };
+        /** Match */
+        Match: {
+            /** Index */
+            index: number;
+            /** Evidence */
+            evidence: string[];
+            /** Question */
+            question: string | null;
+        };
         /** Profile */
         Profile: {
             /**
@@ -601,6 +649,24 @@ export interface components {
             id: string;
             /** Version */
             version: number;
+        };
+        /** Answer */
+        app__routes__interview__Answer: {
+            /** Cursor */
+            cursor: number;
+            /** Answer */
+            answer: string | null;
+            /** Provider */
+            provider?: ("groq" | "gemini") | null;
+        };
+        /** Answer */
+        app__routes__matching__Answer: {
+            /** Index */
+            index: number;
+            /** Revision */
+            revision: number;
+            /** Answer */
+            answer: string | null;
         };
     };
     responses: never;
@@ -735,6 +801,72 @@ export interface operations {
             };
         };
     };
+    matches_api_jobs__job_id__match_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Context"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_up_api_jobs__job_id__follow_up_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__routes__matching__Answer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fact"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_api_jobs_post: {
         parameters: {
             query?: never;
@@ -857,7 +989,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Answer"];
+                "application/json": components["schemas"]["app__routes__interview__Answer"];
             };
         };
         responses: {
