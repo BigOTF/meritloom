@@ -31,5 +31,8 @@ def build_engine(url: SecretStr) -> Engine:
 
 @contextmanager
 def session_scope(engine: Engine) -> Iterator[Session]:
-    with Session(engine) as session, session.begin():
+    with (
+        Session(engine, join_transaction_mode="create_savepoint") as session,
+        session.begin(),
+    ):
         yield session

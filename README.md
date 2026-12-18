@@ -54,3 +54,7 @@ Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `np
 From `api/` run `uv run python -m app.contract`, then from `web/` run `npm run contract`. Commit the generated TypeScript schema with API changes. CI checks schema drift and serves the static export and API from one origin. To run them together locally, build the web app before starting the API.
 
 From the root run `docker build -t meritloom .` and `docker run --rm -p 8000:8000 meritloom` for a smoke test without credentials. Use runtime secrets for database access. The image excludes environment files and runs under a non-root UID.
+
+## Sessions
+
+Use http://localhost:8000 for local same-origin testing after building the frontend. Configure MERITLOOM_ORIGIN to match the exact browser origin without a trailing slash. Use HTTPS outside localhost. Browser writes require the X-Meritloom header set by the typed client. Passwords must be 12 to 128 characters. Run `uv run pytest --live-neon` in `api/` to include the account and migration tests on the disposable branch.

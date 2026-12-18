@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 6.
+- Done — steps 0 through 7.
 - In progress — none.
-- Up next — step 7.
-- Handoff notes — Use a fictional sample and label pending workflows until integration.
+- Up next — step 8.
+- Handoff notes — Use seven-day revocable Secure cookies, strict origin plus custom header, Argon2id and shared PostgreSQL throttling.
 
 ## Scope
 
@@ -70,7 +70,9 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 6. Build design primitives, navigation and landing page with both entry paths and account benefits. Verify keyboard and touch interaction, dropdowns, outside click, Escape, focus return, reduced motion, skeletons, errors and responsive screenshots.
   - Build web/app/{page.tsx,globals.css}, components/Landing.tsx and e2e/home.spec.ts. Landing() returns JSX, path state is upload or interview, sample switches original and tailored text. Test navigation, modal dismissal, keyboard restoration, narrow touch, reduced motion and screenshots. Keep future flows explicitly preview-only.
   - From web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e. From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest.
-- [ ] 7. Implement registration, login, logout, session revocation and owner dependencies. Verify hashing, expiry, rotation, CSRF, throttling and two-user denial tests.
+- [x] 7. Implement registration, login, logout, session revocation and owner dependencies. Verify hashing, expiry, rotation, CSRF, throttling and two-user denial tests.
+  - Add api/app/{routes/auth,security/session}.py, migrations/versions/0002_auth.py, tests/test_auth.py, update config, main, tests/conftest.py, migration checks, dependencies, web/lib/schema.ts. Credentials(email,password), Account(id,email,verified), current_user(request,db) -> Account and issue_session(response,db,user_id) -> None. PostgreSQL users, sessions and throttle counters.
+  - Test rotation, expiry, bad passwords, hashing, cross-account requests, CSRF and throttling. From api/ run uv run pytest --live-neon, uv run ruff check ., uv run ruff format --check ., uv run alembic upgrade head and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm test.
 - [ ] 8. Integrate Resend verification and recovery, account UI and account deletion. Document domain verification and key setup. Verify token replay prevention, generic responses, mail failure, session invalidation and deletion.
 - [ ] 9. Implement career facts, source references, drafts, revision approval and profile CRUD. Verify incomplete dates, overlapping roles, conflicting edits, ownership and immutable revision history.
 - [ ] 10. Build dashboard and manual profile review editor for contact, education, employment, projects, certifications, skills, achievements and goals. Verify empty, partial, correction, approval and reload flows.
@@ -106,6 +108,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 
 ## Technical decisions
 
+- Use seven-day revocable Secure cookies, strict origin plus custom header, Argon2id and shared PostgreSQL throttling.
+
 - Use a fictional sample and label pending workflows until integration.
 
 - Pin Ubuntu 24.04 for Chromium. Keep host environments outside the non-root image.
@@ -136,3 +140,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 4. Clean npm ci, lint, strict types, Vitest, static export, Playwright, Ruff and seven API tests passed.
 - 2026-12-18 — Step 5. Clean CI 50210560230 passed API, web, schema comparison and Docker checks. Local checks passed.
 - 2026-12-18 — Step 6. Eight API, two component and two Playwright tests passed with lint, types, export and screenshot review.
+- 2026-12-18 — Step 7. All 11 tests with live Neon, Ruff, ESLint, typecheck and two Vitest tests passed. Development is at 0002.

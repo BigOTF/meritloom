@@ -1,7 +1,9 @@
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -9,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config.settings import Settings
 from app.db.session import build_engine, session_scope
+from app.routes.auth import router
 
 
 class Health(BaseModel):
@@ -35,6 +38,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health()
 
     engine = build_engine(config.database_url) if config.database_url else None
+
+    app.state.engine = engine
+    app.state.settings = config
+    app.include_router(router)
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and (
+            request.headers.get("origin") != config.origin
+            or request.headers.get("x-meritloom") != "1"
+        ):
+            return JSONResponse({"detail": "Request origin rejected"}, status_code=403)
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({"detail": "Check the submitted fields."}, status_code=422)
+
+    @app.exception_handler(SQLAlchemyError)
+    async def db_failure(request, exc):
+        return JSONResponse({"detail": "Database unavailable"}, status_code=503)
 
     @app.get("/api/ready")
     def ready() -> Health:
