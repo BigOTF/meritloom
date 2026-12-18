@@ -186,16 +186,16 @@ export default function Landing() {
               {choice.startsWith("Upload")
                 ? "Choose PDF, DOCX or pasted text. You’ll be able to review extracted details before saving."
                 : choice.startsWith("Start")
-                  ? "The guided interview is coming soon. It will ask about your experience one question at a time."
+                  ? "The guided interview asks about your experience one question at a time."
                   : "Create an account to save your career information and pick up where you left off. "}
             </p>
             <Link
               className="action primary"
-              href={choice.startsWith("Upload") ? "/import/" : "/account/"}
+              href={choice.startsWith("Upload") ? "/import/" : "/interview/"}
             >
               {choice.startsWith("Upload")
                 ? "Review a resume"
-                : "Sign in to build a profile manually"}
+                : "Start interview"}
             </Link>
           </div>
         </dialog>

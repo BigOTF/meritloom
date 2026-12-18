@@ -89,6 +89,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resume */
+        get: operations["resume_api_interview_get"];
+        put?: never;
+        /** Reply */
+        post: operations["reply_api_interview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/extract": {
         parameters: {
             query?: never;
@@ -286,6 +304,15 @@ export interface components {
              */
             email: string;
         };
+        /** Answer */
+        Answer: {
+            /** Cursor */
+            cursor: number;
+            /** Answer */
+            answer: string | null;
+            /** Provider */
+            provider?: ("groq" | "gemini") | null;
+        };
         /** Confirm */
         Confirm: {
             /**
@@ -392,7 +419,7 @@ export interface components {
              * @default manual
              * @enum {string}
              */
-            source: "manual" | "resume";
+            source: "manual" | "resume" | "interview";
             /** Evidence */
             evidence?: string | null;
         };
@@ -432,6 +459,37 @@ export interface components {
             content: components["schemas"]["Content"];
             /** Approved Version */
             approved_version: number | null;
+        };
+        /** Progress */
+        Progress: {
+            /** History */
+            history: components["schemas"]["Turn"][];
+            question: components["schemas"]["Question"] | null;
+            /** Entries */
+            entries: components["schemas"]["Fact"][];
+        };
+        /** Question */
+        Question: {
+            /** Topic */
+            topic: string;
+            /** Text */
+            text: string;
+        };
+        /** Turn */
+        Turn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Topic */
+            topic: string;
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string | null;
+            /** Followup */
+            followup?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -586,6 +644,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    resume_api_interview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+        };
+    };
+    reply_api_interview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

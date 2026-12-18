@@ -35,7 +35,7 @@ class Fact(Strict):
     start: Date | None = None
     end: Date | None = None
     details: str = Field(default="", max_length=3000)
-    source: Literal["manual", "resume"] = "manual"
+    source: Literal["manual", "resume", "interview"] = "manual"
     evidence: str | None = Field(default=None, max_length=3000)
 
     @model_validator(mode="after")

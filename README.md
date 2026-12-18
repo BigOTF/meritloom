@@ -98,3 +98,7 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 Open /import/ after signing in. Inspect and shorten the extracted text before choosing an AI provider. Contact detection is local and heuristic. The graph classifies individual numbered lines, copies source wording and rejects invalid references. Check names, dates and organizations manually before saving. Existing contact fields take precedence. Approval remains a separate action.
 
 In a two-label synthetic smoke check, Groq and Gemini each returned both expected entries with no extra entries (2/2 precision and 2/2 recall). This small example is insufficient to estimate production accuracy.
+
+## Career interview
+
+Use /interview/ to answer one question at a time. Submitted answers and skipped topics are stored per account. Leaving mid-answer discards unsent text. The interview uses local branching with an optional AI-generated achievement question based on the transferable skill answer. Review and correct entries in the profile editor. Existing entries with the same interview ID are preserved.

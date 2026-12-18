@@ -15,6 +15,7 @@ from app.routes.account import router as account_router
 from app.routes.auth import router
 from app.routes.extraction import router as extraction_router
 from app.routes.ingest import router as ingest_router
+from app.routes.interview import router as interview_router
 from app.routes.profile import router as profile_router
 
 
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.settings = config
     app.include_router(router)
+    app.include_router(interview_router)
     app.include_router(extraction_router)
     app.include_router(ingest_router)
     app.include_router(profile_router)
