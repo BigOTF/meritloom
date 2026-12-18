@@ -102,3 +102,7 @@ In a two-label synthetic smoke check, Groq and Gemini each returned both expecte
 ## Career interview
 
 Use /interview/ to answer one question at a time. Submitted answers and skipped topics are stored per account. Leaving mid-answer discards unsent text. The interview uses local branching with an optional AI-generated achievement question based on the transferable skill answer. Review and correct entries in the profile editor. Existing entries with the same interview ID are preserved.
+
+## Job analysis
+
+Authenticated POST /api/jobs accepts description, optional title and company, and an optional provider. Local analysis uses headings and language cues. AI analysis sends only the description after filtering, with an explicit provider selection. Both modes retain exact excerpts for review. Unknown terms remain keywords. GET or DELETE /api/jobs/{job_id} is owner-scoped. Treat automatic labels as suggestions, especially when a sentence mixes requirements and preferences.

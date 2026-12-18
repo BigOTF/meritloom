@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 15.
+- Done — steps 0 through 16.
 - In progress — none.
-- Up next — step 16.
-- Handoff notes — Save bounded interview turns with cursor checks and stable evidence IDs before profile review.
+- Up next — step 17.
+- Handoff notes — Save authenticated job snapshots with exact source excerpts. Keep external AI analysis opt-in.
 
 ## Scope
 
@@ -100,7 +100,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Implement api/app/agents/interview.py, routes/interview.py, main, profile schema, prompts, migration 0006_interview, tests/test_interview.py and test_database.py. Add web/app/interview/page.tsx, navigation, schema and e2e. advance(history: list[Turn]) -> Question|None selects next topic. Save bounded answers and skips with an optimistic cursor. Use optional provider for a follow-up, never for creating facts.
   - Test skipped work, student branches, restart, duplicate answers, correction and approval pause. From api/ run uv run pytest --live-neon and uv run alembic upgrade head.
   - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
-- [ ] 16. Build job intake and analysis graph for title, company, required and preferred skills, duties, experience and keywords. Verify source excerpts, ambiguous requirements, injection resistance and deletion.
+- [x] 16. Build job intake and analysis graph for title, company, required and preferred skills, duties, experience and keywords. Verify source excerpts, ambiguous requirements, injection resistance and deletion.
+  - Add app/agents/jobs.py, routes/jobs.py, prompts, migration 0007_jobs, tests/test_jobs.py, main and contract. analyze(description: str, classify: Callable | None) -> list[Requirement]. Job input has optional company/title, required and preferred terms, responsibilities, experience and keywords tied to verbatim evidence.
+  - Test ambiguous wording, injected instructions, non-source claims, ownership and deletion. From api/ run uv run pytest --live-neon tests/test_jobs.py tests/test_database.py and uv run alembic upgrade head.
+  - Run from api/ uv run ruff check ., uv run ruff format --check ., uv run pytest and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck and npm run test. For UI changes run npm run build and npm run test:e2e.
 - [ ] 17. Retrieve approved facts, match skills and generate targeted follow-ups. Verify synonyms, negations, missing qualifications, skipped answers and approval before profile updates.
 - [ ] 18. Implement versioned analysis rubric and quality graph. Report keyword coverage, semantic relevance, required/preferred matches, experience, gaps, structure, readability, formatting, weak bullets, measurable results, grammar, clarity, repetition and contact completeness. Verify hand-calculated fixtures, missing denominators, semantic calibration and evidence for each recommendation.
 - [ ] 19. Build tailoring and factual validation graph with immutable baseline and proposed bullet changes. Verify fabricated numbers, altered dates, exaggerated responsibility, invalid citations, rejection paths and unchanged profile.
@@ -126,6 +129,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [ ] 36. Release enhancements through staging and production gates. Repeat evaluations, migrations, end-to-end checks, privacy review and documentation updates. Verify deployed feature smoke tests.
 
 ## Technical decisions
+
+- Save authenticated job snapshots with exact source excerpts. Keep external AI analysis opt-in.
 
 - Save bounded interview turns with cursor checks and stable evidence IDs before profile review.
 
@@ -184,3 +189,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-18 — Step 13. 21 offline API tests and two web tests passed with lint, formatting and type checks.
 - 2026-12-18 — Step 14. 22 API tests, two Vitest and six browser tests passed with lint, types and export. Both providers matched 2 of 2 synthetic labels.
 - 2026-12-18 — Step 15. 29 tests with live Neon, lint, types, two Vitest, build and seven browser checks passed. Migrated to 0006.
+- 2026-12-18 — Step 16. 24 offline tests, seven job and database checks with Neon, both linters, formatting, types and Vitest passed. Development migrated to 0007.
