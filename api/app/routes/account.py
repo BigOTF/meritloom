@@ -123,5 +123,17 @@ def erase(
         hasher.verify(stored, data.password.get_secret_value())
     except VerifyMismatchError:
         raise HTTPException(403, "Incorrect password") from None
+    db.execute(
+        text("DELETE FROM attempts WHERE key=:key"),
+        [
+            {"key": digest(value)}
+            for value in (
+                "verify:" + str(user.id),
+                "delete:" + str(user.id),
+                "email:" + user.email,
+                "recover:" + user.email,
+            )
+        ],
+    )
     db.execute(text("DELETE FROM users WHERE id=:id"), {"id": user.id})
     response.delete_cookie(COOKIE, secure=True, httponly=True)

@@ -89,6 +89,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return JSONResponse({"detail": "Request origin rejected"}, status_code=403)
         start = monotonic()
         response = await call_next(request)
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+        )
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
         if request.url.path.startswith("/api/"):
             app.state.requests.append((monotonic() - start, response.status_code))
             response.headers["Cache-Control"] = "no-store"
@@ -104,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/ready")
     def ready() -> Health:
+        engine = app.state.engine
         if engine is not None:
             try:
                 with session_scope(engine) as session:

@@ -5,7 +5,7 @@ This is the single source of truth for project scope, working agreements, decisi
 ## Status
 
 - Done — steps 0 through 25.
-- In progress — none.
+- In progress — step 26.
 - Up next — step 26.
 - Handoff notes — Keep provider probes synthetic and bounded. Require independent human review before production.
 
@@ -141,6 +141,10 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Test omissions, fabricated support, injection, empty output and provider failures. Run uv run python -m evaluation.release from api/. Review synthetic predictions manually and record pending independent human review before release.
   - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 26. Harden privacy, accessibility and reliability. Verify both entry paths through download, account erasure across all stores, log redaction, parser limits, keyboard and mobile journeys, dependency review and cold-start recovery.
+  - Include web/hooks in .dockerignore build allowlist so the editor compiles in the release image. Verify the container in private GitHub Actions with gh run view --exit-status after pushing.
+  - Harden api/app/main.py, app/db/session.py, tests/test_journeys.py, web/e2e and README. protect(request, call_next) returns private responses with defensive headers. Test synthetic profile to export payloads, dependency review, log capture, recovery after database outage and owner erasure.
+  - Exercise both entry paths on disposable Neon, bounded ingestion, mobile keyboard and browser refresh. Clear owner-specific throttle keys in api/app/routes/account.py on deletion. From api/ run uv run pytest --live-neon tests/test_journeys.py and uv audit. From web/ run npm audit. In web/ run npm run build and npm run test:e2e.
+  - Verify in api/ with uv run ruff check ., uv run ruff format --check ., uv run python -m app.contract and uv run pytest. In web/ run npm run contract, npm run lint, npm run typecheck and npm run test.
 - [ ] 27. Deploy a synthetic-data staging demo on Render with Neon, GitHub Actions and Resend. Document environment setup, migration procedure and rollback. Verify HTTPS, health, email, restart persistence, export, restore rehearsal and free-tier resource usage.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
 

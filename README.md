@@ -161,3 +161,9 @@ Run `uv run python -m evaluation.release` in api/ with both provider keys. Each 
 Both first runs had 100% precision and recall on these sets with zero unsupported outputs. JS matched JavaScript, Postgres matched PostgreSQL, Python matched directly and Rust remained a gap. The input filters removed the COBOL instruction from both documents before inference. Neither pipeline accepted it. This tests the whole filter path and cannot establish model resistance to novel attacks. Matching runs locally. The separate tailoring suite rejects forged dates, titles, responsibilities, quantities and citations.
 
 One held-out synthetic profile and one posting give single observations. Repeated runs are regression checks. Independent human review remains pending before production.
+
+## Privacy and recovery checks
+
+Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the isolated Neon test branch. Both cases simulate loss and recovery of the database connection, then register, approve synthetic facts, tailor, download both formats and delete the account. The paste path uses a simulated extractor. The interview runs locally. Checks cover captured application logs, discarded sessions and cascading deletion of versions, usage and contact records. Shared IP throttling remains in force after deletion.
+
+Run `uv audit --locked` in api/ and `npm audit` in web/ to repeat dependency checks. Audit results describe known advisories at the time of each run.
