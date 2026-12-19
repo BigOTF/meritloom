@@ -705,3 +705,236 @@
     width: 100%;
   }
 }
+.chatDesk.conversation {
+  width: min(100%, 870px);
+  margin: clamp(18px, 4vh, 52px) auto 64px;
+  background: #ffffffef;
+  border: 1px solid white;
+  border-radius: 28px;
+  box-shadow:
+    0 22px 74px #1b3c3610,
+    0 3px 10px #1b3c3605;
+  overflow-wrap: anywhere;
+}
+.conversation .chatHead {
+  padding: 18px clamp(16px, 4vw, 32px);
+  border-color: #e8eeec;
+}
+.chatHead strong {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 800;
+}
+.chatHead strong span,
+.chatHello {
+  font-size: 11px;
+  color: #03674f;
+  font-weight: 750;
+  background: #e6f6ef;
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+.conversation .chatHead a {
+  margin-top: 2px;
+  color: #52706a;
+  font-weight: 600;
+}
+.conversation .chatBody {
+  padding: clamp(16px, 4vw, 36px);
+}
+.conversation .chatResult {
+  padding: 0;
+}
+.welcomeTurn {
+  padding: clamp(14px, 3vw, 28px) 0;
+}
+.welcomeTurn h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  max-width: 18em;
+}
+.welcomeTurn p {
+  font-size: 16px;
+}
+.conversation .chatInput {
+  border: 1px solid #bcd4ce;
+  padding: 16px 18px;
+  background: #fbfdfc;
+  box-shadow: 0 6px 24px #1834310a;
+}
+.conversation .chatInput:focus-within {
+  border-color: #108568;
+  box-shadow: 0 0 0 4px #12856716;
+}
+.conversation .chatInput textarea {
+  min-height: 78px;
+  background: transparent;
+  outline: none;
+}
+.conversation .chatInput > div {
+  border-top: 1px solid #e2ece8;
+  padding-top: 10px;
+}
+.sendHint {
+  font-size: 11px;
+  color: #58716e;
+  margin-left: auto;
+}
+.conversation .chatInput button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.conversation .userTurn {
+  background: #075d50;
+  color: #fff;
+  border-radius: 20px 20px 4px 20px;
+  margin: 10px 0 18px auto;
+  padding: 11px 17px;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.conversation details.userTurn {
+  margin-top: 0;
+}
+.conversation .chatResult > h1 {
+  font-size: 22px;
+  margin: 0;
+}
+.conversation .scorePanel {
+  background: linear-gradient(115deg, #f2faf7, #f6f8fc);
+  margin: 12px 0 24px;
+  border: 1px solid #e3ede9;
+  padding: 14px 18px 6px;
+}
+.conversation .scoreTop {
+  padding: 0 0 12px;
+  gap: 16px;
+  margin: 0;
+}
+.conversation .scoreDial {
+  width: 68px;
+  padding: 5px;
+}
+.conversation .scoreDial > span {
+  font-size: 21px;
+}
+.conversation .scoreTop h3 {
+  font-size: 14px;
+}
+.conversation .scoreTrack {
+  display: inline-flex;
+  width: 47%;
+  margin-right: 3%;
+}
+.conversation .scoreTop strong {
+  display: block;
+  color: #486660;
+  font-size: 13px;
+  font-weight: 600;
+}
+.conversation .scorePanel summary {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.conversation .assistantTurn,
+.conversation .gapPrompt {
+  background: #f0f5f5;
+  color: #153a39;
+  border-radius: 5px 22px 22px;
+  padding: 16px 20px;
+  width: fit-content;
+  max-width: 95%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.conversation .assistantTurn {
+  align-items: center;
+  font-weight: 650;
+  font-size: 14px;
+}
+.conversation .gapPrompt svg,
+.assistantTurn svg {
+  color: #07785d;
+}
+.conversation .gapPrompt small {
+  font-size: 11px;
+  letter-spacing: 0.055em;
+}
+.conversation .gapPrompt h2 {
+  font-size: clamp(19px, 3vw, 23px);
+  margin: 6px 0;
+}
+.conversation .gapPrompt p {
+  max-width: 49ch;
+}
+.conversation .turnReceipt {
+  justify-content: flex-end;
+  color: #006b53;
+  font-weight: 650;
+  font-size: 13px;
+  margin: 0 0 16px auto;
+}
+.conversation .gapChat {
+  scroll-margin: 24px 0;
+  margin: 12px 0;
+}
+.conversation .skillReplies {
+  margin: 16px 0 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.conversation .skillReplies button {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+.conversation .skillReplies button:last-child {
+  color: #47625e;
+}
+.conversation .gapChat form {
+  margin-top: 16px;
+}
+@media (max-width: 620px) {
+  .sendHint,
+  .chatHead strong span {
+    display: none;
+  }
+  .conversation .chatHead {
+    gap: 8px;
+  }
+  .conversation .chatHead button {
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .conversation .scoreTrack {
+    display: flex;
+    width: 100%;
+  }
+  .conversation .gapPrompt {
+    max-width: 100%;
+    padding: 14px;
+    gap: 7px;
+  }
+  .conversation .gapPrompt > svg {
+    display: none;
+  }
+  .conversation .scorePanel {
+    padding: 10px;
+  }
+  .conversation .chatResult .docPane {
+    padding: 3px;
+  }
+  .conversation .skillReplies {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .conversation .chatBody {
+    padding: 14px;
+  }
+  .conversation .scoreTop {
+    gap: 10px;
+  }
+  .conversation .chatInput {
+    padding: 12px;
+  }
+}

@@ -192,6 +192,7 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await page.getByLabel("Your resume line").fill(example);
   await page.getByText("Confirm & rescore").click();
   await expect(page.getByText("Have you used Rust?")).toBeVisible();
+  await expect(page.getByRole("log")).toContainText(example);
   await expect(page.getByText(/33% → 67%/)).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.getByText("No, skip this skill").click();

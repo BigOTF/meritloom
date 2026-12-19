@@ -87,6 +87,8 @@ export default function CareerChat({
   const incomplete = answer.includes("[describe what you did and the result]");
   const [entry, select] = useState("");
   const [saving, setSaving] = useState(false);
+  const [turns, record] = useState<{ term: string; reply: string }[]>([]);
+  const latest = useRef<HTMLElement>(null);
   const [notice, setNotice] = useState("");
   const evidenceRetry = useRef<{ key: string; id: string } | null>(null);
   const entries =
@@ -101,6 +103,15 @@ export default function CareerChat({
   const [addSummary, include] = useState(false);
   const retry = useRef<{ key: string; id: string } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!turns.length) return;
+    latest.current?.scrollIntoView({
+      block: "nearest",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [turns]);
   if (applications) return <Applications />;
   if (!profile?.approved_version)
     return (
@@ -278,6 +289,10 @@ export default function CareerChat({
         );
         return;
       }
+      record((prev) => [
+        ...prev,
+        { term: gap, reply: "Yes, add it to Skills." },
+      ]);
       show(res.data);
       setNotice(
         gap +
@@ -341,6 +356,7 @@ export default function CareerChat({
         );
         return;
       }
+      record((prev) => [...prev, { term: gap, reply: answer }]);
       show(response.data);
       setNotice(
         "Saved to this copy · " +
@@ -357,6 +373,7 @@ export default function CareerChat({
     }
   }
   function clear() {
+    record([]);
     resetAnswer();
     skip([]);
     setNotice("");
@@ -370,13 +387,15 @@ export default function CareerChat({
   }
   return (
     <MotionConfig reducedMotion="user">
-      <section className="chatDesk">
+      <section className="chatDesk conversation">
         <div className="chatHead">
           <span className="chatMark">
             <Sparkles size={21} />
           </span>
           <div>
-            <strong>Meritloom</strong>
+            <strong>
+              Meritloom <span>Career assistant</span>
+            </strong>
             <a href="#resume">
               <FileCheck2 size={14} />
               {profile.version === revision
@@ -397,15 +416,18 @@ export default function CareerChat({
         >
           {!result && (
             <>
-              <h1>What role are you applying for?</h1>
-              <p>
-                Tell me the role or paste the job description. I’ll use your
-                saved resume to prepare a separate copy.
-              </p>
+              <div className="welcomeTurn">
+                <span className="chatHello">Let’s tailor your resume</span>
+                <h1>What role are you applying for?</h1>
+                <p>
+                  Tell me the role or paste the job description. I’ll use your
+                  saved resume to prepare a separate copy.
+                </p>
+              </div>
               {role && (
                 <>
                   <div className="userTurn">{role}</div>
-                  <p>
+                  <p className="assistantTurn">
                     Paste the job description below, including the requirements
                     and responsibilities.
                   </p>
@@ -415,7 +437,10 @@ export default function CareerChat({
           )}
           {(busy || result) && (
             <details className="userTurn">
-              <summary>Job description</summary>
+              <summary>
+                <FileCheck2 size={16} />
+                Job description
+              </summary>
               {message}
             </details>
           )}
@@ -433,11 +458,41 @@ export default function CareerChat({
               className="editor chatResult"
             >
               <h1>{result.name}</h1>
-              {notice && <p role="status">{notice}</p>}
               {result.alignment && <Coverage report={result.alignment} />}
+              {turns.length > 0 && (
+                <div
+                  className="turnHistory"
+                  role="log"
+                  aria-label="Conversation"
+                >
+                  {turns.map(({ term, reply }, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      <div className="assistantTurn">
+                        <Sparkles size={16} />{" "}
+                        {result.alignment.groups.Domain?.includes(term)
+                          ? "Where have you used"
+                          : "Have you used"}{" "}
+                        {term}?
+                      </div>
+                      <div className="userTurn">{reply}</div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+              {notice && (
+                <p role="status" className="turnReceipt">
+                  <Check size={15} />
+                  {notice}
+                </p>
+              )}
               {gap && (skillGap || entries.length > 0) ? (
                 <motion.section
                   key={gap}
+                  ref={latest}
                   className="gapChat"
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -445,7 +500,15 @@ export default function CareerChat({
                   <div className="gapPrompt" aria-live="polite">
                     <Sparkles size={20} />
                     <div>
-                      <small>Check your experience</small>
+                      <small>
+                        Meritloom ·{" "}
+                        {
+                          result.alignment.missing.filter(
+                            (t) => !skipped.includes(t),
+                          ).length
+                        }{" "}
+                        left to review
+                      </small>
                       <h2>
                         {skillGap
                           ? "Have you used " + gap + "?"
@@ -487,6 +550,10 @@ export default function CareerChat({
                         type="button"
                         disabled={saving}
                         onClick={() => {
+                          record((prev) => [
+                            ...prev,
+                            { term: gap, reply: "Skip this one." },
+                          ]);
                           skip([...skipped, gap]);
                           resetAnswer();
                           setNotice("");
@@ -604,6 +671,10 @@ export default function CareerChat({
                           <button
                             type="button"
                             onClick={() => {
+                              record((prev) => [
+                                ...prev,
+                                { term: gap, reply: "Skip this one." },
+                              ]);
                               skip([...skipped, gap]);
                               resetAnswer();
                               setNotice("");
@@ -670,7 +741,7 @@ export default function CareerChat({
                   disabled={busy}
                   aria-label="Message Meritloom"
                   maxLength={16000}
-                  rows={5}
+                  rows={3}
                   placeholder={
                     role
                       ? "Paste the job description…"
@@ -700,8 +771,11 @@ export default function CareerChat({
                       disabled={busy}
                       onChange={(e) => enable(e.target.checked)}
                     />{" "}
-                    AI matching and draft selection
+                    AI matching
                   </label>
+                  <span className="sendHint">
+                    Enter to send · Shift + Enter for a new line
+                  </span>
                   <button
                     aria-label="Send message"
                     className="primary"

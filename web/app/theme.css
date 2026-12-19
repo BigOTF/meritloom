@@ -1,0 +1,167 @@
+/* Shared workspace surfaces. Keep exported document typography independent. */
+body {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  background: #f3f6f5;
+  color: #183637;
+  min-height: 100dvh;
+}
+body:has(.wrap, .workspace) {
+  background:
+    radial-gradient(ellipse at 8% 0%, #dcf2e8, transparent 45%),
+    radial-gradient(ellipse at 95% 10%, #e7e8fa, transparent 44%), #f5f7f6;
+  background-attachment: fixed;
+}
+body :is(.wrap, .entry, .intake, .interview, .landing) {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+}
+body :is(.bar, .intakeTop, .interviewTop) .brand {
+  letter-spacing: -0.055em;
+  font-weight: 830;
+}
+body
+  :is(.panel, .appRow, .chatPane, .record, .intakeCard, .docPane, .jobIntro) {
+  border-color: #dbe6e3;
+  border-radius: 22px;
+  box-shadow:
+    0 12px 38px #12353108,
+    0 2px 6px #12353104;
+}
+body :is(.entry, .intake, .wrap, .interview) :is(h1, h2):not(.document *) {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  font-weight: 760;
+  text-wrap: balance;
+}
+body
+  :is(.entry, .jobs, .editor, .panel)
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  border-color: #bed2cd;
+  border-radius: 12px;
+  background: #fcfefd;
+}
+body :is(.wrap, .intake, .landing, .entry, .interview) :is(button, .action) {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+body :is(.wrap, .entry, .landing, .intake, .interview) .primary:not(:disabled) {
+  background: linear-gradient(125deg, #04785e, #005846);
+  color: white;
+  box-shadow: 0 4px 12px #015a4321;
+}
+body .primary:not(:disabled):hover {
+  box-shadow: 0 6px 20px #015a4336;
+  transform: translateY(-1px);
+}
+body :focus-visible {
+  outline: 3px solid #148467;
+  outline-offset: 3px;
+}
+.landing .studio {
+  box-shadow: 0 24px 64px #24483c12;
+}
+.landing .hero .lead {
+  line-height: 1.7;
+}
+body .entry .panel,
+body .intake .panel {
+  border-radius: 26px;
+  box-shadow: 0 24px 70px #193d3012;
+}
+body .workspaceShell .deskBar {
+  margin: 16px auto 24px;
+  padding: 11px 16px;
+  background: #ffffffed;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  box-shadow: 0 5px 25px #17353309;
+  gap: 14px;
+}
+.workspaceShell .deskBar nav {
+  gap: 6px;
+  min-width: 0;
+}
+.workspaceShell .deskBar nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 13px;
+  min-height: 42px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.workspaceShell .deskBar nav a:hover {
+  background: #eef7f3;
+}
+.workspaceShell .deskBar nav a[aria-current] {
+  background: #e0f4ec;
+  color: #00634d;
+}
+.workspaceShell .deskBar nav .action {
+  background: #f4f6f7;
+}
+@media (max-width: 980px) {
+  body .workspaceShell .deskBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    margin: 10px 0 16px;
+  }
+  .workspaceShell .deskBar nav {
+    overflow-x: auto;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .workspaceShell .deskBar nav a {
+    flex: none;
+    padding: 8px 10px;
+  }
+  .workspaceShell .deskBar .brand {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+@media (max-width: 740px) {
+  .workspaceShell .deskBar {
+    position: relative;
+  }
+  .workspaceShell .deskBar nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    gap: 2px;
+  }
+  .workspaceShell .deskBar nav a:not(.action) {
+    flex-direction: column;
+    white-space: normal;
+    align-self: stretch;
+    font-size: 11px;
+    text-align: center;
+    gap: 4px;
+    padding: 8px 1px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .workspaceShell .deskBar nav a.action {
+    position: absolute;
+    right: 10px;
+    top: 9px;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .workspaceShell .deskBar nav:has(a:only-child) {
+    display: contents;
+  }
+}

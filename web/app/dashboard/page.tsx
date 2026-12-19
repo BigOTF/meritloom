@@ -50,22 +50,38 @@ export default function Dashboard() {
     };
   }, []);
   return (
-    <main className="wrap">
+    <main className="wrap workspaceShell">
       <header className="bar deskBar">
         <Brand />
         <nav aria-label="Workspace">
           {profile !== undefined && (
             <>
-              <a href="#chat" onClick={() => newSession((n) => n + 1)}>
+              <a
+                aria-current={
+                  ["edit", "resume", "applications"].includes(mode)
+                    ? undefined
+                    : "page"
+                }
+                href="#chat"
+                onClick={() => newSession((n) => n + 1)}
+              >
                 <MessagesSquare size={16} /> New chat
               </a>
-              <a href="#resume">
+              <a
+                href="#resume"
+                aria-current={
+                  ["resume", "edit"].includes(mode) ? "page" : undefined
+                }
+              >
                 <FileUser size={16} /> My resume
               </a>
               <Link href="/editor/">
                 <Files size={16} /> Tailored resumes
               </Link>
-              <a href="#applications">
+              <a
+                href="#applications"
+                aria-current={mode === "applications" ? "page" : undefined}
+              >
                 <BriefcaseBusiness size={16} /> Applications
               </a>
             </>
