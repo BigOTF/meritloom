@@ -3,6 +3,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
+from app.agents.extraction import repair_imports
 from app.schemas.profile import Content, Draft, Profile, Version
 from app.security.session import DB, User
 
@@ -21,7 +22,11 @@ def read_profile(user: User, db: DB) -> Profile | None:
         .mappings()
         .first()
     )
-    return Profile(**row) if row else None
+    if not row:
+        return None
+    profile = Profile(**row)
+    profile.content = repair_imports(profile.content)
+    return profile
 
 
 def require_profile(user, db) -> Profile:
@@ -90,7 +95,7 @@ def approved(version: int, user: User, db: DB) -> Content:
     )
     if not value:
         raise HTTPException(404, "Revision not found")
-    return Content.model_validate(value)
+    return repair_imports(Content.model_validate(value))
 
 
 @router.delete("", status_code=204)

@@ -151,3 +151,58 @@ def test_skill_wrap():
         "Backend: Server-Sent Events",
         "Data: SQL, MongoDB (Atlas, Mongoose)",
     ]
+
+
+def test_dated_roles_without_pipes():
+    from app.agents.extraction import local_labels
+
+    source = (
+        "Work experience\nProduct and Engineering Lead, Example (formerly Studio) Oct 2024 – Present\n"
+        "Started as an intern, moved into product\nand engineering leadership.\n"
+        "• Built a dashboard with push\nnotifications.\n• Reduced load time\nby over 50%.\n"
+        "Developer, Example Labs\nSep 2021 –\nJan 2024\n- Fixed a broken\ncheckout flow.\n"
+        "Analyst | Sample | 2020 - 2021\n• Wrote reports.\nSkills\nPython"
+    )
+    roles = [
+        f for f in extract(source, local_labels).facts if f.section == "employment"
+    ]
+    assert [r.title for r in roles] == [
+        "Product and Engineering Lead",
+        "Developer",
+        "Analyst",
+    ]
+    assert roles[0].organization == "Example (formerly Studio)"
+    assert (roles[0].start, roles[0].end) == ("2024-10", "Present")
+    assert roles[0].details.splitlines() == [
+        "Started as an intern, moved into product and engineering leadership.",
+        "Built a dashboard with push notifications.",
+        "Reduced load time by over 50%.",
+    ]
+    assert roles[1].details == "Fixed a broken checkout flow."
+    assert roles[1].end == "2024-01"
+    assert all(f.evidence in source for f in roles)
+
+
+def test_saved_role_repair_preserves_edits():
+    from app.agents.extraction import group_sections, repair_imports
+    from app.schemas.profile import Contact, Content
+
+    old = Content(
+        contact=Contact(),
+        facts=group_sections(
+            [
+                "Experience",
+                "Engineer, Sample Labs Oct 2024 - Present",
+                "• Built mobile",
+                "apps.",
+                "Designer, Studio 2022 - 2024",
+                "Built a website.",
+            ]
+        ),
+    )
+    repaired = repair_imports(old)
+    assert [f.title for f in repaired.facts] == ["Engineer", "Designer"]
+    assert repaired.facts[0].details == "Built mobile apps."
+    assert repaired.facts[0].id == old.facts[0].id and repair_imports(old) == repaired
+    old.facts[0].details = "My edits."
+    assert repair_imports(old) == old

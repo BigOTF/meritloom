@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26u.
+- Done — steps 0 through 26 and revisions 26a through 26v.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -245,7 +245,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Add api/app/services/summaries.py options(job, baseline, content) and routes/documents.py GET summary for role-aligned suggestions, tests/test_summaries.py. Add web/components/SummaryStudio.tsx, ResumeEditor.tsx, app/editor/editor.css, lib/schema.ts, e2e/chat.spec.ts and README. Test years overlap, future dates, partial years, no evidence, JD exaggeration, explicit approval, saved preview and mobile. Use existing versioned edit flow.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26v. Recover dated role headers without pipes and join PDF continuations.
+  - Update api/app/agents/extraction.py split_roles(lines), role_fact(header, block, count) and repair_imports(content) plus routes/profile.py and tests/test_extraction.py. Parse mixed separators and split dates, preserve explicit bullet boundaries, avoid interpreting prose as headers. Repair only untouched resume placeholders in review, preserve IDs, evidence, edits and stored revisions. Verify both synthetic layouts and the previously supplied PDF locally via uv run python - in api/.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Use validated month names and date ranges to identify job headers. Reinterpret only intact fallback imports on read, preserving manual edits and stored snapshots.
 
 - Build editable summaries deterministically from matched skills and recorded roles. Use full non-overlapping months or the approved headline to cap overall years and require explicit application.
 
@@ -406,3 +412,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-19 — Step 26s. 71 offline tests, lint, types, unit tests, static build and 19 browser checks passed. Inspected 375 and 1280 pixel previews.
 - 2026-12-19 — Step 26t. 72 offline checks and seven document tests with live Neon passed after transient database errors. Ruff, lint, types and unit tests passed.
 - 2026-12-19 — Step 26u. 74 offline tests passed with 21 skipped. Ruff, lint, types, two unit tests, static build and 20 browser tests passed including mobile preview and saved summary approval.
+- 2026-12-19 — Step 26v. 76 offline tests passed, 21 integrations skipped. Both linters, formatting, type checks and two web unit tests passed. Local PDF verification returned identical role fields with and without separators.

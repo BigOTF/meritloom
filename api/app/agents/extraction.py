@@ -1,7 +1,7 @@
 import re
 from collections.abc import Callable, Iterator
 from typing import Literal, TypedDict
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
@@ -75,10 +75,11 @@ MONTHS = [
     "nov",
     "dec",
 ]
-DATE = r"(?:[a-z]{3,9}\.?\s+)?[12]\d{3}(?:-(?:0[1-9]|1[0-2]))?"
+MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+DATE = rf"(?:{MONTH}\.?\s+)?[12]\d{{3}}(?:-(?:0[1-9]|1[0-2]))?"
 ROLE = re.compile(
     rf"(?P<title>[^|]{{1,180}}?)(?:,\s+| +at +| *\| *)(?P<company>[^|]{{1,180}}?)"
-    rf"\s*\|\s*(?P<start>{DATE})\s*(?:[-–—]|to)\s*(?P<end>{DATE}|present|current|now)",
+    rf"(?:\s*[|,]\s*|\s+)(?P<start>{DATE})\s*(?:[-–—]|to)\s*(?P<end>{DATE}|present|current|now)",
     re.IGNORECASE,
 )
 BULLET = re.compile(r"^(?:[•●▪◦\x7f]|[-*]\s)\s*")
@@ -144,6 +145,35 @@ def role_fact(header: re.Match[str], block: list[str], count: int) -> Fact:
     )
 
 
+def role_header(lines: list[str], index: int) -> tuple[re.Match[str], int] | None:
+    """Only extend a header for a wrapped date or an explicit delimiter."""
+    line = lines[index]
+    if BULLET.match(line) or re.match(
+        r"^(?:built|led|created|designed|developed|managed|implemented|worked|supported|improved|delivered|maintained|started|fixed|reduced|increased)\s",
+        line,
+        re.IGNORECASE,
+    ):
+        return None
+    for size in range(1, 4):
+        match = ROLE.fullmatch(line)
+        if match and match["title"].strip() and match["company"].strip():
+            return match, size
+        if index + size >= len(lines) or line.endswith((".", "!", "?")):
+            break
+        following = lines[index + size]
+        if BULLET.match(following) or not (
+            re.match(
+                rf"^(?:[|,–—-]|{MONTH}\.?\s|[12]\d{{3}}\b|present$|now$|current$)",
+                following,
+                re.IGNORECASE,
+            )
+            or line.endswith(("|", ",", "–", "—", "-"))
+        ):
+            break
+        line += " " + following
+    return None
+
+
 def split_roles(lines: list[str]) -> tuple[list[Fact], list[str]]:
     """Read whole experience blocks before any provider batch can split a job."""
     roles: list[Fact] = []
@@ -165,16 +195,9 @@ def split_roles(lines: list[str]) -> tuple[list[Fact], list[str]]:
                 for pattern in HEADINGS.values()
             ):
                 break
-            match = ROLE.fullmatch(line)
-            size = 1
-            if (
-                not match
-                and index + 1 < len(lines)
-                and ("|" in line or lines[index + 1].startswith("|"))
-            ):
-                match = ROLE.fullmatch(line + " " + lines[index + 1])
-                size = 2
-            if match and not BULLET.match(line):
+            header = role_header(lines, index)
+            if header:
+                match, size = header
                 headers.append((index, match, size))
                 index += size
             else:
@@ -187,6 +210,41 @@ def split_roles(lines: list[str]) -> tuple[list[Fact], list[str]]:
             stop = headers[i + 1][0] if i + 1 < len(headers) else index
             roles.append(role_fact(match, lines[pos:stop], size))
     return roles, remaining
+
+
+def repair_imports(content: Content) -> Content:
+    """Reinterpret untouched fallback records without modifying stored revisions."""
+    facts = []
+    for fact in content.facts:
+        if (
+            fact.section != "employment"
+            or fact.title != "Work experience"
+            or fact.source != "resume"
+            or not fact.evidence
+            or fact.start
+            or fact.end
+            or fact.stack
+            or fact.organization
+        ):
+            facts.append(fact)
+            continue
+        lines = fact.evidence.splitlines()
+        if fact.details != "\n".join(BULLET.sub("", line) for line in lines).strip():
+            facts.append(fact)
+            continue
+        try:
+            parsed, unused = split_roles(["Work experience", *lines])
+        except ValueError:
+            parsed, unused = [], lines
+        if not parsed or unused:
+            facts.append(fact)
+            continue
+        for i, role in enumerate(parsed):
+            role.id = uuid5(fact.id, str(i)) if i else fact.id
+            facts.append(role)
+    if len(facts) > 150 or len({f.id for f in facts}) != len(facts):
+        return content
+    return content.model_copy(update={"facts": facts})
 
 
 def local_labels(payload: str) -> Labels:
