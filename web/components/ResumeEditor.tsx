@@ -285,9 +285,14 @@ export default function ResumeEditor({
                   ...body,
                   content: {
                     contact,
-                    facts: doc.proposal.facts.map((p) =>
-                      facts.find((f) => f.id === p.id)!,
-                    ),
+                    facts: [
+                      ...doc.proposal.facts.map((p) =>
+                        facts.find((f) => f.id === p.id)!,
+                      ),
+                      ...facts.filter(
+                        (f) => !doc.proposal.facts.some((p) => p.id === f.id),
+                      ),
+                    ],
                   },
                 })
               }
@@ -335,10 +340,10 @@ export default function ResumeEditor({
                   .map((f) => {
                     const base =
                       doc.baseline.facts.find((x) => x.id === f.id) ??
-                      doc.proposal.facts.find((x) => x.id === f.id)!;
-                    const proposed = doc.proposal.facts.find(
-                      (x) => x.id === f.id,
-                    )!;
+                      doc.proposal.facts.find((x) => x.id === f.id) ??
+                      f;
+                    const proposed =
+                      doc.proposal.facts.find((x) => x.id === f.id) ?? f;
                     const changed =
                       proposed.title !== base.title ||
                       proposed.details !== base.details;

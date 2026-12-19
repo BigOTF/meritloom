@@ -59,6 +59,7 @@ def test_confirm_draft(live):
         },
     ).json()
     assert update["body"]["content"]["facts"][0]["details"] == draft["text"]
+    assert update["body"]["content"]["facts"][-1]["details"] == "UI"
     assert update["alignment"]["after"] == 100
     assert c.post(path + "/draft", json=data).status_code == 409
 
@@ -149,7 +150,9 @@ def test_chat_evidence(live):
     assert c.post(path, json=data | {"answer": "Never used SQL."}).status_code == 422
     updated = c.post(path, json=data).json()
     assert updated["alignment"]["after"] == 100
-    assert updated["body"]["content"]["facts"][0]["details"] == data["answer"]
+    assert any(
+        f["details"] == data["answer"] for f in updated["body"]["content"]["facts"]
+    )
     assert c.post(path, json=data).json() == updated
     assert c.post(path, json=data | {"request_id": str(uuid4())}).status_code == 409
     assert c.get("/api/profile").json()["content"] == doc["baseline"]
@@ -164,3 +167,78 @@ def test_chat_evidence(live):
         json={"email": "other@example.com", "password": "A1!synthetic outsider"},
     )
     assert c.post(path, json=data).status_code == 404
+
+
+def test_skill_export_without_database():
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    from app.routes.documents import add_skill
+    from app.schemas.document import Body
+    from app.schemas.profile import Contact, Content, Fact
+    from app.services.exports import render
+
+    doc = uuid4()
+    role = Fact(id=uuid4(), section="employment", title="Developer")
+    facts = [role]
+    add_skill(facts, doc, "GraphQL")
+    add_skill(facts, doc, "Rust")
+    assert len(facts) == 2 and not role.details
+    body = Body(
+        content=Content(contact=Contact(name="Example"), facts=facts),
+        template="classic",
+        rejected=[],
+    )
+    text = PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
+    assert text.lower().index("skills") < text.index("GraphQL, Rust")
+
+
+def test_confirm_skills(live):
+    c, _ = live
+    _, base = seed(
+        c, fact={"id": str(uuid4()), "section": "employment", "title": "Engineer"}
+    )
+    doc = c.post(
+        "/api/documents/generate",
+        json={
+            "description": "GraphQL and Rust required.",
+            "request_id": str(uuid4()),
+            "profile_id": base["profile_id"],
+            "revision": 1,
+        },
+    ).json()
+    url = "/api/documents/" + doc["id"]
+    first = {"request_id": str(uuid4()), "version": 1, "term": "GraphQL"}
+    assert c.post(url + "/skills", json=first | {"term": "SQL"}).status_code == 422
+    for _ in range(2):
+        assert c.post(url + "/skills", json=first).json()["version"] == 2
+    second = c.post(
+        url + "/skills", json={"request_id": str(uuid4()), "version": 2, "term": "Rust"}
+    ).json()
+    assert second["alignment"]["after"] == 100
+    skills = [
+        f["details"]
+        for f in second["body"]["content"]["facts"]
+        if f["section"] == "skill"
+    ]
+    assert skills == ["GraphQL, Rust"]
+    assert c.get("/api/profile").json()["content"] == doc["baseline"]
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    assert (
+        "GraphQL, Rust"
+        in PdfReader(BytesIO(c.get(url + "/export/pdf?version=3").content))
+        .pages[0]
+        .extract_text()
+    )
+    for version, target in [(3, 1), (4, 3)]:
+        assert (
+            c.post(
+                url + "/restore",
+                json={"request_id": str(uuid4()), "version": version, "target": target},
+            ).status_code
+            == 200
+        )

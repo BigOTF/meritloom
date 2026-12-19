@@ -1,5 +1,5 @@
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -20,6 +20,7 @@ from app.schemas.document import (
     Summary,
     VersionInfo,
 )
+from app.schemas.profile import Fact
 from app.security.session import DB, User, throttle
 from app.services.gateway import Gateway, permitted
 from app.services.glossary import Explanation, Term, lookup
@@ -133,6 +134,15 @@ def suggest(
     return draft(fact, data.term, choose if data.provider else None)
 
 
+class SkillConfirmation(Mutation):
+    term: str = Field(min_length=1, max_length=64)
+
+
+@router.post("/{doc}/skills")
+def confirm_skill(doc: UUID, data: SkillConfirmation, user: User, db: DB) -> Generated:
+    return record_evidence(doc, data, user, db)
+
+
 class Evidence(Mutation):
     replace_index: int | None = Field(default=None, ge=0)
     fact_id: UUID
@@ -142,16 +152,65 @@ class Evidence(Mutation):
 
 @router.post("/{doc}/evidence")
 def answer(doc: UUID, data: Evidence, user: User, db: DB) -> Generated:
+    return record_evidence(doc, data, user, db)
+
+
+def record_evidence(
+    doc: UUID, data: Evidence | SkillConfirmation, user: User, db: DB
+) -> Generated:
     current = documents.get(db, user.id, doc)
     job = jobs.read_job(current.job_id, user, db)
     body = documents.version_body(db, user.id, doc, data.version)
     before = rescore(job, current.baseline, body.content)
-    fact = next((f for f in body.content.facts if f.id == data.fact_id), None)
-    if (
-        not fact
-        or fact.section not in {"employment", "project", "skill", "achievement"}
-        or data.term not in before.missing
-    ):
+    if data.term not in before.missing:
+        raise HTTPException(422, "Choose a missing term.")
+    skill = data.term not in before.groups.get("Domain", [])
+    if isinstance(data, Evidence):
+        add_example(body.content.facts, data)
+        checked = rescore(job, current.baseline, body.content)
+        if data.term not in checked.strong or not set(before.strong).issubset(
+            checked.strong
+        ):
+            raise HTTPException(
+                422, "Use an example with the requested term and keep existing matches."
+            )
+    elif not skill:
+        raise HTTPException(422, "Provide a domain example.")
+    if skill:
+        add_skill(body.content.facts, doc, data.term)
+    report = rescore(job, current.baseline, body.content)
+    if data.term not in report.strong:
+        raise HTTPException(422, "Could not confirm the term.")
+    saved = documents.save(db, user.id, doc, data, body, trusted_skills=True)
+    return Generated(**saved.model_dump(), alignment=report)
+
+
+def add_skill(facts: list[Fact], doc: UUID, term: str) -> None:
+    identifier = uuid5(doc, "confirmed-skills")
+    row = next((f for f in facts if f.id == identifier and f.section == "skill"), None)
+    if row:
+        if len(row.details) + len(term) + 2 > 3000:
+            raise HTTPException(422, "Skills list full.")
+        row.details = ", ".join(filter(None, [row.details, term]))
+    elif len(facts) < 150 and not any(f.id == identifier for f in facts):
+        index = next(
+            (i for i, f in enumerate(facts) if f.section == "skill"), len(facts)
+        )
+        facts.insert(
+            index, Fact(id=identifier, section="skill", title="Skills", details=term)
+        )
+    else:
+        raise HTTPException(422, "No room for another entry.")
+
+
+def add_example(facts: list[Fact], data: Evidence) -> None:
+    fact = next((f for f in facts if f.id == data.fact_id), None)
+    if not fact or fact.section not in {
+        "employment",
+        "project",
+        "skill",
+        "achievement",
+    }:
         raise HTTPException(422, "Choose an existing entry and an open gap.")
     if "[describe what you did and the result]" in data.answer:
         raise HTTPException(422, "Complete the example first.")
@@ -166,11 +225,6 @@ def answer(doc: UUID, data: Evidence, user: User, db: DB) -> Generated:
     if len(details) > 3000 or len(data.answer.split()) < 3:
         raise HTTPException(422, "Use one short example.")
     fact.details = details
-    report = rescore(job, current.baseline, body.content)
-    if data.term not in report.strong or not set(before.strong).issubset(report.strong):
-        raise HTTPException(422, "Include a confirmed example with the requested term.")
-    saved = documents.save(db, user.id, doc, data, body)
-    return Generated(**saved.model_dump(), alignment=report)
 
 
 @router.post("", status_code=201)

@@ -147,7 +147,7 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   const box = page.getByLabel("Message Meritloom");
   await box.fill("Required skills: React, SQL, Rust");
   await box.press("Enter");
-  await expect(page.getByText("Where have you used SQL?")).toBeVisible();
+  await expect(page.getByText("Have you used SQL?")).toBeVisible();
   await expect(page.getByText("Download PDF")).toHaveCount(0);
   await page.route("**/api/documents/explain", (r) => {
     expect(r.request().postDataJSON()).toEqual({ term: "SQL" });
@@ -162,6 +162,8 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await expect(
     page.getByText("SQL is a language for databases."),
   ).toBeVisible();
+  await expect(page.getByText("Choose a resume entry")).toHaveCount(0);
+  await page.getByText("Add with an example").click();
   await page.getByText("Choose a resume entry").click();
   const search = page.getByRole("combobox");
   await search.fill("unknown");
@@ -189,11 +191,67 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await expect(page.getByText("Confirm & rescore")).toBeDisabled();
   await page.getByLabel("Your resume line").fill(example);
   await page.getByText("Confirm & rescore").click();
-  await expect(page.getByText("Where have you used Rust?")).toBeVisible();
+  await expect(page.getByText("Have you used Rust?")).toBeVisible();
   await expect(page.getByText(/33% → 67%/)).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
-  await page.getByText("Skip this question").click();
+  await page.getByText("No, skip this skill").click();
   await expect(page.locator(".document")).toContainText(example);
   await expect(page.getByText("2 matched · 1 missing")).toBeVisible();
+  await expect(page.getByText("Download PDF")).toBeEnabled();
+});
+test("confirm a skill without choosing an entry", async ({ page }) => {
+  const content = { contact: { name: "Example" }, facts: [] };
+  const skill = {
+    id: "s",
+    title: "Skills",
+    section: "skill",
+    details: "GraphQL",
+    source: "manual",
+  };
+  const doc = (saved: boolean) => ({
+    id: "d",
+    version: saved ? 2 : 1,
+    name: "Developer",
+    job_id: "j",
+    baseline: content,
+    proposal: content,
+    body: {
+      content: saved ? { ...content, facts: [skill] } : content,
+      template: "classic",
+      rejected: [],
+    },
+    alignment: {
+      before: 0,
+      after: saved ? 100 : 0,
+      total: 1,
+      hits: saved ? 1 : 0,
+      strong: saved ? ["GraphQL"] : [],
+      missing: saved ? [] : ["GraphQL"],
+      groups: { Technology: ["GraphQL"] },
+      priorities: [],
+      changes: [],
+      iterations: [],
+      questions: [],
+    },
+  });
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({ json: { id: "p", version: 1, approved_version: 1, content } }),
+  );
+  await page.route("**/api/documents/generate", (r) =>
+    r.fulfill({ json: doc(false) }),
+  );
+  await page.route("**/api/documents/d/skills", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      term: "GraphQL",
+      version: 1,
+    });
+    return r.fulfill({ json: doc(true) });
+  });
+  await page.goto("/dashboard/");
+  const box = page.getByLabel("Message Meritloom");
+  await box.fill("GraphQL required.");
+  await box.press("Enter");
+  await page.getByText("Yes, add GraphQL to Skills").click();
+  await expect(page.locator(".document")).toContainText("GraphQL");
   await expect(page.getByText("Download PDF")).toBeEnabled();
 });

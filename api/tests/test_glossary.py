@@ -21,7 +21,7 @@ def test_search(monkeypatch):
             200,
             request=httpx.Request("POST", url),
             json={
-                "answer": "A helpful definition.",
+                "answer": "UI means user interface.",
                 "results": [
                     {"url": "javascript:bad"},
                     {"url": "https://example.org/guide"},
@@ -37,3 +37,21 @@ def test_search(monkeypatch):
 
     monkeypatch.setattr(httpx, "post", timeout)
     assert "user interface" in lookup("UI", SecretStr("test")).meaning
+
+
+def test_graphql_without_search_and_irrelevant_answer(monkeypatch):
+    def search(url, **options):
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "answer": "GraphQL is a type of chart.",
+                "results": [{"url": "https://example.org/graphs"}],
+            },
+        )
+
+    monkeypatch.setattr(httpx, "post", search)
+    for key in (None, SecretStr("test")):
+        result = lookup("GraphQL", key)
+        assert "API" in result.meaning and "mutation" in result.meaning
+        assert not result.source

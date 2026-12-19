@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import {
+  Check,
+  MessageSquarePlus,
   ArrowUp,
   ArrowUpRight,
   Files,
@@ -89,11 +91,13 @@ export default function CareerChat({
   const evidenceRetry = useRef<{ key: string; id: string } | null>(null);
   const entries =
     result?.body.content.facts.filter((f) =>
-      ["employment", "project", "skill", "achievement"].includes(f.section),
+      ["employment", "project", "achievement"].includes(f.section),
     ) ?? [];
   const gap = result?.alignment?.missing.find(
     (term) => !skipped.includes(term),
   );
+  const [exampleMode, askExample] = useState(false);
+  const skillGap = !!gap && !result?.alignment.groups.Domain?.includes(gap);
   const [addSummary, include] = useState(false);
   const retry = useRef<{ key: string; id: string } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -242,12 +246,53 @@ export default function CareerChat({
     void requestDraft(id);
   }
   function resetAnswer() {
+    askExample(false);
     cancelDraft();
     setSuggestion(undefined);
     setAnswer("");
     select("");
     fail("");
     evidenceRetry.current = null;
+  }
+  async function confirmSkill() {
+    if (!gap || !result || saving) return;
+    const key = JSON.stringify(["skill", result.id, result.version, gap]);
+    if (evidenceRetry.current?.key !== key)
+      evidenceRetry.current = { key, id: crypto.randomUUID() };
+    setSaving(true);
+    fail("");
+    try {
+      const res = await api.POST("/api/documents/{doc}/skills", {
+        params: { path: { doc: result.id } },
+        body: {
+          version: result.version,
+          request_id: evidenceRetry.current.id,
+          term: gap,
+        },
+      });
+      if (!res.data) {
+        fail(
+          res.response.status === 409
+            ? "This draft changed. Open the latest version."
+            : "Couldn’t save the skill. Please retry or skip it.",
+        );
+        return;
+      }
+      show(res.data);
+      setNotice(
+        gap +
+          " added to Skills · " +
+          result.alignment.after +
+          "% → " +
+          res.data.alignment.after +
+          "%",
+      );
+      resetAnswer();
+    } catch {
+      fail("Connection interrupted. Retry to save this skill.");
+    } finally {
+      setSaving(false);
+    }
   }
   async function confirmEvidence() {
     if (
@@ -390,7 +435,7 @@ export default function CareerChat({
               <h1>{result.name}</h1>
               {notice && <p role="status">{notice}</p>}
               {result.alignment && <Coverage report={result.alignment} />}
-              {gap && entries.length > 0 ? (
+              {gap && (skillGap || entries.length > 0) ? (
                 <motion.section
                   key={gap}
                   className="gapChat"
@@ -401,113 +446,185 @@ export default function CareerChat({
                     <Sparkles size={20} />
                     <div>
                       <small>Check your experience</small>
-                      <h2>Where have you used {gap}?</h2>
-                      <p>What did you do, and what changed as a result?</p>
+                      <h2>
+                        {skillGap
+                          ? "Have you used " + gap + "?"
+                          : "Where have you used " + gap + "?"}
+                      </h2>
+                      <p>
+                        {skillGap
+                          ? "If you’ve used it, add it directly to Skills on this copy. You can also include an example."
+                          : "What did you do, and what changed as a result?"}
+                      </p>
                       <Definition term={gap} />
                     </div>
                   </div>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void confirmEvidence();
-                    }}
-                  >
-                    <fieldset disabled={saving}>
-                      <EntryPicker
-                        entries={entries}
-                        value={entry}
-                        select={chooseEntry}
-                      />
-                      {entry && (
-                        <div className="draftTools">
-                          <span role="status">
-                            {drafting
-                              ? "Preparing your draft…"
-                              : draftHint ||
-                                (incomplete
-                                  ? "Replace the bracketed text with a real example, or skip this question."
-                                  : suggestion?.replace_index != null
-                                    ? suggestion.assisted
-                                      ? "AI selected this edit"
-                                      : "Suggested edit from your resume"
-                                    : "")}
-                          </span>
-                          {!drafting && !answer && (
-                            <button
-                              type="button"
-                              onClick={() => void requestDraft(entry)}
-                            >
-                              <Sparkles size={15} /> Draft for me
+                  {skillGap && !exampleMode ? (
+                    <motion.div
+                      className="skillReplies"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => void confirmSkill()}
+                      >
+                        <Check size={18} />
+                        {saving ? "Adding…" : "Yes, add " + gap + " to Skills"}
+                      </button>
+                      {entries.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => askExample(true)}
+                        >
+                          <MessageSquarePlus size={17} />
+                          Add with an example
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          skip([...skipped, gap]);
+                          resetAnswer();
+                          setNotice("");
+                        }}
+                      >
+                        No, skip this skill
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          skip(result.alignment.missing);
+                          resetAnswer();
+                          setNotice("");
+                        }}
+                      >
+                        Review draft now
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void confirmEvidence();
+                      }}
+                    >
+                      <fieldset disabled={saving}>
+                        {skillGap && (
+                          <div className="draftTools">
+                            <span>
+                              Confirming adds {gap} to Skills and saves your
+                              example below.
+                            </span>
+                            <button type="button" onClick={() => resetAnswer()}>
+                              Back to choices
                             </button>
-                          )}
-                        </div>
-                      )}
-                      {suggestion?.replace_index != null && (
-                        <details className="originalLine">
-                          <summary>Line this will replace</summary>
-                          <p>
-                            {
-                              entries
-                                .find((f) => f.id === entry)
-                                ?.details.split(/\r?\n/)[
-                                suggestion.replace_index
-                              ]
-                            }
-                          </p>
-                        </details>
-                      )}
-                      <label>
-                        Your resume line
-                        <textarea
-                          rows={3}
-                          required
-                          maxLength={450}
-                          value={answer}
-                          onChange={(e) => {
-                            cancelDraft();
-                            setAnswer(e.target.value.replace(/[\r\n]+/g, " "));
-                          }}
-                          placeholder={"Describe your work using " + gap + "…"}
+                          </div>
+                        )}
+                        <EntryPicker
+                          entries={entries}
+                          value={entry}
+                          select={chooseEntry}
                         />
-                      </label>
-                      <p>
-                        Confirm only what’s true. This line goes into your
-                        tailored copy exactly as written. Your saved profile
-                        stays unchanged.
-                      </p>
-                      <div className="gapActions">
-                        <button
-                          className="primary action"
-                          type="submit"
-                          disabled={
-                            !entry || !answer.trim() || drafting || incomplete
-                          }
-                        >
-                          {saving ? "Saving…" : "Confirm & rescore"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            skip([...skipped, gap]);
-                            resetAnswer();
-                            setNotice("");
-                          }}
-                        >
-                          Skip this question
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            skip(result.alignment.missing);
-                            resetAnswer();
-                            setNotice("");
-                          }}
-                        >
-                          Review draft now
-                        </button>
-                      </div>
-                    </fieldset>
-                  </form>
+                        {entry && (
+                          <div className="draftTools">
+                            <span role="status">
+                              {drafting
+                                ? "Preparing your draft…"
+                                : draftHint ||
+                                  (incomplete
+                                    ? "Replace the bracketed text with a real example, or skip this question."
+                                    : suggestion?.replace_index != null
+                                      ? suggestion.assisted
+                                        ? "AI selected this edit"
+                                        : "Suggested edit from your resume"
+                                      : "")}
+                            </span>
+                            {!drafting && !answer && (
+                              <button
+                                type="button"
+                                onClick={() => void requestDraft(entry)}
+                              >
+                                <Sparkles size={15} /> Draft for me
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {suggestion?.replace_index != null && (
+                          <details className="originalLine">
+                            <summary>Line this will replace</summary>
+                            <p>
+                              {
+                                entries
+                                  .find((f) => f.id === entry)
+                                  ?.details.split(/\r?\n/)[
+                                  suggestion.replace_index
+                                ]
+                              }
+                            </p>
+                          </details>
+                        )}
+                        <label>
+                          Your resume line
+                          <textarea
+                            rows={3}
+                            required
+                            maxLength={450}
+                            value={answer}
+                            onChange={(e) => {
+                              cancelDraft();
+                              setAnswer(
+                                e.target.value.replace(/[\r\n]+/g, " "),
+                              );
+                            }}
+                            placeholder={
+                              "Describe your work using " + gap + "…"
+                            }
+                          />
+                        </label>
+                        <p>
+                          Confirm only what’s true. This line goes into your
+                          tailored copy exactly as written. Your saved profile
+                          stays unchanged.
+                        </p>
+                        <div className="gapActions">
+                          <button
+                            className="primary action"
+                            type="submit"
+                            disabled={
+                              !entry || !answer.trim() || drafting || incomplete
+                            }
+                          >
+                            {saving ? "Saving…" : "Confirm & rescore"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              skip([...skipped, gap]);
+                              resetAnswer();
+                              setNotice("");
+                            }}
+                          >
+                            Skip this question
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              skip(result.alignment.missing);
+                              resetAnswer();
+                              setNotice("");
+                            }}
+                          >
+                            Review draft now
+                          </button>
+                        </div>
+                      </fieldset>
+                    </form>
+                  )}
                 </motion.section>
               ) : (
                 <>

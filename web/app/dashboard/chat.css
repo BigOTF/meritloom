@@ -656,3 +656,52 @@
   cursor: pointer;
   font-weight: 700;
 }
+.skillReplies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0 32px;
+}
+.skillReplies button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  border-radius: 22px;
+  border: 1px solid #add2c7;
+  background: white;
+  color: #10483d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.skillReplies button:first-child {
+  background: #056b53;
+  color: white;
+  border-color: #056b53;
+}
+.skillReplies button:last-child {
+  border-color: transparent;
+  background: transparent;
+}
+.skillReplies button:hover {
+  background: #e0f3eb;
+}
+.skillReplies button:first-child:hover {
+  background: #004e3e;
+}
+.skillReplies button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 540px) {
+  .skillReplies {
+    margin-left: 0;
+    display: grid;
+  }
+  .skillReplies button {
+    width: 100%;
+  }
+}

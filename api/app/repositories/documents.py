@@ -101,7 +101,13 @@ def create(
 
 
 def save(
-    db: Session, owner: UUID, doc: UUID, mutation: Mutation, body: Body
+    db: Session,
+    owner: UUID,
+    doc: UUID,
+    mutation: Mutation,
+    body: Body,
+    *,
+    trusted_skills: bool = False,
 ) -> Document:
     current = get(db, owner, doc, True)
     prior = db.execute(
@@ -122,6 +128,11 @@ def save(
         raise HTTPException(409, "Version changed. Reload before saving.")
     # Only the server-generated proposal may introduce a derived summary.
     source = {f.id: f for f in current.proposal.facts}
+    # Only a confirmation or a stored version can introduce a new skill row.
+    extra = body if trusted_skills else current.body
+    for fact in extra.content.facts:
+        if fact.section == "skill" and fact.source == "manual":
+            source.setdefault(fact.id, fact)
     if not set(body.rejected) <= source.keys() or len(body.content.facts) != len(
         source
     ):
@@ -145,7 +156,14 @@ def save(
 def restore(
     db: Session, owner: UUID, doc: UUID, target: int, mutation: Mutation
 ) -> Document:
-    return save(db, owner, doc, mutation, version_body(db, owner, doc, target))
+    return save(
+        db,
+        owner,
+        doc,
+        mutation,
+        version_body(db, owner, doc, target),
+        trusted_skills=True,
+    )
 
 
 def version_body(db: Session, owner: UUID, doc: UUID, target: int) -> Body:

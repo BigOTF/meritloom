@@ -316,7 +316,11 @@ def rescore(
         changes.append("Prioritized entries linked to the posting.")
     for f in best.facts:
         if f.id not in source:
-            changes.append("Added a summary from an approved role.")
+            changes.append(
+                "Added confirmed skills."
+                if f.section == "skill"
+                else "Added a summary from an approved role."
+            )
         elif f != source[f.id]:
             changes.append(f"Updated {f.section} · {source[f.id].title}")
     return Alignment(

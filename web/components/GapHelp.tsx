@@ -144,7 +144,7 @@ export function EntryPicker({
         }
       }}
     >
-      <span id={id + "-label"}>Where should this go?</span>
+      <span id={id + "-label"}>Which role or project shows this?</span>
       <button
         ref={trigger}
         className="entryTrigger"
