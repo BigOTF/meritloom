@@ -59,7 +59,7 @@ def test_confirm_draft(live):
         },
     ).json()
     assert update["body"]["content"]["facts"][0]["details"] == draft["text"]
-    assert update["body"]["content"]["facts"][-1]["details"] == "UI"
+    assert update["body"]["content"]["facts"][-1]["details"] == "Frontend: UI"
     assert update["alignment"]["after"] == 100
     assert c.post(path + "/draft", json=data).status_code == 409
 
@@ -174,24 +174,28 @@ def test_skill_export_without_database():
 
     from pypdf import PdfReader
 
-    from app.routes.documents import add_skill
     from app.schemas.document import Body
     from app.schemas.profile import Contact, Content, Fact
     from app.services.exports import render
+    from app.services.skills import add_skill
 
     doc = uuid4()
     role = Fact(id=uuid4(), section="employment", title="Developer")
     facts = [role]
     add_skill(facts, doc, "GraphQL")
     add_skill(facts, doc, "Rust")
-    assert len(facts) == 2 and not role.details
+    assert len(facts) == 3 and not role.details
     body = Body(
         content=Content(contact=Contact(name="Example"), facts=facts),
         template="classic",
         rejected=[],
     )
     text = PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
-    assert text.lower().index("skills") < text.index("GraphQL, Rust")
+    assert (
+        text.lower().index("skills")
+        < text.index("Backend and APIs: GraphQL")
+        < text.index("Languages: Rust")
+    )
 
 
 def test_confirm_skills(live):
@@ -222,14 +226,14 @@ def test_confirm_skills(live):
         for f in second["body"]["content"]["facts"]
         if f["section"] == "skill"
     ]
-    assert skills == ["GraphQL, Rust"]
+    assert skills == ["Backend and APIs: GraphQL", "Languages: Rust"]
     assert c.get("/api/profile").json()["content"] == doc["baseline"]
     from io import BytesIO
 
     from pypdf import PdfReader
 
     assert (
-        "GraphQL, Rust"
+        "Backend and APIs: GraphQL"
         in PdfReader(BytesIO(c.get(url + "/export/pdf?version=3").content))
         .pages[0]
         .extract_text()
@@ -242,3 +246,36 @@ def test_confirm_skills(live):
             ).status_code
             == 200
         )
+
+
+def test_legacy_grouping():
+    from uuid import uuid5
+
+    from app.schemas.document import Body
+    from app.schemas.profile import Contact, Content, Fact
+    from app.services.skills import normalize_skills
+
+    doc = uuid4()
+    rows = [
+        Fact(id=uuid4(), section="skill", title=t)
+        for t in ("Frontend: React", "Backend and APIs: Node.js", "Quality: Jest")
+    ]
+    rows.insert(
+        0,
+        Fact(
+            id=uuid5(doc, "confirmed-skills"),
+            section="skill",
+            title="Skills",
+            details="UI, GraphQL, testing",
+        ),
+    )
+    original = Body(
+        content=Content(contact=Contact(), facts=rows), template="classic", rejected=[]
+    )
+    updated = normalize_skills(original, doc)
+    assert [f.title for f in updated.content.facts] == [
+        "Frontend: React, UI",
+        "Backend and APIs: Node.js, GraphQL",
+        "Quality: Jest, testing",
+    ]
+    assert len(original.content.facts) == 4

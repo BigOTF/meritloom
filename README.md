@@ -198,3 +198,5 @@ Open the question’s definition to look up a recognized skill. Create an API ke
 Selecting a resume entry requests an editable draft. Recognized equivalents can update an existing line. With AI matching enabled, the model can select a supported candidate through the gateway. When support is missing, complete the bracketed prompt or skip it. Nothing is saved until confirmation.
 
 For a missing skill, confirm it directly into the tailored Skills section or add it with a work example. Skipping leaves the gap visible. Industry terms require an example. The original profile stays unchanged. Common skill definitions use local wording with optional Tavily reading links. Unsupported lookups explicitly report when no definition is available.
+
+Confirmed skills join matching headings in the tailored resume. Older automatically added skill lists are grouped when read. The approved profile and stored history stay unchanged.

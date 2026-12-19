@@ -1,5 +1,5 @@
 from typing import Literal
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -24,6 +24,7 @@ from app.schemas.profile import Fact
 from app.security.session import DB, User, throttle
 from app.services.gateway import Gateway, permitted
 from app.services.glossary import Explanation, Term, lookup
+from app.services.skills import add_skill
 
 router = APIRouter(prefix="/api/documents")
 
@@ -183,24 +184,6 @@ def record_evidence(
         raise HTTPException(422, "Could not confirm the term.")
     saved = documents.save(db, user.id, doc, data, body, trusted_skills=True)
     return Generated(**saved.model_dump(), alignment=report)
-
-
-def add_skill(facts: list[Fact], doc: UUID, term: str) -> None:
-    identifier = uuid5(doc, "confirmed-skills")
-    row = next((f for f in facts if f.id == identifier and f.section == "skill"), None)
-    if row:
-        if len(row.details) + len(term) + 2 > 3000:
-            raise HTTPException(422, "Skills list full.")
-        row.details = ", ".join(filter(None, [row.details, term]))
-    elif len(facts) < 150 and not any(f.id == identifier for f in facts):
-        index = next(
-            (i for i, f in enumerate(facts) if f.section == "skill"), len(facts)
-        )
-        facts.insert(
-            index, Fact(id=identifier, section="skill", title="Skills", details=term)
-        )
-    else:
-        raise HTTPException(422, "No room for another entry.")
 
 
 def add_example(facts: list[Fact], data: Evidence) -> None:

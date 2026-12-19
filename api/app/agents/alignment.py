@@ -78,6 +78,7 @@ def keywords(job: Job) -> dict[str, list[str]]:
             and re.fullmatch(r"[A-Z][A-Za-z0-9.+#-]{1,32}", raw)
             and raw.lower()
             not in {
+                "pi",
                 "qualifications",
                 "training",
                 "inclusion",
@@ -105,14 +106,19 @@ def contains(text: str, term: str) -> bool:
     )
 
 
+def evidence_text(f: Fact) -> str:
+    text = f"{f.degree}\n{f.title}\n{f.details}\n{f.stack}"
+    if f.section == "skill":
+        return re.sub(r"(?m)^[^:\n]{1,48}:\s*", "", text)
+    return text
+
+
 def coverage(content: Content, terms: list[str]) -> list[str]:
     clauses = [
         line
         for f in content.facts
         if f.section != "goal" or summary(f)
-        for line in re.split(
-            r"[;\n]|\.\s+", f"{f.degree}\n{f.title}\n{f.details}\n{f.stack}"
-        )
+        for line in re.split(r"[;\n]|\.\s+", evidence_text(f))
         if line and not NEGATIVE.search(line)
     ]
     return [term for term in terms if any(contains(line, term) for line in clauses)]

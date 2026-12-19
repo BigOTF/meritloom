@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.tailoring import Comparison
 from app.schemas.document import Body, Create, Document, Mutation, Summary, VersionInfo
+from app.services.skills import normalize_skills
 
 
 def get(db: Session, owner: UUID, doc: UUID, lock: bool = False) -> Document:
@@ -24,7 +25,9 @@ def get(db: Session, owner: UUID, doc: UUID, lock: bool = False) -> Document:
     )
     if not row:
         raise HTTPException(404, "Resume not found")
-    return Document(**row)
+    result = Document(**row)
+    result.body = normalize_skills(result.body, doc)
+    return result
 
 
 def listing(db: Session, owner: UUID) -> list[Summary]:
@@ -174,7 +177,7 @@ def version_body(db: Session, owner: UUID, doc: UUID, target: int) -> Body:
     )
     if payload is None:
         raise HTTPException(404, "Version not found")
-    return Body.model_validate(payload)
+    return normalize_skills(Body.model_validate(payload), doc)
 
 
 def remove(db: Session, owner: UUID, doc: UUID, version: int):

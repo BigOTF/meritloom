@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26s.
+- Done — steps 0 through 26 and revisions 26a through 26t.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -237,7 +237,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Update web/app/globals.css, layout.tsx, dashboard/{page.tsx,chat.css}, components/CareerChat.tsx and e2e/chat.spec.ts. Render a chat transcript of accepted and skipped terms, scroll to the active turn with reduced motion, keep navigation responsive and separate the score from replies. Test narrow widths, reset, keyboard and no-answer paths.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26t. Classify confirmed skills into existing or new categories.
+  - Implement api/app/services/skills.py add_skill(facts, doc, term) and normalize_skills(body, doc), integrate routes/documents.py and repositories/documents.py, update agents/alignment.py, tests/test_documents.py and README. Keep approved snapshots intact, handle old uncategorized additions, duplicates, full rows and avoid scoring headings or ambiguous Pi. Verify category placement, replay, PDF and restore via uv run pytest --live-neon tests/test_documents.py from api/.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Group only user-confirmed additions on the tailored copy. Ignore category labels in coverage and suppress ambiguous standalone Pi.
 
 - Keep chat turns in session state, respecting reduced motion. Use compact workspace navigation on mobile.
 
@@ -392,3 +398,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-19 — Step 26r in progress. 71 offline tests passed, 21 skipped. Ruff, lint, types, unit tests, build and 19 browser cases passed after rerunning one browser launch failure. Live public GraphQL lookup returned a source. Live document tests blocked by rejected disposable database credentials. Keep step unchecked until verified.
 - 2026-12-19 — Step 26r. Verified the refreshed direct test endpoint. All six document tests passed including five live Neon cases, skill confirmation, replay, restoration and PDF export. Earlier offline and web checks passed.
 - 2026-12-19 — Step 26s. 71 offline tests, lint, types, unit tests, static build and 19 browser checks passed. Inspected 375 and 1280 pixel previews.
+- 2026-12-19 — Step 26t. 72 offline checks and seven document tests with live Neon passed after transient database errors. Ruff, lint, types and unit tests passed.
