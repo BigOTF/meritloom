@@ -256,3 +256,66 @@ test("confirm a skill without choosing an entry", async ({ page }) => {
   await expect(page.locator(".document")).toContainText("GraphQL");
   await expect(page.getByText("Download PDF")).toBeEnabled();
 });
+test("rewrite summary only on approval and cap requested years", async ({
+  page,
+}) => {
+  const fact = {
+    id: "summary",
+    section: "goal",
+    title: "Summary",
+    details: "Developer with 3+ years of experience.",
+  };
+  const content = { contact: { name: "Sample" }, facts: [fact] };
+  const doc = {
+    id: "d",
+    version: 1,
+    job_id: "j",
+    name: "Frontend Engineer",
+    baseline: content,
+    proposal: content,
+    body: { content, template: "classic", rejected: [] },
+  };
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({ json: { id: "p", version: 1, approved_version: 1, content } }),
+  );
+  await page.route("**/api/documents/generate", (r) =>
+    r.fulfill({ json: doc }),
+  );
+  await page.route("**/api/documents/d/summary", (r) =>
+    r.fulfill({
+      json: {
+        version: 1,
+        target: "Frontend Engineer",
+        requirement: "5 years",
+        supported_years: 3,
+        basis: "approved summary",
+        role: "Developer",
+        skills: ["React", "CSS"],
+        highlights: ["Built checkout pages."],
+      },
+    }),
+  );
+  let saves = 0;
+  await page.route("**/api/documents/d", (r) => {
+    saves++;
+    const body = r.request().postDataJSON().body;
+    expect(body.content.facts[0].details).toContain("2+ years");
+    return r.fulfill({ json: { ...doc, body, version: 2 } });
+  });
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.goto("/dashboard/");
+  const box = page.getByLabel("Message Meritloom");
+  await box.fill("React required.");
+  await box.press("Enter");
+  await page.getByText("Rewrite summary").click();
+  await expect(page.getByLabel("Increase years")).toBeDisabled();
+  await page.getByLabel("Decrease years").click();
+  await expect(page.getByLabel("Proposed summary")).toHaveValue(/2\+ years/);
+  await expect(page.locator(".document")).toContainText("3+ years");
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
+  expect(saves).toBe(0);
+  await page.getByText("Apply summary").click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
+  await expect(page.locator(".document")).toContainText("React and CSS");
+  expect(saves).toBe(1);
+});

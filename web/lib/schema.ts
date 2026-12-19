@@ -265,6 +265,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{doc}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary Options */
+        get: operations["summary_options_api_documents__doc__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{doc}/history": {
         parameters: {
             query?: never;
@@ -1191,6 +1208,25 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SummaryOptions */
+        SummaryOptions: {
+            /** Version */
+            version: number;
+            /** Target */
+            target: string;
+            /** Requirement */
+            requirement: string;
+            /** Supported Years */
+            supported_years: number;
+            /** Basis */
+            basis: string;
+            /** Role */
+            role: string;
+            /** Skills */
+            skills: string[];
+            /** Highlights */
+            highlights: string[];
+        };
         /** TailorRequest */
         TailorRequest: {
             /** Description */
@@ -1811,6 +1847,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_options_api_documents__doc__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOptions"];
+                };
             };
             /** @description Validation Error */
             422: {

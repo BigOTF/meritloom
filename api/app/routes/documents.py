@@ -25,6 +25,7 @@ from app.security.session import DB, User, throttle
 from app.services.gateway import Gateway, permitted
 from app.services.glossary import Explanation, Term, lookup
 from app.services.skills import add_skill
+from app.services.summaries import SummaryOptions, options
 
 router = APIRouter(prefix="/api/documents")
 
@@ -234,6 +235,13 @@ def read(doc: UUID, user: User, db: DB) -> Document:
 @router.put("/{doc}")
 def save(doc: UUID, data: Edit, user: User, db: DB) -> Document:
     return documents.save(db, user.id, doc, data, data.body)
+
+
+@router.get("/{doc}/summary")
+def summary_options(doc: UUID, user: User, db: DB) -> SummaryOptions:
+    current = documents.get(db, user.id, doc)
+    job = jobs.read_job(current.job_id, user, db)
+    return options(job, current.baseline, current.body.content, current.version)
 
 
 @router.get("/{doc}/history")

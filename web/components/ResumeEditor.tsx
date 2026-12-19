@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUp, ArrowDown, Undo2, Redo2 } from "lucide-react";
 import type { components } from "../lib/schema";
+import SummaryStudio from "./SummaryStudio";
 import { useDraft } from "../hooks/useDraft";
 type S = components["schemas"];
 type Section = S["Fact"]["section"];
@@ -92,6 +93,40 @@ export default function ResumeEditor({
   }
   return (
     <>
+      {!original && summaries[0] && (
+        <SummaryStudio
+          doc={doc}
+          locked={locked}
+          original={summaries[0].details}
+          apply={(details) => patch(summaries[0].id, { details })}
+        />
+      )}
+      {compact && (d.dirty || d.busy || d.issue || d.canUndo || d.canRedo) && (
+        <div className="rowTools">
+          <span role="status">
+            {d.issue
+              ? "Couldn’t save. Your changes are still here."
+              : locked
+                ? "Saving changes…"
+                : "Changes saved"}
+          </span>
+          {d.issue && (
+            <button
+              onClick={() =>
+                d.issue === "conflict" ? void d.reload(false) : d.retry()
+              }
+            >
+              {d.issue === "conflict" ? "Load latest" : "Retry"}
+            </button>
+          )}
+          <button disabled={locked || !d.canUndo} onClick={d.undo}>
+            Undo
+          </button>
+          <button disabled={locked || !d.canRedo} onClick={d.redo}>
+            Redo
+          </button>
+        </div>
+      )}
       <div className="rowTools">
         {!compact && (
           <select

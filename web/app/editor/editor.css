@@ -127,3 +127,93 @@
 .document.classic h2 {
   text-align: center;
 }
+.summaryStudio {
+  margin: 18px 0;
+  max-width: 760px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #e9f6f0, #eff2fc);
+  border: 1px solid #cee5de;
+  color: #183e3a;
+}
+.summaryStudio .studioTrigger {
+  background: transparent;
+  border: 0;
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 15px;
+  color: #075b4b;
+}
+.studioTrigger svg:last-child {
+  margin-left: auto;
+}
+.studioTrigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.studioContent {
+  padding: 4px clamp(12px, 3vw, 22px) 20px;
+  display: grid;
+  gap: 12px;
+  font:
+    500 14px/1.6 "Manrope Variable",
+    system-ui,
+    sans-serif;
+}
+.studioContent label,
+.studioContent fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.studioContent legend,
+.studioContent label {
+  font-weight: 750;
+}
+.studioContent fieldset:disabled {
+  opacity: 0.55;
+}
+.studioContent textarea,
+.studioContent select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #afcfc4;
+  border-radius: 12px;
+  background: white;
+  font:
+    500 15px/1.55 "Manrope Variable",
+    system-ui,
+    sans-serif;
+}
+.yearControls,
+.focusTerms,
+.studioActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.yearControls output {
+  min-width: 84px;
+  text-align: center;
+  font-weight: 750;
+}
+.yearControls button,
+.focusTerms button,
+.studioContent > button {
+  border: 1px solid #bcd9d1;
+  padding: 6px 11px;
+  min-height: 38px;
+  font-size: 13px;
+}
+.focusTerms button {
+  border-radius: 20px;
+}
+.focusTerms button[aria-pressed="true"] {
+  background: #0a6453;
+  color: white;
+}
+.studioContent [role="alert"] {
+  color: #942714;
+}

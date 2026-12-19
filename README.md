@@ -200,3 +200,7 @@ Selecting a resume entry requests an editable draft. Recognized equivalents can 
 For a missing skill, confirm it directly into the tailored Skills section or add it with a work example. Skipping leaves the gap visible. Industry terms require an example. The original profile stays unchanged. Common skill definitions use local wording with optional Tavily reading links. Unsupported lookups explicitly report when no definition is available.
 
 Confirmed skills join matching headings in the tailored resume. Older automatically added skill lists are grouped when read. The approved profile and stored history stay unchanged.
+
+### Summary review
+
+Use Rewrite summary in the tailored preview or editor. The tool ranks existing roles and work examples by overlap with the posting. Select matched skills and preview a rewrite before applying it to the versioned copy. Experience is an overall lower bound, capped at the higher of the approved opening statement and complete, non-overlapping employment years. Missing dates are excluded. Partial years round inward. A number from the job description is a suggestion only. Manual edits do not refresh the original match report.
