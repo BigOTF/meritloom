@@ -293,12 +293,8 @@
 .summaryChoice input {
   accent-color: #066b4c;
 }
-.scorePanel {
-  background: linear-gradient(145deg, #f1fbf6, white 75%);
-}
-.scoreTop,
+
 .scoreHeading,
-.scoreTrack,
 .termKey,
 .termRow,
 .attempts > div {
@@ -306,37 +302,12 @@
   align-items: center;
   gap: 10px;
 }
-.scoreTop {
-  gap: clamp(12px, 4vw, 28px);
-  padding: 6px 0 16px;
-  border-bottom: 1px solid #d7e6e1;
-  margin-bottom: 12px;
-}
-.scoreTop > div:last-child,
+
 .attempts > div > div {
   flex: 1;
   min-width: 0;
 }
-.scoreDial {
-  width: clamp(70px, 16vw, 108px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  padding: 7px;
-  flex-shrink: 0;
-}
-.scoreDial > span {
-  background: white;
-  border-radius: 50%;
-  height: 100%;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font-size: clamp(22px, 5vw, 32px);
-  font-weight: 800;
-  line-height: 1.1;
-  color: #00644e;
-}
-.scoreDial small,
+
 .attempts small {
   display: block;
   font-size: 12px;
@@ -347,22 +318,6 @@
 .alignment .scoreHeading h3 {
   margin: 0;
   font-size: 17px;
-}
-.scoreTrack {
-  font-size: 12px;
-  margin-top: 6px;
-  gap: 6px;
-}
-.scoreTrack meter {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-}
-.scoreTrack meter::-webkit-meter-optimum-value {
-  background: #00765e;
-}
-.scoreTrack:first-of-type meter::-webkit-meter-optimum-value {
-  background: #72938d;
 }
 .scoreHeading {
   justify-content: space-between;
@@ -421,15 +376,6 @@
 @media (max-width: 480px) {
   .alignment {
     padding: 12px;
-  }
-  .scoreTop {
-    flex-wrap: wrap;
-  }
-  .scoreTrack {
-    font-size: 11px;
-  }
-  .scoreTop > div:last-child {
-    min-width: 135px;
   }
 }
 .gapChat {
@@ -800,42 +746,6 @@
   font-size: 22px;
   margin: 0;
 }
-.conversation .scorePanel {
-  background: linear-gradient(115deg, #f2faf7, #f6f8fc);
-  margin: 12px 0 24px;
-  border: 1px solid #e3ede9;
-  padding: 14px 18px 6px;
-}
-.conversation .scoreTop {
-  padding: 0 0 12px;
-  gap: 16px;
-  margin: 0;
-}
-.conversation .scoreDial {
-  width: 68px;
-  padding: 5px;
-}
-.conversation .scoreDial > span {
-  font-size: 21px;
-}
-.conversation .scoreTop h3 {
-  font-size: 14px;
-}
-.conversation .scoreTrack {
-  display: inline-flex;
-  width: 47%;
-  margin-right: 3%;
-}
-.conversation .scoreTop strong {
-  display: block;
-  color: #486660;
-  font-size: 13px;
-  font-weight: 600;
-}
-.conversation .scorePanel summary {
-  font-size: 13px;
-  margin-top: 4px;
-}
 .conversation .assistantTurn,
 .conversation .gapPrompt {
   background: #f0f5f5;
@@ -906,10 +816,6 @@
     font-size: 12px;
     flex-shrink: 0;
   }
-  .conversation .scoreTrack {
-    display: flex;
-    width: 100%;
-  }
   .conversation .gapPrompt {
     max-width: 100%;
     padding: 14px;
@@ -917,9 +823,6 @@
   }
   .conversation .gapPrompt > svg {
     display: none;
-  }
-  .conversation .scorePanel {
-    padding: 10px;
   }
   .conversation .chatResult .docPane {
     padding: 3px;
@@ -931,10 +834,134 @@
   .conversation .chatBody {
     padding: 14px;
   }
-  .conversation .scoreTop {
-    gap: 10px;
-  }
   .conversation .chatInput {
     padding: 12px;
+  }
+}
+.conversation .coverageCard {
+  margin: 14px 0 22px;
+  padding: 18px 22px 5px;
+  border: 1px solid #dae8e3;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #f4fbf8, #fdfefe 70%);
+  box-shadow: 0 3px 10px #122f2605;
+  font-variant-numeric: tabular-nums;
+}
+.coverageTitle,
+.coverageNumbers,
+.coverageStats,
+.coverageStats span,
+.coverageLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coverageTitle {
+  font-weight: 760;
+  font-size: 15px;
+  color: #173c36;
+}
+.coverageTitle svg,
+.coverageLink {
+  color: #006953;
+}
+.coverageNumbers {
+  gap: 24px;
+  padding: 10px 0 16px;
+}
+.coverageNumbers > strong {
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: -0.055em;
+  color: #075747;
+  line-height: 1.1;
+}
+.coverageNumbers > strong span {
+  font-size: 0.59em;
+  margin-left: 2px;
+}
+.coverageNumbers > div {
+  min-width: 0;
+  flex: 1;
+}
+.coverageSegments {
+  display: flex;
+  gap: clamp(1px, 0.4vw, 4px);
+  height: 10px;
+}
+.coverageSegments i {
+  flex: 1;
+  border-radius: 4px;
+}
+.coverageStats {
+  margin-top: 8px;
+  gap: 18px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #365750;
+}
+.coverageStats span:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #078267;
+}
+.coverageStats span + span:before {
+  background: #d3ad70;
+}
+.conversation .coverageCard details summary {
+  justify-content: space-between;
+  border-top: 1px solid #dceae5;
+  font-size: 13px;
+  min-height: 44px;
+}
+.conversation .coverageCard details summary:after {
+  display: none;
+}
+.coverageChange {
+  font-weight: 550;
+  color: #506763;
+}
+.coverageLink svg {
+  transition: transform 0.2s;
+}
+details[open] .coverageLink svg {
+  transform: rotate(180deg);
+}
+.coverageCard details[open] {
+  padding-bottom: 16px;
+}
+.coverageCard > p {
+  padding: 10px 0 14px;
+}
+@media (max-width: 520px) {
+  .conversation .coverageCard {
+    padding: 14px 13px 4px;
+  }
+  .coverageNumbers {
+    gap: 12px;
+  }
+  .coverageNumbers > strong {
+    font-size: 32px;
+  }
+  .coverageStats {
+    gap: 9px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .coverageStats span {
+    gap: 4px;
+  }
+  .conversation .coverageCard details summary {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .coverageLink {
+    gap: 3px;
+  }
+  .coverageSegments {
+    height: 8px;
+    gap: 1px;
   }
 }

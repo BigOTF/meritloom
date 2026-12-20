@@ -69,10 +69,10 @@ test("role, posting, retry, tailored preview and original", async ({
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.locator(".document")).toContainText("JavaScript (JS)");
-  await expect(page.getByText("1 matched · 0 missing")).toBeVisible();
+  await expect(page.getByText("1 matched", { exact: true })).toBeVisible();
   await expect(page.getByText("+100 points")).toBeVisible();
   await page.getByText("ATS alignment").click();
-  await expect(page.getByText("0 → 100/100")).toBeVisible();
+  await expect(page.getByText("+100 pts from 0%")).toBeVisible();
   await expect(page.getByText("Strong matches")).toBeVisible();
   await expect(page.getByText("Download PDF")).toBeEnabled();
   await page.getByText("Compare original").click();
@@ -147,6 +147,8 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   const box = page.getByLabel("Message Meritloom");
   await box.fill("Required skills: React, SQL, Rust");
   await box.press("Enter");
+  await expect(page.getByText("Same as original")).toBeVisible();
+  await expect(page.locator(".coverageSegments i")).toHaveCount(3);
   await expect(page.getByText("Have you used SQL?")).toBeVisible();
   await expect(page.getByText("Download PDF")).toHaveCount(0);
   await page.route("**/api/documents/explain", (r) => {
@@ -197,7 +199,7 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375);
   await page.getByText("No, skip this skill").click();
   await expect(page.locator(".document")).toContainText(example);
-  await expect(page.getByText("2 matched · 1 missing")).toBeVisible();
+  await expect(page.getByText("2 matched", { exact: true })).toBeVisible();
   await expect(page.getByText("Download PDF")).toBeEnabled();
 });
 test("confirm a skill without choosing an entry", async ({ page }) => {

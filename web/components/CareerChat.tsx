@@ -4,6 +4,8 @@ import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import {
   Check,
+  ChartNoAxesColumn,
+  ChevronDown,
   MessageSquarePlus,
   ArrowUp,
   ArrowUpRight,
@@ -799,98 +801,106 @@ export default function CareerChat({
 }
 
 function Coverage({ report: r }: { report: S["Alignment"] }) {
+  const delta =
+    r.after !== null && r.before !== null ? r.after - r.before : null;
   return (
-    <section className="alignment scorePanel">
-      <div className="scoreTop">
-        <div
-          className="scoreDial"
-          style={{
-            background: `conic-gradient(#00765e ${r.after ?? 0}%, #dceae5 0)`,
-          }}
-        >
-          <span>
-            {r.after ?? "—"}
-            <small>/100</small>
-          </span>
-        </div>
-        <div>
-          <h3>Keyword coverage</h3>
-          {r.total ? (
-            <>
-              <strong>
-                {r.hits} matched · {r.total - r.hits} missing
-              </strong>
-              {(["Original", "Tailored"] as const).map((name, i) => (
-                <div key={name} className="scoreTrack">
-                  {name}
-                  <meter
-                    min={0}
-                    max={100}
-                    value={(i ? r.after : r.before) ?? 0}
-                    aria-label={name}
-                  />
-                  <b>{i ? r.after : r.before}%</b>
-                </div>
-              ))}
-            </>
-          ) : (
-            <p>
-              No recognizable job terms. Include the job’s required skills to
-              get a score.
-            </p>
-          )}
-        </div>
+    <section className="alignment coverageCard" aria-label="Keyword coverage">
+      <div className="coverageTitle">
+        <ChartNoAxesColumn size={19} aria-hidden />
+        Keyword coverage
       </div>
-      <details>
-        <summary>
-          <span>ATS alignment</span>
-          <b>
-            {r.before ?? "—"} →{" "}
-            {r.after === null ? "Unscored" : r.after + "/100"}
-          </b>
-        </summary>
-        {r.total > 0 && (
-          <>
-            <p>
-              {r.hits} of {r.total} distinct terms matched in the generated
-              copy. Each counts equally. We round the percentage and exclude
-              negated statements. This measures wording, not hiring odds.
-            </p>
-            <div className="termKey">
-              <span>Strong matches</span>
-              <span>Missing or weak</span>
+      {r.total > 0 && r.after !== null ? (
+        <>
+          <div className="coverageNumbers">
+            <strong>
+              {r.after}
+              <span>%</span>
+            </strong>
+            <div>
+              <div className="coverageSegments" aria-hidden="true">
+                {Array.from({ length: r.total }, (_, i) => (
+                  <motion.i
+                    key={i}
+                    initial={false}
+                    animate={{
+                      backgroundColor: i < r.hits ? "#078267" : "#e8d9bd",
+                    }}
+                    transition={{ duration: 0.25 }}
+                  />
+                ))}
+              </div>
+              <div className="coverageStats">
+                <span>{r.hits} matched</span>
+                <span>{r.total - r.hits} missing</span>
+              </div>
             </div>
-            {Object.entries(r.groups).map(
-              ([name, terms]) =>
-                terms.length > 0 && (
-                  <div key={name}>
-                    <h3>{name}</h3>
-                    <div className="termRow">
-                      {terms.map((term) => {
-                        const hit = r.strong.includes(term);
-                        return (
-                          <span key={term} data-hit={hit}>
-                            <span aria-hidden>{hit ? "✓" : "−"}</span>
-                            <span className="sr-only">
-                              {hit ? "Matched" : "Missing"}
-                            </span>{" "}
-                            {term}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ),
+          </div>
+          <details>
+            <summary>
+              <span className="coverageChange">
+                {delta === null
+                  ? "Tailored copy"
+                  : delta === 0
+                    ? "Same as original"
+                    : (delta > 0 ? "+" : "") +
+                      delta +
+                      " pts from " +
+                      r.before +
+                      "%"}
+              </span>
+              <span className="coverageLink">
+                ATS alignment <ChevronDown size={16} aria-hidden />
+              </span>
+            </summary>
+            {r.total > 0 && (
+              <>
+                <p>
+                  {r.hits} of {r.total} distinct terms matched in the generated
+                  copy. Each counts equally. We round the percentage and exclude
+                  negated statements. This measures wording, not hiring odds.
+                </p>
+                <div className="termKey">
+                  <span>Strong matches</span>
+                  <span>Missing or weak</span>
+                </div>
+                {Object.entries(r.groups).map(
+                  ([name, terms]) =>
+                    terms.length > 0 && (
+                      <div key={name}>
+                        <h3>{name}</h3>
+                        <div className="termRow">
+                          {terms.map((term) => {
+                            const hit = r.strong.includes(term);
+                            return (
+                              <span key={term} data-hit={hit}>
+                                <span aria-hidden>{hit ? "✓" : "−"}</span>
+                                <span className="sr-only">
+                                  {hit ? "Matched" : "Missing"}
+                                </span>{" "}
+                                {term}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ),
+                )}
+                <h3>Priorities for review</h3>
+                <ol>
+                  {r.priorities.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ol>
+              </>
             )}
-            <h3>Priorities for review</h3>
-            <ol>
-              {r.priorities.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ol>
-          </>
-        )}
-      </details>
+          </details>
+        </>
+      ) : (
+        <p>
+          No recognizable job terms. Include the required skills in the posting
+          to get a score.
+        </p>
+      )}
     </section>
   );
 }
