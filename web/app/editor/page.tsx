@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Feedback } from "../../components/Feedback";
 import Link from "next/link";
 import { Brand } from "../../components/Landing";
 import ResumeEditor from "../../components/ResumeEditor";
@@ -79,7 +80,9 @@ export default function Page() {
           ))}
         </section>
       ) : (
-        !error && <p role="status">Loading resumes…</p>
+        !error && (
+          <Feedback busy error="" label="Opening your resume workspace…" />
+        )
       )}
     </main>
   );

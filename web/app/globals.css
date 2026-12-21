@@ -187,10 +187,26 @@ dialog::backdrop {
 .error {
   color: #ac2838;
 }
-.skeleton {
-  background: #e1eae6;
-  min-height: 44px;
-  border-radius: 10px;
+.taskProgress {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 11px;
+  margin: 16px 0;
+  color: #21594e;
+  font: 600 14px/1.5 "Manrope Variable", system-ui, sans-serif;
+}
+.taskProgress > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #cbe6dd;
+  border-radius: 50%;
+  background: #e8f7f1;
+  color: #04765c;
 }
 @media (max-width: 900px) {
   .steps > div {

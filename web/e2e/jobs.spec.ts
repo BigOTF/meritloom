@@ -128,3 +128,33 @@ test("sign in before job creation", async ({ page }) => {
   await page.getByText("Save and compare").click();
   await expect(page.getByText(/Sign in before saving/)).toBeVisible();
 });
+test("pending comparison shows a compact status until the request fails", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/match", async (route) => {
+    await gate;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await page.goto("/jobs/#" + id);
+  const progress = page
+    .getByRole("status")
+    .filter({ hasText: "Opening your job match" });
+  try {
+    await expect(progress).toBeVisible();
+    expect(
+      await progress.evaluate(
+        (node) => node.clientWidth < node.parentElement!.clientWidth,
+      ),
+    ).toBe(true);
+    await expect(page.getByText("Working…")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(progress).toHaveCount(0);
+});

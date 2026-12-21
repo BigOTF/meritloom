@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26aa.
+- Done — steps 0 through 26 and revisions 26a through 26ab.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -270,7 +270,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Update web/components/{ResumeEditor,SummaryStudio,MotionChoice}.tsx, hooks/useDraft.ts, app/editor/editor.css, e2e/editor.spec.ts, README.md and api/app/services/exports.py with tests/test_exports.py. MotionChoice({label,value,options,onChange,disabled}) renders keyboard choices, skillFields(fact) returns category and details, saveNow() flushes pending edits. Test Escape, focus, order, conflicts, persistence across reload and skill export.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26ab. Replace generic loading bars with contextual progress.
+  - Update web/components/{Feedback,Feedback.test,CareerChat}.tsx, app/{account,jobs,editor}/page.tsx, app/globals.css and e2e/jobs.spec.ts. Feedback({busy,error,label}) shows a compact, accessible motion status for each pending operation or an alert. Check no idle flash, reduced motion, slow saved jobs and error cleanup.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Delay short progress animations and honor reduced motion while keeping status announcements available.
 
 - Split legacy category text when editing a skill. Keep the existing serialized save path for immediate and automatic saves.
 
@@ -449,3 +455,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-21 — Step 26y. Ruff, format, API tests (76 passed, 21 skipped), lint, types, unit tests, build and all 22 browser tests passed. Verified history three consecutive times after fixing missing navigation payloads.
 - 2026-12-21 — Step 26z. Ruff, formatting, pytest (79 passed, 21 skipped), contract, frontend lint, types, unit tests, build and 22 browser checks passed.
 - 2026-12-21 — Step 26aa. Ruff and format, 80 pytest passes with 21 skips, web lint, types, Vitest, static build and 23 Playwright checks passed including save and reload.
+- 2026-12-21 — Step 26ab. Ruff, formatting, pytest (80 passed, 21 skipped), frontend lint, types, three unit checks, build and 24 browser tests passed.

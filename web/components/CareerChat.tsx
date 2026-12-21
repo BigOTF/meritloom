@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Feedback } from "./Feedback";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -47,7 +48,7 @@ function Applications() {
       {error ? (
         <p role="alert">Couldn’t load your applications. Refresh to retry.</p>
       ) : !list ? (
-        <p role="status">Loading applications…</p>
+        <Feedback busy error="" label="Loading your applications…" />
       ) : list.length === 0 ? (
         <Link href="/dashboard/chat/">Tailor your first resume</Link>
       ) : (

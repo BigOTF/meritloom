@@ -18,7 +18,8 @@ const rules: [string, RegExp][] = [
 export default function AccountPage() {
   const [mode, setMode] = useState<Mode>("Sign in");
   const [user, setUser] = useState<components["schemas"]["Account"]>();
-  const [busy, setBusy] = useState(true);
+  const [task, setTask] = useState("Checking your session…");
+  const busy = !!task;
   const [error, setError] = useState("");
   const [password, write] = useState("");
   const [visible, show] = useState(false);
@@ -63,7 +64,7 @@ export default function AccountPage() {
         if (params.has("register") && (!r.data || r.data.guest)) go("Register");
       })
       .catch(() => setError("Check your connection."))
-      .finally(() => setBusy(false));
+      .finally(() => setTask(""));
     return () => {
       active = false;
     };
@@ -71,7 +72,15 @@ export default function AccountPage() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get("email") ?? "");
-    setBusy(true);
+    setTask(
+      signup
+        ? "Creating your account…"
+        : mode === "Sign in"
+          ? "Signing in…"
+          : mode === "Delete account"
+            ? "Deleting your account…"
+            : "Signing out…",
+    );
     setError("");
     try {
       if (signup || mode === "Sign in") {
@@ -108,7 +117,7 @@ export default function AccountPage() {
     } catch {
       setError("Connection failed. Please retry.");
     } finally {
-      setBusy(false);
+      setTask("");
     }
   }
   return (
@@ -266,7 +275,7 @@ export default function AccountPage() {
             )}
           </fieldset>
         </form>
-        <Feedback busy={busy} error={error} />
+        <Feedback label={task} busy={busy} error={error} />
         {mode === "Sign in" && (
           <Link
             className="guestLink"

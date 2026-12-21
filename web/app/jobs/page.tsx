@@ -58,7 +58,8 @@ export default function JobsPage() {
   const router = useRouter();
   const [id, setId] = useState("");
   const [result, show] = useState<Result>();
-  const [pending, setPending] = useState(true);
+  const [task, setTask] = useState("Opening your job match…");
+  const pending = !!task;
   const [error, fail] = useState("");
   const [provider, select] = useState<Provider>();
   const [draft, review] = useState<{
@@ -71,7 +72,7 @@ export default function JobsPage() {
     Promise.resolve().then(async () => {
       if (!active) return;
       if (!/^[a-f0-9-]{36}$/i.test(saved)) {
-        setPending(false);
+        setTask("");
         return;
       }
       setId(saved);
@@ -84,15 +85,15 @@ export default function JobsPage() {
             "Could not reopen the comparison. Check your account and approved profile.",
           );
       } finally {
-        if (active) setPending(false);
+        if (active) setTask("");
       }
     });
     return () => {
       active = false;
     };
   }, []);
-  async function run(work: () => Promise<void>) {
-    setPending(true);
+  async function run(label: string, work: () => Promise<void>) {
+    setTask(label);
     fail("");
     try {
       await work();
@@ -103,7 +104,7 @@ export default function JobsPage() {
           : "Connection lost. Please retry.",
       );
     } finally {
-      setPending(false);
+      setTask("");
     }
   }
   function clearJob() {
@@ -116,7 +117,7 @@ export default function JobsPage() {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    void run(async () => {
+    void run("Checking your profile and job description…", async () => {
       const p = await api.GET("/api/profile");
       if (!p.data?.approved_version)
         throw new Error(
@@ -143,7 +144,7 @@ export default function JobsPage() {
     });
   }
   function follow(index: number, answer: string) {
-    void run(async () => {
+    void run("Preparing your answer for review…", async () => {
       if (!result) return;
       const { context } = result;
       const r = await api.POST("/api/jobs/{job_id}/follow-up", {
@@ -211,13 +212,13 @@ export default function JobsPage() {
             : "Compare a job description with evidence from your approved career profile."}
         </p>
       </section>
-      <Feedback busy={pending} error={error} />
+      <Feedback label={task} busy={pending} error={error} />
       {error && (
         <Link className="underline" href="/account/">
           Account and sign-in
         </Link>
       )}
-      {!id ? (
+      {pending && !result && id ? null : !id ? (
         <form className="panel brief" onSubmit={submit}>
           <fieldset disabled={pending}>
             <div className="dates">
@@ -265,7 +266,11 @@ export default function JobsPage() {
           <div className="jobTools">
             <button
               disabled={pending}
-              onClick={() => run(async () => show(await compare(id)))}
+              onClick={() =>
+                run("Refreshing your match…", async () =>
+                  show(await compare(id)),
+                )
+              }
             >
               Refresh locally
             </button>
@@ -287,7 +292,7 @@ export default function JobsPage() {
                     "Delete this job and all associated resumes and versions?",
                   )
                 )
-                  void run(async () => {
+                  void run("Deleting job and resumes…", async () => {
                     const r = await api.DELETE("/api/jobs/{job_id}", {
                       params: { path: { job_id: id } },
                     });
@@ -305,7 +310,7 @@ export default function JobsPage() {
               className="primary"
               disabled={pending}
               onClick={() =>
-                run(async () => {
+                run("Creating your editable resume…", async () => {
                   const { revision, profile_id } = result.context;
                   const r = await api.POST("/api/documents", {
                     body: {
