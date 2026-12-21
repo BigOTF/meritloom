@@ -192,7 +192,7 @@ export default function JobsPage() {
     <main className="wrap jobs">
       <header className="bar">
         <Brand />
-        <Link className="action" href="/dashboard/">
+        <Link className="action" href="/dashboard/resume/">
           My profile
         </Link>
       </header>

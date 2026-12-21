@@ -44,7 +44,7 @@ export default function Page() {
     <main className="wrap editor">
       <header className="bar">
         <Brand />
-        <Link className="action" href="/dashboard/">
+        <Link className="action" href="/dashboard/chat/">
           New chat
         </Link>
       </header>
@@ -58,7 +58,7 @@ export default function Page() {
       ) : list ? (
         <section className="panel">
           <h1>My resumes</h1>
-          <Link href="/dashboard/" className="action primary">
+          <Link href="/dashboard/chat/" className="action primary">
             Match a new job
           </Link>
           {!list.length && (

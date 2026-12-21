@@ -49,7 +49,7 @@ function Applications() {
       ) : !list ? (
         <p role="status">Loading applications…</p>
       ) : list.length === 0 ? (
-        <a href="#chat">Tailor your first resume</a>
+        <Link href="/dashboard/chat/">Tailor your first resume</Link>
       ) : (
         list.map((item) => (
           <div key={item.id} className="appRow">
@@ -133,7 +133,7 @@ export default function CareerChat({
           Upload resume
         </Link>
         {profile ? (
-          <a href="#resume">Review saved draft</a>
+          <Link href="/dashboard/resume/">Review saved draft</Link>
         ) : (
           <Link href="/interview/">Start with a career interview</Link>
         )}
@@ -398,12 +398,12 @@ export default function CareerChat({
             <strong>
               Meritloom <span>Career assistant</span>
             </strong>
-            <a href="#resume">
+            <Link href="/dashboard/resume/">
               <FileCheck2 size={14} />
               {profile.version === revision
                 ? "Resume ready"
                 : "Using approved version " + revision}
-            </a>
+            </Link>
           </div>
           {(role || result) && (
             <button disabled={busy || saving} onClick={clear}>

@@ -411,7 +411,7 @@ export default function Interview() {
                       Review my profile <ChevronRight size={16} />
                     </button>
                   ) : (
-                    <Link className="action primary" href="/dashboard/">
+                    <Link className="action primary" href="/dashboard/edit/">
                       Enter details manually
                     </Link>
                   )}

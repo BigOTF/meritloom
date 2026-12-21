@@ -340,7 +340,7 @@ export default function ImportPage() {
           wait(true);
           try {
             await ensureWorkspace();
-            router.push("/dashboard/#edit");
+            router.push("/dashboard/edit/");
           } catch {
             fail("Unable to start a workspace. Please retry.");
             wait(false);

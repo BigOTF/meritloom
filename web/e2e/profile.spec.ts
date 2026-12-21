@@ -10,7 +10,7 @@ test("workspace loading state is announced without a text bar", async ({
     await wait;
     return route.fulfill({ body: "null", contentType: "application/json" });
   });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/chat/");
   await expect(page.locator(".profileLoader")).toHaveAttribute(
     "role",
     "status",
@@ -47,6 +47,7 @@ test("edit, review, approve and retain a conflicting draft", async ({
     });
   });
   await page.goto("/dashboard/#edit");
+  await expect(page).toHaveURL(/\/dashboard\/edit\/$/);
   await page.getByLabel("Full name").fill("Ada Morgan");
   await page.getByText("Work experience").click();
   await expect(page.getByText(/No entries yet/)).toBeVisible();

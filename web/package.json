@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node normalize-export.mjs",
     "start": "serve out -l tcp://127.0.0.1:4100",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

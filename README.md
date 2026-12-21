@@ -204,3 +204,7 @@ Confirmed skills join matching headings in the tailored resume. Older automatica
 ### Summary review
 
 Use Rewrite summary in the tailored preview or editor. The tool ranks existing roles and work examples by overlap with the posting. Select matched skills and preview a rewrite before applying it to the versioned copy. Experience is an overall lower bound, capped at the higher of the approved opening statement and complete, non-overlapping employment years. Missing dates are excluded. Partial years round inward. A number from the job description is a suggestion only. Manual edits do not refresh the original match report.
+
+### Workspace links
+
+The default workspace is `/dashboard/chat/`. Resume review, manual entry and applications use `/dashboard/resume/`, `/dashboard/edit/` and `/dashboard/applications/`. All four pages are exported for direct navigation and refresh. The dashboard root resolves existing fragment bookmarks to their corresponding pages without adding an extra history entry.

@@ -58,7 +58,7 @@ test("role, posting, retry, tailored preview and original", async ({
       },
     });
   });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/chat/");
   const box = page.getByLabel("Message Meritloom");
   await box.fill("Frontend Engineer");
   await box.press("Enter");
@@ -143,7 +143,7 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
     return r.fulfill({ json: doc(true) });
   });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/chat/");
   const box = page.getByLabel("Message Meritloom");
   await box.fill("Required skills: React, SQL, Rust");
   await box.press("Enter");
@@ -250,7 +250,7 @@ test("confirm a skill without choosing an entry", async ({ page }) => {
     });
     return r.fulfill({ json: doc(true) });
   });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/chat/");
   const box = page.getByLabel("Message Meritloom");
   await box.fill("GraphQL required.");
   await box.press("Enter");
@@ -305,7 +305,7 @@ test("rewrite summary only on approval and cap requested years", async ({
     return r.fulfill({ json: { ...doc, body, version: 2 } });
   });
   await page.setViewportSize({ width: 375, height: 850 });
-  await page.goto("/dashboard/");
+  await page.goto("/dashboard/chat/");
   const box = page.getByLabel("Message Meritloom");
   await box.fill("React required.");
   await box.press("Enter");
@@ -320,4 +320,47 @@ test("rewrite summary only on approval and cap requested years", async ({
   await expect(page.getByText("Changes saved")).toBeVisible();
   await expect(page.locator(".document")).toContainText("React and CSS");
   expect(saves).toBe(1);
+});
+test("workspace routes survive old bookmarks, refresh and back", async ({
+  page,
+}) => {
+  const missing: string[] = [];
+  page.on("response", (response) => {
+    const path = new URL(response.url()).pathname;
+    if (path.includes("/__next.") && response.status() >= 400) missing.push(path);
+  });
+  await page.route("**/api/profile", (r) =>
+    r.fulfill({
+      json: {
+        id: "p",
+        version: 1,
+        approved_version: 1,
+        content: { contact: { name: "Example" }, facts: [] },
+      },
+    }),
+  );
+  await page.route("**/api/documents", (r) => r.fulfill({ json: [] }));
+  for (const fragment of ["", "#unknown", "#chat"]) {
+    await page.goto("/dashboard/" + fragment);
+    await expect(page).toHaveURL(/\/dashboard\/chat\/$/);
+    await expect(page.getByLabel("Message Meritloom")).toBeVisible();
+  }
+  await page.getByLabel("Message Meritloom").fill("Draft");
+  await page.getByRole("link", { name: "New chat" }).click();
+  await expect(page.getByLabel("Message Meritloom")).toHaveValue("");
+  await page.getByRole("link", { name: "Applications" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/applications\/$/);
+  await expect(page.getByText("Tailor your first resume")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Tailor your first resume")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/dashboard\/chat\/$/);
+  await expect(page.getByLabel("Message Meritloom")).toBeVisible();
+  await page.goto("/dashboard/#resume");
+  await expect(page).toHaveURL(/\/dashboard\/resume\/$/);
+  await expect(page.getByRole("link", { name: "My resume" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(missing).toEqual([]);
 });

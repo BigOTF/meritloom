@@ -152,7 +152,7 @@ export default function AccountPage() {
                     ))}
                   </>
                 )}
-                <Link href="/dashboard/" className="action primary">
+                <Link href="/dashboard/chat/" className="action primary">
                   Open workspace
                 </Link>
                 <Link href="/import/" className="action">
@@ -268,7 +268,10 @@ export default function AccountPage() {
         </form>
         <Feedback busy={busy} error={error} />
         {mode === "Sign in" && (
-          <Link className="guestLink" href={user?.guest ? "/dashboard/" : "/"}>
+          <Link
+            className="guestLink"
+            href={user?.guest ? "/dashboard/chat/" : "/"}
+          >
             Continue as guest →
           </Link>
         )}

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, FormEvent } from "react";
 import { Plus, Trash2, Check, ArrowRight, PenLine } from "lucide-react";
@@ -261,7 +262,7 @@ export default function ProfileEditor({
           setSaved(approval.data);
           setData(approval.data.content);
         }
-        router.push("/dashboard/#chat");
+        router.push("/dashboard/chat/");
         return;
       }
       setNotice(action === "approve" ? "Profile approved." : "Draft saved.");
@@ -731,9 +732,9 @@ export default function ProfileEditor({
                       : "Save draft"}
                 </button>
               ) : approved ? (
-                <a className="action primary" href="/dashboard/#chat">
+                <Link className="action primary" href="/dashboard/chat/">
                   Tailor to a job <ArrowRight size={17} />
-                </a>
+                </Link>
               ) : review && saved && data.facts.length > 0 ? (
                 <button
                   disabled={busy}
