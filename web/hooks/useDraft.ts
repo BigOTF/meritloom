@@ -12,6 +12,7 @@ export function useDraft(initial: Document) {
   const [busy, wait] = useState(false);
   const [issue, fail] = useState("");
   const retry = useRef<components["schemas"]["Edit"] | null>(null);
+  const [immediate, flush] = useState(false);
   const dirty = body !== doc.body;
   const path = { doc: doc.id };
   function edit(next: Body) {
@@ -44,39 +45,43 @@ export function useDraft(initial: Document) {
   }, [dirty, busy, issue]);
   useEffect(() => {
     if (busy || issue || (!dirty && !retry.current)) return;
-    const timer = setTimeout(async () => {
-      const payload = retry.current ?? {
-        version: doc.version,
-        body,
-        request_id: crypto.randomUUID(),
-      };
-      retry.current = payload;
-      wait(true);
-      try {
-        const r = await api.PUT("/api/documents/{doc}", {
-          params: { path: { doc: doc.id } },
-          body: payload,
-        });
-        if (!r.data) {
-          if (r.response.status === 409) fail("conflict");
-          else {
-            retry.current = null;
-            fail("Check your fields and try saving again.");
+    const timer = setTimeout(
+      async () => {
+        const payload = retry.current ?? {
+          version: doc.version,
+          body,
+          request_id: crypto.randomUUID(),
+        };
+        retry.current = payload;
+        wait(true);
+        try {
+          const r = await api.PUT("/api/documents/{doc}", {
+            params: { path: { doc: doc.id } },
+            body: payload,
+          });
+          if (!r.data) {
+            if (r.response.status === 409) fail("conflict");
+            else {
+              retry.current = null;
+              fail("Check your fields and try saving again.");
+            }
+            return;
           }
-          return;
+          retry.current = null;
+          setDoc(r.data);
+          const saved = r.data.body;
+          setBody((current) => (current === payload.body ? saved : current));
+        } catch {
+          fail("Connection lost. Your edits are still here.");
+        } finally {
+          flush(false);
+          wait(false);
         }
-        retry.current = null;
-        setDoc(r.data);
-        const saved = r.data.body;
-        setBody((current) => (current === payload.body ? saved : current));
-      } catch {
-        fail("Connection lost. Your edits are still here.");
-      } finally {
-        wait(false);
-      }
-    }, 750);
+      },
+      immediate ? 0 : 750,
+    );
     return () => clearTimeout(timer);
-  }, [body, busy, dirty, doc, issue]);
+  }, [body, busy, dirty, doc, issue, immediate]);
   async function reload(keep: boolean) {
     wait(true);
     try {
@@ -125,6 +130,7 @@ export function useDraft(initial: Document) {
     dirty,
     reload,
     restore,
+    saveNow: () => flush(true),
     retry: () => fail(""),
   };
 }

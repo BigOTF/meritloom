@@ -70,16 +70,17 @@ def blocks(body: Body) -> list[tuple[str, str]]:
             if fact.section != key:
                 continue
             if key == "skill":
-                rows.append(
-                    (
-                        "info",
-                        fact.details
-                        if fact.title == "Skills" and fact.details
-                        else fact.title,
-                    )
+                items = ", ".join(
+                    line.strip() for line in fact.details.splitlines() if line.strip()
                 )
-                if fact.details and fact.title != "Skills":
-                    rows.append(("info", fact.details))
+                value = fact.title
+                if items:
+                    value = (
+                        items
+                        if fact.title == "Skills"
+                        else f"{fact.title.rstrip(':')}: {items}"
+                    )
+                rows.append(("info", value))
                 continue
             dates = " – ".join(filter(None, [fact.start, fact.end]))
             rows.extend(

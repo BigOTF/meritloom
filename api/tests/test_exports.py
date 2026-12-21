@@ -135,3 +135,17 @@ def test_education_fields():
         "BSc, Physics"
         in PdfReader(BytesIO(render(body, "pdf"))).pages[0].extract_text()
     )
+
+
+def test_skill_category():
+    from app.services.exports import blocks
+
+    skill = Fact(
+        id=uuid4(), section="skill", title="Frontend", details="React\nJavaScript"
+    )
+    body = Body(
+        content=Content(contact=Contact(), facts=[skill]),
+        template="classic",
+        rejected=[],
+    )
+    assert ("info", "Frontend: React, JavaScript") in blocks(body)

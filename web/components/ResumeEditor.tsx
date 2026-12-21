@@ -1,10 +1,37 @@
-import { useState } from "react";
+import MotionChoice from "./MotionChoice";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ChevronRight, Save, CheckCircle2 } from "lucide-react";
+import { useState, useRef } from "react";
 import { ArrowUp, ArrowDown, Undo2, Redo2 } from "lucide-react";
 import type { components } from "../lib/schema";
 import SummaryStudio from "./SummaryStudio";
 import { useDraft } from "../hooks/useDraft";
 type S = components["schemas"];
 type Section = S["Fact"]["section"];
+const names = {
+  employment: "Experience",
+  project: "Projects",
+  education: "Education",
+  skill: "Skills",
+  certification: "Certifications",
+  achievement: "Achievements",
+  goal: "Summary & goals",
+  contact: "Contact & links",
+};
+function skillFields(f: S["Fact"]) {
+  const split = f.title.indexOf(":");
+  if (
+    f.section === "skill" &&
+    split > 0 &&
+    !f.details &&
+    f.title.slice(split + 1).trim()
+  )
+    return {
+      title: f.title.slice(0, split).trim(),
+      details: f.title.slice(split + 1).trim(),
+    };
+  return { title: f.title, details: f.details };
+}
 export default function ResumeEditor({
   initial,
   compact = false,
@@ -13,6 +40,16 @@ export default function ResumeEditor({
   compact?: boolean;
 }) {
   const d = useDraft(initial);
+  const [active, select] = useState<Section | "contact" | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  function choose(key: typeof active) {
+    select(key);
+    requestAnimationFrame(() => {
+      panel.current?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: "nearest" });
+    });
+  }
   const { doc, body, edit } = d;
   const [original, show] = useState(false);
   const [preview, view] = useState(compact);
@@ -129,19 +166,20 @@ export default function ResumeEditor({
       )}
       <div className="rowTools">
         {!compact && (
-          <select
-            aria-label="Resume template"
+          <MotionChoice
+            label="Resume template"
             value={body.template}
-            onChange={(e) =>
+            onChange={(value) =>
               edit({
                 ...body,
-                template: e.target.value === "classic" ? "classic" : "modern",
+                template: value === "classic" ? "classic" : "modern",
               })
             }
-          >
-            <option value="classic">Classic</option>
-            <option value="modern">Modern</option>
-          </select>
+            options={[
+              { value: "classic", label: "Classic" },
+              { value: "modern", label: "Modern" },
+            ]}
+          />
         )}
         {(["pdf", "docx"] as const).map((kind) => (
           <button
@@ -199,15 +237,6 @@ export default function ResumeEditor({
               My resumes
             </button>
             <h1>{doc.name}</h1>
-            <span role="status">
-              {d.issue
-                ? "Unsaved"
-                : d.busy
-                  ? "Saving…"
-                  : d.dirty
-                    ? "Editing…"
-                    : "Saved · v" + doc.version}
-            </span>
           </div>
           <div className="rowTools">
             <button aria-label="Undo" disabled={!d.canUndo} onClick={d.undo}>
@@ -216,22 +245,19 @@ export default function ResumeEditor({
             <button aria-label="Redo" disabled={!d.canRedo} onClick={d.redo}>
               <Redo2 />
             </button>
-            <select
-              aria-label="Version history"
-              value={doc.version}
+            <MotionChoice
+              label="Version history"
+              value={String(doc.version)}
               disabled={locked}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (confirm("Restore version " + v + " as a new version?"))
-                  void d.restore(v);
+              onChange={(value) => {
+                if (confirm("Restore version " + value + " as a new version?"))
+                  void d.restore(Number(value));
               }}
-            >
-              {Array.from({ length: doc.version }, (_, i) => (
-                <option key={i} value={doc.version - i}>
-                  {i ? "Restore" : "Current"} v{doc.version - i}
-                </option>
-              ))}
-            </select>
+              options={Array.from({ length: doc.version }, (_, i) => ({
+                value: String(doc.version - i),
+                label: (i ? "Restore" : "Current") + " v" + (doc.version - i),
+              }))}
+            />
             <button
               aria-pressed={original}
               onClick={() => {
@@ -284,203 +310,286 @@ export default function ResumeEditor({
       )}
       <div className={"editing " + (preview ? "previewing" : "")}>
         {!compact && (
-          <section className="panel editFields">
-            <h2>Content</h2>
-            <p>
-              Edits stay in this resume. Check personal changes against your
-              approved facts.
-            </p>
-            <details>
-              <summary>Contact</summary>
-              {(
-                [
-                  "name",
-                  "email",
-                  "phone",
-                  "location",
-                  "github",
-                  "linkedin",
-                  "website",
-                ] as const
-              ).map((k) => (
-                <label key={k}>
-                  {k}
-                  <input
-                    maxLength={
-                      ["github", "linkedin", "website"].includes(k) ? 500 : 180
-                    }
-                    value={contact[k] ?? ""}
-                    onChange={(e) =>
-                      edit({
-                        ...body,
-                        content: {
-                          facts,
-                          contact: {
-                            ...contact,
-                            [k]: e.target.value || (k === "email" ? null : ""),
-                          },
-                        },
-                      })
-                    }
-                  />
-                </label>
-              ))}
-            </details>
-            <button
-              onClick={() =>
-                edit({
-                  ...body,
-                  content: {
-                    contact,
-                    facts: [
-                      ...doc.proposal.facts.map((p) =>
-                        facts.find((f) => f.id === p.id)!,
-                      ),
-                      ...facts.filter(
-                        (f) => !doc.proposal.facts.some((p) => p.id === f.id),
-                      ),
-                    ],
-                  },
-                })
-              }
-            >
-              Apply suggested order
-            </button>
-            {sections.map((key, i) => (
-              <section
-                key={key}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const source = sections.find(
-                    (k) => k === e.dataTransfer.getData("text/plain"),
-                  );
-                  if (source) move(source, i);
-                }}
+          <section
+            className="panel editFields"
+            ref={panel}
+            tabIndex={-1}
+            aria-label="Resume sections"
+          >
+            <div className="saveDock">
+              <span role="status">
+                {locked ? (
+                  <>
+                    {d.issue
+                      ? "Not saved"
+                      : d.busy
+                        ? "Saving…"
+                        : "Unsaved edits"}
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={16} />
+                    Saved · v{doc.version}
+                  </>
+                )}
+              </span>
+              <button
+                className="primary"
+                disabled={!d.dirty || d.busy || !!d.issue}
+                onClick={d.saveNow}
               >
-                <div className="rowTools">
-                  <h3
-                    draggable
-                    onDragStart={(e) =>
-                      e.dataTransfer.setData("text/plain", key)
-                    }
+                <Save size={15} />
+                Save now
+              </button>
+            </div>
+            {active && (
+              <button className="allSections" onClick={() => choose(null)}>
+                <ArrowLeft size={16} />
+                All sections
+              </button>
+            )}
+            <h2>{active ? names[active] : "Resume sections"}</h2>
+            <p className="autosaveNote">
+              Edits autosave to this copy in My resumes. Your profile stays
+              unchanged.
+            </p>
+            <motion.div
+              key={active ?? "list"}
+              initial={reduced ? false : { opacity: 0, x: active ? 8 : -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.16 }}
+            >
+              {!active && (
+                <button
+                  className="sectionLink"
+                  onClick={() => choose("contact")}
+                >
+                  Contact & links
+                  <ChevronRight size={17} />
+                </button>
+              )}
+              {active === "contact" && (
+                <>
+                  {(
+                    [
+                      "name",
+                      "email",
+                      "phone",
+                      "location",
+                      "github",
+                      "linkedin",
+                      "website",
+                    ] as const
+                  ).map((k) => (
+                    <label key={k}>
+                      {k}
+                      <input
+                        maxLength={
+                          ["github", "linkedin", "website"].includes(k)
+                            ? 500
+                            : 180
+                        }
+                        value={contact[k] ?? ""}
+                        onChange={(e) =>
+                          edit({
+                            ...body,
+                            content: {
+                              facts,
+                              contact: {
+                                ...contact,
+                                [k]:
+                                  e.target.value || (k === "email" ? null : ""),
+                              },
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </>
+              )}
+              {!active && (
+                <button
+                  className="orderButton"
+                  onClick={() =>
+                    edit({
+                      ...body,
+                      content: {
+                        contact,
+                        facts: [
+                          ...doc.proposal.facts.map((p) =>
+                            facts.find((f) => f.id === p.id)!,
+                          ),
+                          ...facts.filter(
+                            (f) =>
+                              !doc.proposal.facts.some((p) => p.id === f.id),
+                          ),
+                        ],
+                      },
+                    })
+                  }
+                >
+                  Apply suggested order
+                </button>
+              )}
+              {sections.map((key, i) =>
+                active && active !== key ? null : (
+                  <section
+                    key={key}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const source = sections.find(
+                        (k) => k === e.dataTransfer.getData("text/plain"),
+                      );
+                      if (source) move(source, i);
+                    }}
                   >
-                    {key}
-                  </h3>
-                  <button
-                    aria-label={"Move " + key + " up"}
-                    disabled={!i}
-                    onClick={() => move(key, i - 1)}
-                  >
-                    <ArrowUp size={16} />
-                  </button>
-                  <button
-                    aria-label={"Move " + key + " down"}
-                    disabled={i === sections.length - 1}
-                    onClick={() => move(key, i + 1)}
-                  >
-                    <ArrowDown size={16} />
-                  </button>
-                </div>
-                {facts
-                  .filter((f) => f.section === key)
-                  .map((f) => {
-                    const base =
-                      doc.baseline.facts.find((x) => x.id === f.id) ??
-                      doc.proposal.facts.find((x) => x.id === f.id) ??
-                      f;
-                    const proposed =
-                      doc.proposal.facts.find((x) => x.id === f.id) ?? f;
-                    const changed =
-                      proposed.title !== base.title ||
-                      proposed.details !== base.details;
-                    const accepted =
-                      changed &&
-                      (base.title === proposed.title ||
-                        f.title === proposed.title) &&
-                      (base.details === proposed.details ||
-                        f.details === proposed.details);
-                    return (
-                      <article key={f.id}>
-                        <label>
-                          Title
-                          <input
-                            required
-                            maxLength={180}
-                            value={f.title}
-                            onChange={(e) =>
-                              patch(f.id, { title: e.target.value })
-                            }
-                          />
-                        </label>
-                        {f.section === "project" && (
-                          <label>
-                            Project URL
-                            <input
-                              maxLength={500}
-                              placeholder="https://example.com/project"
-                              value={f.url ?? ""}
-                              onChange={(e) =>
-                                patch(f.id, { url: e.target.value })
-                              }
-                            />
-                          </label>
-                        )}
-                        <label>
-                          Bullet points, one per line
-                          <textarea
-                            rows={3}
-                            maxLength={3000}
-                            value={f.details}
-                            onChange={(e) =>
-                              patch(f.id, { details: e.target.value })
-                            }
-                          />
-                        </label>
-                        {changed &&
-                          !accepted &&
-                          !body.rejected.includes(f.id) && (
-                            <div className="suggest">
-                              <strong>Suggested wording</strong>
-                              <p>
-                                {proposed.title !== base.title
-                                  ? proposed.title
-                                  : proposed.details}
-                              </p>
-                              <div className="rowTools">
-                                <button
-                                  onClick={() =>
+                    {!active && (
+                      <div className="rowTools sectionChoice">
+                        <button
+                          className="sectionLink"
+                          onClick={() => choose(key)}
+                          draggable
+                          onDragStart={(e) =>
+                            e.dataTransfer.setData("text/plain", key)
+                          }
+                        >
+                          {names[key]}{" "}
+                          <small>
+                            {facts.filter((f) => f.section === key).length}
+                          </small>
+                          <ChevronRight size={16} />
+                        </button>
+                        <button
+                          aria-label={"Move " + key + " up"}
+                          disabled={!i}
+                          onClick={() => move(key, i - 1)}
+                        >
+                          <ArrowUp size={16} />
+                        </button>
+                        <button
+                          aria-label={"Move " + key + " down"}
+                          disabled={i === sections.length - 1}
+                          onClick={() => move(key, i + 1)}
+                        >
+                          <ArrowDown size={16} />
+                        </button>
+                      </div>
+                    )}
+                    {active === key &&
+                      facts
+                        .filter((f) => f.section === key)
+                        .map((f) => {
+                          const fields = skillFields(f);
+                          const base =
+                            doc.baseline.facts.find((x) => x.id === f.id) ??
+                            doc.proposal.facts.find((x) => x.id === f.id) ??
+                            f;
+                          const proposed =
+                            doc.proposal.facts.find((x) => x.id === f.id) ?? f;
+                          const changed =
+                            proposed.title !== base.title ||
+                            proposed.details !== base.details;
+                          const accepted =
+                            changed &&
+                            (base.title === proposed.title ||
+                              f.title === proposed.title) &&
+                            (base.details === proposed.details ||
+                              f.details === proposed.details);
+                          return (
+                            <article key={f.id}>
+                              <label>
+                                {key === "skill" ? "Category title" : "Title"}
+                                <input
+                                  required
+                                  maxLength={180}
+                                  value={fields.title}
+                                  onChange={(e) =>
                                     patch(f.id, {
-                                      title:
-                                        proposed.title === base.title
-                                          ? f.title
-                                          : proposed.title,
-                                      details:
-                                        proposed.details === base.details
-                                          ? f.details
-                                          : proposed.details,
+                                      ...fields,
+                                      title: e.target.value,
                                     })
                                   }
-                                >
-                                  Accept
+                                />
+                              </label>
+                              {f.section === "project" && (
+                                <label>
+                                  Project URL
+                                  <input
+                                    maxLength={500}
+                                    placeholder="https://example.com/project"
+                                    value={f.url ?? ""}
+                                    onChange={(e) =>
+                                      patch(f.id, { url: e.target.value })
+                                    }
+                                  />
+                                </label>
+                              )}
+                              <label>
+                                {key === "skill"
+                                  ? "Skills, separated by commas"
+                                  : "Bullet points, one per line"}
+                                <textarea
+                                  rows={3}
+                                  maxLength={3000}
+                                  value={fields.details}
+                                  onChange={(e) =>
+                                    patch(f.id, {
+                                      ...fields,
+                                      details: e.target.value,
+                                    })
+                                  }
+                                />
+                              </label>
+                              {changed &&
+                                !accepted &&
+                                !body.rejected.includes(f.id) && (
+                                  <div className="suggest">
+                                    <strong>Suggested wording</strong>
+                                    <p>
+                                      {proposed.title !== base.title
+                                        ? proposed.title
+                                        : proposed.details}
+                                    </p>
+                                    <div className="rowTools">
+                                      <button
+                                        onClick={() =>
+                                          patch(f.id, {
+                                            title:
+                                              proposed.title === base.title
+                                                ? f.title
+                                                : proposed.title,
+                                            details:
+                                              proposed.details === base.details
+                                                ? f.details
+                                                : proposed.details,
+                                          })
+                                        }
+                                      >
+                                        Accept
+                                      </button>
+                                      <button
+                                        onClick={() => patch(f.id, {}, true)}
+                                      >
+                                        Reject
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              {accepted && <small>Suggestion accepted</small>}
+                              {body.rejected.includes(f.id) && (
+                                <button onClick={() => patch(f.id, {})}>
+                                  Revisit suggestion
                                 </button>
-                                <button onClick={() => patch(f.id, {}, true)}>
-                                  Reject
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        {accepted && <small>Suggestion accepted</small>}
-                        {body.rejected.includes(f.id) && (
-                          <button onClick={() => patch(f.id, {})}>
-                            Revisit suggestion
-                          </button>
-                        )}
-                      </article>
-                    );
-                  })}
-              </section>
-            ))}
+                              )}
+                            </article>
+                          );
+                        })}
+                  </section>
+                ),
+              )}
+            </motion.div>
           </section>
         )}
         <section className="docPane">
@@ -532,7 +641,11 @@ export default function ResumeEditor({
                         <p key={f.id}>
                           {f.title === "Skills" && f.details
                             ? f.details
-                            : [f.title, f.details].filter(Boolean).join(" ")}
+                            : f.details
+                              ? f.title.replace(/:$/, "") +
+                                ": " +
+                                f.details.split("\n").filter(Boolean).join(", ")
+                              : f.title}
                         </p>
                       );
                     const base = doc.baseline.facts.find((o) => o.id === f.id);

@@ -217,3 +217,161 @@
 .studioContent [role="alert"] {
   color: #942714;
 }
+.motionChoice {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+.motionChoice button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: white;
+  color: #153f38;
+  border: 1px solid #bbd5cc;
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.motionChoice svg {
+  flex: none;
+}
+.motionChoice [role="listbox"] {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 30;
+  padding: 5px;
+  background: white;
+  border: 1px solid #d3e6de;
+  border-radius: 14px;
+  box-shadow: 0 14px 35px #123b3426;
+  width: 100%;
+  min-width: 100%;
+  max-height: 240px;
+  overflow: auto;
+}
+.motionChoice [role="option"] {
+  border: 0;
+  padding: 9px;
+  gap: 4px;
+}
+.motionChoice [aria-selected="true"],
+.motionChoice [role="option"]:hover,
+.motionChoice [role="option"]:focus {
+  background: #e3f5ec;
+  color: #065745;
+}
+.motionChoice [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.editFields {
+  min-width: 0;
+  scroll-margin: 16px;
+  border-radius: 20px;
+}
+.editFields h2 {
+  font:
+    750 21px/1.3 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.6px;
+}
+.editFields .saveDock,
+.saveDock span,
+.sectionChoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.editFields .saveDock {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 2;
+  justify-content: space-between;
+  padding: 10px 0;
+  margin: -10px 0 16px;
+  border-bottom: 1px solid #deebe6;
+  color: #066950;
+  font-size: 13px;
+  font-weight: 700;
+}
+.saveDock button,
+.editFields .allSections,
+.editFields .orderButton {
+  font-size: 13px;
+  padding: 8px 11px;
+  min-height: 36px;
+  gap: 6px;
+}
+.editFields .orderButton,
+.editFields .allSections {
+  background: transparent;
+  border: none;
+  color: #07694f;
+  padding-left: 0;
+  margin: 4px 0;
+}
+.autosaveNote {
+  font-size: 13px;
+  color: #516b65;
+  margin: 8px 0 16px;
+}
+.editFields .sectionChoice {
+  margin: 6px 0;
+  flex-wrap: nowrap;
+}
+.editFields .sectionLink {
+  background: #f2f8f5;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  width: 100%;
+  flex: 1;
+  color: #133f36;
+  text-align: left;
+  font-size: 14px;
+  padding: 12px;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 6px;
+}
+.editFields .sectionLink:hover {
+  border-color: #85bcab;
+  background: #e5f4ed;
+}
+.sectionLink small {
+  margin-left: auto;
+  border-radius: 20px;
+  padding: 2px 7px;
+  background: white;
+  color: #176251;
+}
+.sectionChoice button:not(.sectionLink) {
+  padding: 7px;
+  min-height: 36px;
+  border-color: #dae7e1;
+}
+.editFields label {
+  font-size: 14px;
+}
+.editFields textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.editFields article {
+  padding: 6px 0;
+}
+.document {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 450px) {
+  .editFields {
+    padding: 14px;
+  }
+  .sectionChoice .sectionLink {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+}

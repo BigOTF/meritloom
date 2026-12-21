@@ -44,12 +44,20 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   );
   await page.getByText("Download DOCX").click();
   await expect(page.getByText("Create account")).toBeVisible();
-  await page.getByLabel("Resume template").selectOption("modern");
+  const template = page.getByRole("button", { name: /Resume template/ });
+  await template.click();
+  await page.keyboard.press("Escape");
+  await expect(template).toBeFocused();
+  await template.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: /^Skills/ }).click();
   await expect(page.locator(".document")).toHaveClass(/modern/);
   await page.getByText("Reject", { exact: true }).click();
   await page.getByText("Revisit suggestion").click();
   await page.getByText("Accept", { exact: true }).click();
   await expect(page.getByText("Suggestion accepted")).toBeVisible();
+  await page.getByText("All sections").click();
   await page.getByLabel("Move skill down").press("Enter");
   await expect(page.locator(".document h3").first()).toHaveText("Experience");
   await page.getByLabel("Undo").click();
@@ -60,6 +68,7 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
     page.locator(".document section").first().getByText("JS", { exact: true }),
   ).toBeVisible();
   await page.getByText("Show current").click();
+  await page.getByRole("button", { name: /^Experience/ }).click();
   conflict = true;
   await page.getByLabel("Bullet points").first().fill("My unsaved correction");
   await expect(page.getByText("Load latest")).toBeVisible();
@@ -75,4 +84,52 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await page.getByText("Preview", { exact: true }).press("Enter");
   await expect(page.locator(".document")).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+});
+test("edit one category, explicitly save and reopen its version", async ({
+  page,
+}) => {
+  const content = {
+    contact: { name: "Example" },
+    facts: [
+      { id: "s", section: "skill", title: "Frontend: React, CSS", details: "" },
+      {
+        id: "p",
+        section: "project",
+        title: "Portfolio",
+        details: "Built a site.",
+        url: "https://example.org",
+      },
+    ],
+  };
+  const doc = {
+    id: "sample",
+    name: "Developer",
+    version: 1,
+    baseline: content,
+    proposal: content,
+    body: { content, template: "classic", rejected: [] },
+  };
+  await page.route("**/api/documents/sample", (route) => {
+    if (route.request().method() === "PUT") {
+      doc.body = route.request().postDataJSON().body;
+      doc.version++;
+    }
+    return route.fulfill({ json: doc });
+  });
+  await page.goto("/editor/#sample");
+  await page.getByRole("button", { name: /^Skills/ }).click();
+  await expect(page.getByLabel("Category title")).toHaveValue("Frontend");
+  await expect(page.getByLabel("Skills, separated")).toHaveValue("React, CSS");
+  await expect(page.getByLabel("Project URL")).toHaveCount(0);
+  await page.getByLabel("Skills, separated").fill("React, HTML");
+  await page.getByText("Save now").click();
+  await expect(page.getByText("Saved · v2")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".document")).toContainText(
+    "Frontend: React, HTML",
+  );
+  await page.getByRole("button", { name: /^Projects/ }).click();
+  await expect(page.getByLabel("Project URL")).toHaveValue(
+    "https://example.org",
+  );
 });

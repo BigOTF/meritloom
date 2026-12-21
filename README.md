@@ -104,6 +104,10 @@ Authenticated clients can POST PDF, DOCX or UTF-8 text to /api/ingest/{kind} wit
 
 ![Guided tailoring conversation using a synthetic role](docs/tailoring-chat.png)
 
+In the tailored editor, open a section to edit it. Changes autosave after a short pause. Choose **Save now** to send pending edits immediately. Wait for **Saved** and a version number before leaving. Open **My resumes** to continue editing or use version history to restore an earlier copy. These edits leave the approved profile unchanged.
+
+Import reads supported web addresses from the contact header and project entries. Check the links during review. For older imports add missing links manually or review a new import before replacing saved entries.
+
 The dashboard opens a guided tailoring chat. Send a target role and then a posting, or paste the full posting at once. Standard matching is local. Optional AI matching shares posting text and selected excerpts with the configured providers. Each successful request saves a job snapshot and a separate, downloadable proposal. Applications lists those saved targets and their resumes. The chat transcript is temporary. Use My resume for corrections or a fresh upload.
 
 On /import/ drop a PDF or DOCX for a local preview, or paste text and select Preview resume. Saving approves the displayed content for tailoring. File import does not contact AI providers.

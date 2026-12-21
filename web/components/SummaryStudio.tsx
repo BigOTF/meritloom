@@ -1,4 +1,5 @@
 "use client";
+import MotionChoice from "./MotionChoice";
 import { useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { Sparkles, Minus, Plus, Check, ChevronDown } from "lucide-react";
@@ -175,20 +176,22 @@ export default function SummaryStudio({
                     </>
                   )}
                   {!!data.highlights.length && (
-                    <label>
+                    <div>
                       Work example
-                      <select
+                      <MotionChoice
+                        label="Work example"
                         value={example}
-                        onChange={(e) => highlight(e.target.value)}
-                      >
-                        <option value="">No example</option>
-                        {data.highlights.map((line) => (
-                          <option key={line} value={line}>
-                            {line}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        disabled={edit !== undefined || locked || !!stale}
+                        onChange={highlight}
+                        options={[
+                          { value: "", label: "No example" },
+                          ...data.highlights.map((line) => ({
+                            value: line,
+                            label: line,
+                          })),
+                        ]}
+                      />
+                    </div>
                   )}
                 </fieldset>
                 <label>
