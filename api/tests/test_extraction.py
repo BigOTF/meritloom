@@ -206,3 +206,41 @@ def test_saved_role_repair_preserves_edits():
     assert repaired.facts[0].id == old.facts[0].id and repair_imports(old) == repaired
     old.facts[0].details = "My edits."
     assert repair_imports(old) == old
+
+
+def test_local_links_and_wrapped_notes():
+    from app.agents.extraction import local_labels
+
+    result = extract(
+        """Ada Example
+ada@example.com | github.com/demo | linkedin.com/in/demo | demo.vercel.app
+Projects
+Catalog https://example.org/catalog | Python
+• Built an index.
+Education
+B.Tech, Design | Example University | 2019 – 2025
+Taught myself programming by shipping
+real projects.""",
+        local_labels,
+    )
+    assert result.contact.github == "github.com/demo"
+    assert result.contact.linkedin == "linkedin.com/in/demo"
+    assert result.contact.website == "demo.vercel.app"
+    project, education = result.facts
+    assert project.url == "https://example.org/catalog" and project.title == "Catalog"
+    assert education.details == "Taught myself programming by shipping real projects."
+
+
+def test_labeled_project_link():
+    from app.agents.extraction import local_labels
+
+    result = extract(
+        "Projects\nDirectory\nLive: https://example.org/view\n• Shipped search.",
+        local_labels,
+    )
+    (project,) = result.facts
+    assert (
+        project.url == "https://example.org/view"
+        and project.details == "Shipped search."
+    )
+    assert not result.contact.website

@@ -119,7 +119,15 @@ export default function ImportPage() {
         return;
       }
       const contact = { ...parsed.data.contact };
-      for (const key of ["name", "email", "phone", "location"] as const) {
+      for (const key of [
+        "name",
+        "email",
+        "phone",
+        "location",
+        "github",
+        "linkedin",
+        "website",
+      ] as const) {
         const previous = old?.contact[key];
         if (!contact[key] && previous) contact[key] = previous;
       }

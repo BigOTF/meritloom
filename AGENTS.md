@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26y.
+- Done — steps 0 through 26 and revisions 26a through 26z.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -262,7 +262,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Create web/app/dashboard/Workspace.tsx Workspace({mode}) and {chat,resume,edit,applications}/page.tsx. Replace dashboard/page.tsx with a legacy fragment resolver. Update links in components/{CareerChat,ProfileEditor}.tsx and app/{account,interview,jobs,editor,import}/page.tsx, e2e/{chat,import,profile}.spec.ts and README. Verify direct refresh, back navigation, unknown fragments, legacy routes and new chat reset without duplicating profile fetches.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26z. Preserve resume links and wrapped content through import, editing and export.
+  - Update api/app/{schemas/profile,agents/extraction,agents/quality,services/ingest,services/exports,repositories/documents}.py and tests/test_{extraction,exports,ingest}.py. Add optional Contact.github/linkedin/website and Fact.url fields, extract local web links only, keep structured education notes together. Update web/lib/schema.ts, components/{ResumeEditor,ProfileEditor,CareerChat,MatchReport}.tsx, app/{import,interview}/page.tsx and e2e/chat.spec.ts. Test URL isolation, pasted job headings, wrapped lines and PDF/DOCX text.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Keep optional links local and display them as plain text. Do not fetch embedded links or count them against contact completeness.
 
 - Use static dashboard pages with a legacy fragment redirect and normalize Windows segment filenames inside each exported route.
 
@@ -435,3 +441,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-20 — Step 26w. Verified desktop and mobile 79 percent previews. Ruff, 76 offline checks with 21 integrations skipped, lint, types, unit tests and build passed. 19 browser checks passed immediately and interview passed on retry after a navigation timeout.
 - 2026-12-21 — Step 26x. 76 offline API tests passed, 21 skipped. Ruff, lint, types, unit tests, static build and 21 browser tests passed. Verified viewport fit across six sizes and refreshed README screenshots.
 - 2026-12-21 — Step 26y. Ruff, format, API tests (76 passed, 21 skipped), lint, types, unit tests, build and all 22 browser tests passed. Verified history three consecutive times after fixing missing navigation payloads.
+- 2026-12-21 — Step 26z. Ruff, formatting, pytest (79 passed, 21 skipped), contract, frontend lint, types, unit tests, build and 22 browser checks passed.

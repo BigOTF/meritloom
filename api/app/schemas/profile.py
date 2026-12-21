@@ -13,11 +13,23 @@ Short = Annotated[str, Field(max_length=180)]
 Date = Annotated[str, Field(pattern=r"^[12][0-9]{3}(-(0[1-9]|1[0-2]))?$")]
 
 
+WebLink = Annotated[
+    str,
+    Field(
+        max_length=500,
+        pattern=r"(?i)^(?:$|(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#][^\s<>]*)?)$",
+    ),
+]
+
+
 class Contact(Strict):
     name: Short = ""
     email: EmailStr | None = None
     phone: Short = ""
     location: Short = ""
+    github: WebLink = ""
+    linkedin: WebLink = ""
+    website: WebLink = ""
 
 
 class Fact(Strict):
@@ -33,6 +45,7 @@ class Fact(Strict):
     ]
     title: Short = Field(min_length=1)
     organization: Short = ""
+    url: WebLink = ""
     degree: Short = ""
     stack: str = Field(default="", max_length=500)
     start: Date | None = None
@@ -71,6 +84,8 @@ class Fact(Strict):
 
     @model_validator(mode="after")
     def dates(self) -> Self:
+        if self.url and self.section != "project":
+            raise ValueError("Only projects have links")
         if self.end == "Present":
             if self.section != "employment":
                 raise ValueError("Only employment can be current")

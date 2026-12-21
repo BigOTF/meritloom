@@ -26,6 +26,7 @@ test("role, posting, retry, tailored preview and original", async ({
     const body = route.request().postDataJSON();
     expect(body.provider).toBeNull();
     expect(body.title).toBe("Frontend Engineer");
+    expect(body.description).toContain("You will");
     if (!key) {
       key = body.request_id;
       return route.fulfill({ status: 503, json: {} });
@@ -64,7 +65,7 @@ test("role, posting, retry, tailored preview and original", async ({
   await box.press("Enter");
   await expect(page.getByText(/Paste the job description below/)).toBeVisible();
   await page.screenshot({ path: info.outputPath("chat.png") });
-  await box.fill("JavaScript required.");
+  await box.fill("Youwill use JavaScript. JavaScript required.");
   await box.press("Enter");
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await page.getByRole("button", { name: "Send message" }).click();
@@ -327,7 +328,8 @@ test("workspace routes survive old bookmarks, refresh and back", async ({
   const missing: string[] = [];
   page.on("response", (response) => {
     const path = new URL(response.url()).pathname;
-    if (path.includes("/__next.") && response.status() >= 400) missing.push(path);
+    if (path.includes("/__next.") && response.status() >= 400)
+      missing.push(path);
   });
   await page.route("**/api/profile", (r) =>
     r.fulfill({

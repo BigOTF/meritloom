@@ -292,11 +292,23 @@ export default function ResumeEditor({
             </p>
             <details>
               <summary>Contact</summary>
-              {(["name", "email", "phone", "location"] as const).map((k) => (
+              {(
+                [
+                  "name",
+                  "email",
+                  "phone",
+                  "location",
+                  "github",
+                  "linkedin",
+                  "website",
+                ] as const
+              ).map((k) => (
                 <label key={k}>
                   {k}
                   <input
-                    maxLength={180}
+                    maxLength={
+                      ["github", "linkedin", "website"].includes(k) ? 500 : 180
+                    }
                     value={contact[k] ?? ""}
                     onChange={(e) =>
                       edit({
@@ -401,6 +413,19 @@ export default function ResumeEditor({
                             }
                           />
                         </label>
+                        {f.section === "project" && (
+                          <label>
+                            Project URL
+                            <input
+                              maxLength={500}
+                              placeholder="https://example.com/project"
+                              value={f.url ?? ""}
+                              onChange={(e) =>
+                                patch(f.id, { url: e.target.value })
+                              }
+                            />
+                          </label>
+                        )}
                         <label>
                           Bullet points, one per line
                           <textarea
@@ -469,6 +494,9 @@ export default function ResumeEditor({
                 displayed.contact.email,
                 displayed.contact.phone,
                 displayed.contact.location,
+                displayed.contact.github,
+                displayed.contact.linkedin,
+                displayed.contact.website,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -529,6 +557,7 @@ export default function ResumeEditor({
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
+                        {f.url && <p>{f.url}</p>}
                         {f.stack && <p>Technologies: {f.stack}</p>}
                         <ul>
                           {f.details

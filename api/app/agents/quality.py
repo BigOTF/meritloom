@@ -112,7 +112,7 @@ def measure(job: Job, content: Content, links: list[Match]) -> Report:
                 rule="Terms with exact or alias evidence divided by listed terms in this category. Experience wording does not verify tenure.",
             )
         )
-    contact = content.contact.model_dump()
+    contact = content.contact.model_dump(include={"name", "email", "phone", "location"})
     missing = [k for k, v in contact.items() if not v]
     signals.append(
         Signal(

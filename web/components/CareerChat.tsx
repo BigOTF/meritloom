@@ -152,7 +152,7 @@ export default function CareerChat({
         f.details,
     );
   async function send() {
-    const text = message.trim();
+    const text = message.trim().replace(/\b(you)(will)\b/gi, "$1 $2");
     if (!text || busy || !revision) return;
     fail("");
     if (
@@ -170,7 +170,12 @@ export default function CareerChat({
     }
     const first = text.split("\n")[0];
     const title =
-      (role || (first.length <= 90 ? first : ""))
+      (
+        role ||
+        (first.length <= 90 && !/\byou will\b|[.!?…]$/i.test(first)
+          ? first
+          : "")
+      )
         .replace(
           /^(?:i (?:want|need)(?: to apply for)?|tailor (?:my )?resume for)\s+(?:an?\s+)?/i,
           "",
@@ -459,7 +464,7 @@ export default function CareerChat({
               animate={{ opacity: 1 }}
               className="editor chatResult"
             >
-              <h1>{result.name}</h1>
+              <h1>{result.name.replace(/\b(you)(will)\b/gi, "$1 $2")}</h1>
               {result.alignment && <Coverage report={result.alignment} />}
               {turns.length > 0 && (
                 <div

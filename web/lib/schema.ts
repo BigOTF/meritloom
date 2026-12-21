@@ -685,6 +685,21 @@ export interface components {
              * @default
              */
             location: string;
+            /**
+             * Github
+             * @default
+             */
+            github: string;
+            /**
+             * Linkedin
+             * @default
+             */
+            linkedin: string;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
         };
         /** Content */
         Content: {
@@ -884,6 +899,11 @@ export interface components {
              * @default
              */
             organization: string;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
             /**
              * Degree
              * @default

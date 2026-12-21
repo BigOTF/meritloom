@@ -47,6 +47,11 @@ def blocks(body: Body) -> list[tuple[str, str]]:
             " · ".join(filter(None, [contact.email, contact.phone, contact.location])),
         ),
     ]
+    rows.extend(
+        ("info", link)
+        for link in (contact.github, contact.linkedin, contact.website)
+        if link
+    )
     facts = body.content.facts
     summaries = [
         f
@@ -83,6 +88,8 @@ def blocks(body: Body) -> list[tuple[str, str]]:
                     ("info", " · ".join(filter(None, [fact.organization, dates]))),
                 ]
             )
+            if fact.url:
+                rows.append(("info", fact.url))
             if fact.stack:
                 rows.append(("info", "Technologies: " + fact.stack))
             rows.extend(("bullet", line) for line in fact.details.splitlines())

@@ -15,6 +15,39 @@ def clean(text: str) -> str:
     return value
 
 
+def pdf_text(page):
+    # Map URI annotations to the text on the same baseline, never open a link.
+    positions = []
+
+    def visit(value, cm, tm, font, size):
+        if value.strip():
+            positions.append((tm[5] * cm[3] + tm[4] * cm[1] + cm[5], value.strip()))
+
+    text = page.extract_text(visitor_text=visit)
+    for annotation in (page["/Annots"] if page.get("/Annots") else [])[:100]:
+        obj = annotation.get_object()
+        action = obj.get("/A")
+        if not action or not obj.get("/Rect"):
+            continue
+        uri = action.get_object().get("/URI")
+        if (
+            not isinstance(uri, str)
+            or not uri.startswith(("https://", "http://"))
+            or len(uri) > 500
+            or uri in text
+            or any(c.isspace() for c in uri)
+        ):
+            continue
+        rect = obj["/Rect"]
+        if len(rect) != 4:
+            continue
+        for y, label in positions:
+            if float(rect[1]) - 3 <= y <= float(rect[3]) + 2 and text.count(label) == 1:
+                text = text.replace(label, label + " " + uri, 1)
+                break
+    return text
+
+
 def parse(kind: str, data: bytes) -> str:
     if kind == "pdf":
         from pypdf import PdfReader
@@ -22,7 +55,7 @@ def parse(kind: str, data: bytes) -> str:
         reader = PdfReader(BytesIO(data), strict=True)
         if reader.is_encrypted or len(reader.pages) > 12:
             raise ValueError
-        return clean("\n".join(p.extract_text() for p in reader.pages))
+        return clean("\n".join(pdf_text(p) for p in reader.pages))
     from defusedxml.ElementTree import fromstring
     from docx import Document
 
@@ -48,10 +81,28 @@ def parse(kind: str, data: bytes) -> str:
             if name.endswith((".xml", ".rels")):
                 fromstring(archive.read(i), forbid_dtd=True)
     doc = Document(BytesIO(data))
+
+    def paragraph(p):
+        links = [
+            h.url
+            for h in p.hyperlinks
+            if h.url.startswith(("http://", "https://"))
+            and h.url not in p.text
+            and len(h.url) <= 500
+            and not any(c.isspace() for c in h.url)
+        ]
+        return " ".join([p.text, *links]).strip()
+
     return clean(
         "\n".join(
-            [p.text for p in doc.paragraphs]
-            + [cell.text for t in doc.tables for row in t.rows for cell in row.cells]
+            [paragraph(p) for p in doc.paragraphs]
+            + [
+                paragraph(p)
+                for t in doc.tables
+                for row in t.rows
+                for cell in row.cells
+                for p in cell.paragraphs
+            ]
         )
     )
 

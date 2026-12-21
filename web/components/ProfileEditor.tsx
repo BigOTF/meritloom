@@ -23,6 +23,7 @@ import {
   Mail,
   Phone,
   MapPin,
+  Link2,
   ClipboardCheck,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
@@ -57,9 +58,20 @@ const labels = {
   email: "Email address",
   phone: "Phone",
   location: "Location",
+  github: "GitHub URL",
+  linkedin: "LinkedIn URL",
+  website: "Website URL",
 };
 const empty: Content = {
-  contact: { name: "", email: null, phone: "", location: "" },
+  contact: {
+    name: "",
+    email: null,
+    phone: "",
+    location: "",
+    github: "",
+    linkedin: "",
+    website: "",
+  },
   facts: [],
 };
 
@@ -135,6 +147,7 @@ export default function ProfileEditor({
                 details: "",
                 organization: "",
                 degree: "",
+                url: "",
                 stack: "",
                 source: "manual",
               },
@@ -178,6 +191,7 @@ export default function ProfileEditor({
           details: "",
           organization: "",
           degree: "",
+          url: "",
           stack: "",
           source: "manual",
         },
@@ -242,7 +256,7 @@ export default function ProfileEditor({
             : status === 401
               ? "Session expired. Sign in again in another tab."
               : status === 422
-                ? "Check your contact email, titles and dates."
+                ? "Check your email, website and project URLs, titles and dates."
                 : "Unable to save. Your edits are still here.",
         );
         return;
@@ -408,11 +422,20 @@ export default function ProfileEditor({
                             ["email", Mail],
                             ["phone", Phone],
                             ["location", MapPin],
+                            ["github", Link2],
+                            ["linkedin", Link2],
+                            ["website", Link2],
                           ] as const
                         ).map(
                           ([key, Icon]) =>
                             data.contact[key] && (
-                              <span key={key}>
+                              <span
+                                key={key}
+                                style={{
+                                  overflowWrap: "anywhere",
+                                  minWidth: 0,
+                                }}
+                              >
                                 <Icon size={14} />
                                 {data.contact[key]}
                               </span>
@@ -467,6 +490,7 @@ export default function ProfileEditor({
                                   .filter(Boolean)
                                   .join(" · ")}
                               </p>
+                              {f.url && <p>{f.url}</p>}
                               {f.stack && stackField(f)}
                               {["employment", "project", "education"].includes(
                                 f.section,
@@ -510,7 +534,11 @@ export default function ProfileEditor({
                       <input
                         type={k === "email" ? "email" : "text"}
                         value={data.contact[k] ?? ""}
-                        maxLength={180}
+                        maxLength={
+                          ["github", "linkedin", "website"].includes(k)
+                            ? 500
+                            : 180
+                        }
                         onChange={(e) =>
                           setData({
                             ...data,
@@ -561,6 +589,19 @@ export default function ProfileEditor({
                               }
                             />
                           </label>
+                          {section === "project" && (
+                            <label>
+                              Project URL
+                              <input
+                                maxLength={500}
+                                placeholder="https://example.com/project"
+                                value={f.url ?? ""}
+                                onChange={(e) =>
+                                  update(f.id, { url: e.target.value })
+                                }
+                              />
+                            </label>
+                          )}
                           {section !== "goal" && (
                             <>
                               {section === "education" && (

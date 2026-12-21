@@ -23,9 +23,12 @@ def test_round_trip(template, count):
         )
         for i in range(count)
     ]
+    rows[0].url = "https://example.org/demo"
     rows[0].details += "\n" + "a" * 210
     body = Body(
-        content=Content(contact=Contact(name="Renée Costa"), facts=rows),
+        content=Content(
+            contact=Contact(name="Renée Costa", github="github.com/demo"), facts=rows
+        ),
         template=template,
         rejected=[],
     )
@@ -37,6 +40,7 @@ def test_round_trip(template, count):
             node.text or "" for node in xml.iter() if node.tag.endswith("}t")
         )
     for value in [doc, " ".join(p.extract_text() for p in pdf.pages)]:
+        assert "github.com/demo" in value and "https://example.org/demo" in value
         assert value.index("Renée") < value.index("Projet 0")
         assert "https://example.com/docs" in value
         assert f"Projet {count - 1}" in value

@@ -143,8 +143,8 @@ def save(
     for fact in body.content.facts:
         original = source.get(fact.id)
         if not original or fact.model_dump(
-            exclude={"title", "details"}
-        ) != original.model_dump(exclude={"title", "details"}):
+            exclude={"title", "details", "url"}
+        ) != original.model_dump(exclude={"title", "details", "url"}):
             raise HTTPException(422, "Update protected facts in your profile.")
     append(db, doc, current.version + 1, mutation.request_id, body)
     db.execute(

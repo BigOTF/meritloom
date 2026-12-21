@@ -165,7 +165,14 @@ export default function MatchReport({
             </p>
             <h2>{doc.contact.name || "Contact details"}</h2>
             <p>
-              {[doc.contact.email, doc.contact.phone, doc.contact.location]
+              {[
+                doc.contact.email,
+                doc.contact.phone,
+                doc.contact.location,
+                doc.contact.github,
+                doc.contact.linkedin,
+                doc.contact.website,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -182,6 +189,7 @@ export default function MatchReport({
                 >
                   <small>{f.section}</small>
                   <h3>{f.title}</h3>
+                  {f.url && <p>{f.url}</p>}
                   <p>
                     {[
                       f.organization,

@@ -47,3 +47,12 @@ def test_rejections(monkeypatch):
     monkeypatch.setattr(subprocess, "run", timeout)
     with pytest.raises(ValueError):
         extract("a.pdf", b"%PDF-")
+
+
+def test_embedded_link():
+    pdf = BytesIO()
+    canvas = Canvas(pdf)
+    canvas.drawString(20, 50, "Portfolio")
+    canvas.linkURL("https://example.org/demo", (20, 48, 80, 65))
+    canvas.save()
+    assert parse("pdf", pdf.getvalue()) == "Portfolio https://example.org/demo"

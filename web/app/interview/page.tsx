@@ -176,7 +176,14 @@ export default function Interview() {
         <ProfileEditor
           initial={profile}
           proposal={{
-            contact: old?.contact ?? { name: "", phone: "", location: "" },
+            contact: old?.contact ?? {
+              name: "",
+              phone: "",
+              location: "",
+              github: "",
+              linkedin: "",
+              website: "",
+            },
             facts: [
               ...(old?.facts ?? []),
               ...state.entries.filter(

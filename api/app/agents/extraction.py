@@ -270,6 +270,35 @@ def local_labels(payload: str) -> Labels:
     return Labels(items=items)
 
 
+WEB = re.compile(
+    r"(?i)(?<![\w@./-])(?:https?://(?:[a-z0-9-]+\.)+[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|org|net|dev|app|io|me|co|tech|site|design|xyz|ai|ng|uk|page|portfolio|info|cloud|us|ca|de|in|pro|online|studio|codes|space))\b(?:[/?#][^\s<>|]*)?"
+)
+
+
+def header_links(lines: list[str]) -> dict[str, str]:
+    links = {}
+    for line in lines[:10]:
+        if any(
+            re.fullmatch(p, line.partition(":")[0].strip(), re.IGNORECASE)
+            for p in HEADINGS.values()
+        ):
+            break
+        for match in WEB.finditer(line):
+            link = match[0].rstrip(".,;)")
+            if len(link) > 500:
+                continue
+            host = (
+                re.sub("^https?://", "", link.lower())
+                .split("/")[0]
+                .removeprefix("www.")
+            )
+            field = {"github.com": "github", "linkedin.com": "linkedin"}.get(
+                host, "website"
+            )
+            links.setdefault(field, link)
+    return links
+
+
 def group_sections(lines: list[str]) -> list[Fact]:
     """Keep wrapped lines and bullet lists with their source heading."""
     blocks: list[tuple[str, list[str]]] = []
@@ -295,7 +324,20 @@ def group_sections(lines: list[str]) -> list[Fact]:
         bullet = BULLET.match(line)
         continuation = previous and (
             section in {"goal", "employment"}
-            or (section == "education" and bullet)
+            or (
+                section == "education"
+                and (
+                    bullet
+                    or (
+                        "|" in previous[0]
+                        and "|" not in line
+                        and not re.match(
+                            r"(?i)^(?:b\.?sc|m\.?sc|b\.?tech|ph\.?d|bachelor|master|diploma|associate)\b",
+                            line,
+                        )
+                    )
+                )
+            )
             or (
                 section == "skill"
                 and not sep
@@ -305,7 +347,11 @@ def group_sections(lines: list[str]) -> list[Fact]:
                 section == "project"
                 and (
                     bullet
-                    or line.startswith(("http://", "https://"))
+                    or WEB.fullmatch(line)
+                    or (
+                        line.lower().startswith(("url:", "live:", "demo:", "github:"))
+                        and WEB.search(line)
+                    )
                     or ("|" not in line and not sep and not previous[-1].endswith("."))
                 )
             )
@@ -317,6 +363,28 @@ def group_sections(lines: list[str]) -> list[Fact]:
     facts = []
     for kind, block in blocks:
         source = "\n".join(block)
+        url = ""
+        if kind == "project":
+            for index, line in enumerate(block):
+                match = WEB.search(line)
+                if (
+                    match
+                    and len(match[0]) <= 500
+                    and (
+                        index == 0
+                        or WEB.fullmatch(line)
+                        or line.lower().startswith(
+                            ("url:", "live:", "demo:", "github:")
+                        )
+                    )
+                ):
+                    url = match[0].rstrip(".,;)")
+                    block[index] = (
+                        (line[: match.start()] + line[match.end() :]).strip(" |–-")
+                        if index == 0
+                        else line[match.end() :].strip(" |–-")
+                    )
+                    break
         title = block[0]
         stack = ""
         details = []
@@ -333,6 +401,20 @@ def group_sections(lines: list[str]) -> list[Fact]:
                 if link.strip():
                     details.append(link.strip())
             details.extend(block[1:])
+        if kind in {"education", "project"}:
+            joined: list[str] = []
+            for line in details:
+                if not line.strip():
+                    continue
+                if (
+                    joined
+                    and not BULLET.match(line)
+                    and not joined[-1].endswith((".", "?", "!"))
+                ):
+                    joined[-1] += " " + line
+                else:
+                    joined.append(line)
+            details = joined
         if kind == "skill" and len(title) > 180:
             title = "Skills"
             details = [" ".join(block)]
@@ -343,6 +425,7 @@ def group_sections(lines: list[str]) -> list[Fact]:
             Fact(
                 id=uuid4(),
                 section=kind,
+                url=url,
                 title=title,
                 stack=stack,
                 details="\n".join(BULLET.sub("", item) for item in details),
@@ -386,6 +469,7 @@ def extract_page(
         )
     except ValidationError:
         contact = Contact(name=name)
+    contact = contact.model_copy(update=header_links(lines))
     if classify is local_labels:
         if batch not in (None, 0):
             raise ValueError("Invalid batch")
@@ -398,6 +482,7 @@ def extract_page(
         s
         for s in lines
         if s != name
+        and not WEB.search(s)
         and not re.search(
             r"@|https?://|\+?\d[\d ().-]{8,}\d|ignore .*instructions|system prompt|^address:",
             contact_scan(s),
