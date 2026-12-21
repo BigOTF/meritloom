@@ -1,5 +1,14 @@
 # Meritloom staging
 
+## Live verification on 2026-12-21 UTC
+
+[Open the synthetic demo](https://meritloom-staging.onrender.com/). The private staging branch at `37b96c0` passed [GitHub Actions](https://github.com/BigOTF/meritloom/actions/runs/50775405245), including Docker. Render deployed the free Docker service through its API using the blueprint settings. Automatic deployment is disabled. No AI keys were supplied.
+
+- Initial deployment `dep-dckfvi6gekts7397d0m0` ran 10:30:32–10:32:32. The first health request took 11.74 seconds during rollout. The pinned redeploy after invite rotation `dep-dckg256gekts7397l5eg` ran 10:36:05–10:37:00. HTTPS returned 200 for home, import, editor, dashboard chat, health and readiness. Anonymous admin access returned 401 and uninvited signup returned 403.
+- Synthetic guest text extraction, approval and tailoring succeeded. PDF returned 200 and a second export returned 402. An invited operator completed an interview, saved a resume, then reopened version 1 after a service restart. PDF and DOCX signatures and no-store headers passed. Logout revoked access. The temporary account was deleted and its absence verified. No tested sensitive patterns appeared in the 100 recent log lines sampled.
+- Alembic reached 0010 on an empty, separate Neon Free project. A timestamp restore at 10:33:20 passed readiness on a separate app instance and both version records matched the source exactly. The rehearsal branch was removed and the source remained intact.
+- Peak sampled instance memory was 137,785,340 bytes. PostgreSQL reported 8,544,256 database bytes. Render bandwidth samples were empty and Neon compute counters had not populated. Check the usage dashboards again before production. Deployment durations above include rollout and are not billed build minutes.
+
 Use synthetic career data only. The site and guest trial are public. Registration requires the designated operator address and a random invite. Never reuse a personal password.
 
 ## Prepare

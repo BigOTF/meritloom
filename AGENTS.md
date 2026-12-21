@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26ab.
-- In progress — step 27, awaiting staging access.
-- Up next — live staging verification for step 27.
-- Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
+- Done — steps 0 through 27 and revisions 26a through 26ab.
+- In progress — production approval pending.
+- Up next — step 28, independent human review and production readiness.
+- Handoff notes — Synthetic staging is live on Render at commit 37b96c0. Auto-deploy is off. Recheck delayed usage counters before production. See docs/staging.md.
 
 ## Scope
 
@@ -160,7 +160,7 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 26d. Keep long imports within request timeouts and allocate completion tokens per batch without summarizing evidence.
   - Edit api/app/{agents/extraction,routes/extraction,services/gateway}.py, tests/test_{extraction,gateway,journeys}.py, web/app/import/page.tsx, next.config.ts, web/lib/schema.ts, web/e2e/import.spec.ts and README. extract_page(text,classify,batch) returns content plus batch count. Preserve single-call compatibility. Cache completed pages in component memory only for the same session owner, text and mode.
   - Test invalid offsets, empty intermediate pages, output allocation, truncation, retry and no duplicate facts. From api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_journeys.py and uv run python -m app.contract. From web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify a synthetic multi-batch import on localhost.
-- [ ] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
+- [x] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
   - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator email identifier. No migration credentials at runtime.
   - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
 - [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
@@ -275,6 +275,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
 ## Technical decisions
+
+- Deploy a pinned staging commit on the free Render service with a separate free Neon project. Keep the runtime free of migration credentials and AI provider keys. Verify recovery against a disposable point-in-time branch.
 
 - Delay short progress animations and honor reduced motion while keeping status announcements available.
 
@@ -456,3 +458,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-21 — Step 26z. Ruff, formatting, pytest (79 passed, 21 skipped), contract, frontend lint, types, unit tests, build and 22 browser checks passed.
 - 2026-12-21 — Step 26aa. Ruff and format, 80 pytest passes with 21 skips, web lint, types, Vitest, static build and 23 Playwright checks passed including save and reload.
 - 2026-12-21 — Step 26ab. Ruff, formatting, pytest (80 passed, 21 skipped), frontend lint, types, three unit checks, build and 24 browser tests passed.
+- 2026-12-21 — Step 27. Candidate 37b96c0 passed CI 50775405245, live Neon signup test, isolated migration, HTTPS journeys, restart, exports and restore comparison. Free plans verified. Delayed usage metrics recorded in docs/staging.md.

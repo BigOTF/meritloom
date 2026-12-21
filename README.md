@@ -16,7 +16,7 @@ The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI w
 
 Start with Git, uv and Python 3.12. See [the engineering guide](AGENTS.md) for the implementation sequence and verification rules. Keep credentials in ignored local environment files and use synthetic data for tests.
 
-The project is in development. No public deployment yet.
+[Try the staging demo](https://meritloom-staging.onrender.com/) with fictional data only. The guest trial supports local tailoring and one download per guest session. Registration is restricted. The free service can take time to wake up.
 
 ## API
 
@@ -187,7 +187,7 @@ One held-out synthetic profile and one posting give single observations. Repeate
 
 ## Privacy and recovery checks
 
-The [staging runbook](docs/staging.md) covers a restricted Render deployment. Live staging and production verification remain pending.
+The [staging runbook](docs/staging.md) records the verified Render deployment and Neon recovery rehearsal. Independent review and production approval remain pending.
 
 Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the isolated Neon test branch. Both cases simulate loss and recovery of the database connection, then register, approve synthetic facts, tailor, download both formats and delete the account. The paste path uses a simulated extractor. The interview runs locally. Checks cover captured application logs, discarded sessions and cascading deletion of versions, usage and contact records. Shared IP throttling remains in force after deletion.
 
