@@ -7,8 +7,9 @@ import {
   FileUp,
   MessagesSquare,
   X,
-  ChevronDown,
-  Check,
+  Sparkles,
+  ShieldCheck,
+  ArrowLeftRight,
   ArrowRight,
 } from "lucide-react";
 
@@ -37,6 +38,64 @@ export function Brand() {
   );
 }
 
+function Threads() {
+  return (
+    <svg
+      className="loomThreads"
+      viewBox="0 0 1440 820"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="weave" x1="0%" x2="100%" y1="0%" y2="50%">
+          <stop stopColor="#006856" />
+          <stop offset=".24" stopColor="#76cfad" />
+          <stop offset=".54" stopColor="#cbebc6" />
+          <stop offset=".76" stopColor="#4ab699" />
+          <stop offset="1" stopColor="#005644" />
+        </linearGradient>
+        <linearGradient id="silk" x1="0%" x2="100%">
+          <stop stopColor="#a6eabc" />
+          <stop offset=".32" stopColor="#00836c" />
+          <stop offset=".62" stopColor="#a8dfba" />
+          <stop offset="1" stopColor="#ddfac5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M-20 470 C210 545 165 970 640 844 S1220 472 1460 620 L1460 860 H-20Z"
+        fill="url(#weave)"
+        opacity=".17"
+      />
+      {Array.from({ length: 92 }, (_, i) => {
+        const t = i / 91;
+        return (
+          <path
+            key={i}
+            d={`M-10 ${285 + 540 * t} C ${280 + 110 * t} ${386 + 600 * t} ${82 + 340 * t} ${971 - 400 * t} 615 ${822 + 120 * t} S 1150 ${800 - 430 * t} 1460 ${342 + 490 * t}`}
+            stroke="url(#weave)"
+            fill="none"
+            strokeWidth={0.65 + t * 0.8}
+            opacity={0.25 + 0.65 * t}
+          />
+        );
+      })}
+      {Array.from({ length: 58 }, (_, i) => {
+        const t = i / 57;
+        return (
+          <path
+            key={i}
+            d={`M-15 ${655 + 280 * t} C 292 ${340 + 386 * t} 485 ${1120 - 220 * t} 865 ${854 - 52 * t} S 1270 ${520 + 286 * t} 1455 ${600 - 215 * t}`}
+            stroke="url(#silk)"
+            fill="none"
+            strokeWidth="1.1"
+            opacity=".65"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 export default function Landing() {
   const [choice, choose] = useState("");
   const [tailored, setTailored] = useState(true);
@@ -51,9 +110,10 @@ export default function Landing() {
         <a href="#intro" className="skip">
           Skip to content
         </a>
-        <header className="wrap bar">
+        <Threads />
+        <header className="homeHeader">
           <Brand />
-          <nav>
+          <nav aria-label="Main navigation">
             <button
               className="howTrigger"
               aria-haspopup="dialog"
@@ -61,104 +121,59 @@ export default function Landing() {
             >
               How it works
             </button>
-            <details
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  e.currentTarget.open = false;
-                  e.currentTarget.querySelector("summary")?.focus();
-                }
-              }}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget))
-                  e.currentTarget.open = false;
+            <button
+              className="howTrigger sampleLink"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setTailored(true);
+                start("Resume example");
               }}
             >
-              <summary>
-                Explore <ChevronDown size={16} />
-              </summary>
-              <div className="menu">
-                <a href="#example">Resume example</a>
-                <a href="/dashboard/">Workspace</a>
-              </div>
-            </details>
+              Resume example
+            </button>
+            <Link className="action dark" href="/account/">
+              Sign in <ArrowUpRight size={16} />
+            </Link>
           </nav>
-          <Link className="action dark" href="/account/">
-            Sign in <ArrowUpRight size={17} />
-          </Link>
         </header>
-        <section id="intro" className="wrap hero">
-          <div>
-            <p className="kicker">AI resume builder</p>
+        <section id="intro" className="homeIntro">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38 }}
+          >
+            <span className="heroEyebrow">
+              <Sparkles size={15} />
+              AI resume builder
+            </span>
             <h1>
-              Your experience,
+              Your resume,
               <br />
-              <em>in the right words.</em>
+              <em>tailored to the job.</em>
             </h1>
-            <p className="lead">
-              Bring your resume and a job description. See what matches, refine
-              each line and download a resume that sounds like you.
+            <p className="heroText">
+              Share your resume and a job description. Meritloom helps you
+              highlight the experience that fits, in your own words.
             </p>
-            <div className="actions">
+            <div className="heroActions">
               <button
                 className="primary"
                 onClick={() => start("Upload a resume")}
               >
-                <FileUp /> Upload a resume
+                <FileUp size={20} />
+                Upload a resume
               </button>
               <button onClick={() => start("Start from scratch")}>
-                <MessagesSquare /> Start from scratch
+                <MessagesSquare size={20} />
+                Start from scratch
               </button>
             </div>
-            <p className="note">One free download · No account needed</p>
-          </div>
-          <div className="studio" id="example">
-            <svg className="thread" viewBox="0 0 500 500" aria-hidden>
-              {Array.from({ length: 16 }, (_, i) => (
-                <path
-                  key={i}
-                  d={`M-60 ${210 + i * 9} C180 ${-150 + i * 11} 260 ${650 - i * 14} 570 ${230 + i * 9}`}
-                  fill="none"
-                  stroke="#749d8e"
-                  strokeWidth="1"
-                />
-              ))}
-            </svg>
-            <article className="paper">
-              <div className="resume-name">Ada Morgan</div>Product designer ·
-              Lagos
-              <h3>Experience</h3>
-              <b>Product designer</b>
-              <br />
-              Studio North · 2022 – Present
-              <motion.p
-                key={String(tailored)}
-                initial={{ y: 4 }}
-                animate={{ y: 0 }}
-                className="sample"
-              >
-                {tailored
-                  ? "Redesigned onboarding for a mobile banking app using insights from customer interviews."
-                  : "Worked on onboarding for a mobile banking app and interviewed customers."}
-              </motion.p>
-              <h3>Skills</h3>Interaction design · Prototyping · User research
-            </article>
-            <button
-              className="change"
-              aria-pressed={tailored}
-              onClick={() => setTailored(!tailored)}
-            >
-              <Check size={17} />
-              {tailored ? "Show original" : "Show tailored"}
-              <ArrowRight size={16} />
-            </button>
-            <small>Illustrative resume</small>
-          </div>
+            <p className="heroTrust">
+              <ShieldCheck size={16} />
+              One free download · No account needed
+            </p>
+          </motion.div>
         </section>
-        <footer className="wrap landingFoot">
-          <span>Meritloom</span>
-          <span>PDF & Word export</span>
-          <span>Review every change</span>
-        </footer>
         <dialog
           ref={modal}
           aria-labelledby="dialog-title"
@@ -172,7 +187,37 @@ export default function Landing() {
             </button>
             <p className="kicker">Meritloom guide</p>
             <h2 id="dialog-title">{choice}</h2>
-            {choice === "How it works" ? (
+            {choice === "Resume example" ? (
+              <>
+                <article className="examplePage">
+                  <strong>Ada Morgan</strong>
+                  <p>Product designer · Lagos</p>
+                  <h3>Experience</h3>
+                  <b>Studio North · 2022 – Present</b>
+                  <motion.p
+                    key={String(tailored)}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="exampleLine"
+                    data-tailored={tailored}
+                    aria-live="polite"
+                  >
+                    {tailored
+                      ? "Used customer interviews to redesign onboarding for a mobile banking app."
+                      : "Worked on onboarding for a mobile banking app and interviewed customers."}
+                  </motion.p>
+                  <h3>Skills</h3>Interaction design · Prototyping · User
+                  research
+                </article>
+                <button
+                  className="exampleSwap"
+                  onClick={() => setTailored(!tailored)}
+                >
+                  <ArrowLeftRight size={16} />
+                  {tailored ? "Show original" : "Show tailored"}
+                </button>
+              </>
+            ) : choice === "How it works" ? (
               <>
                 <ol className="guide">
                   {[

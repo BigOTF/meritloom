@@ -59,12 +59,7 @@ body :focus-visible {
   outline: 3px solid #148467;
   outline-offset: 3px;
 }
-.landing .studio {
-  box-shadow: 0 24px 64px #24483c12;
-}
-.landing .hero .lead {
-  line-height: 1.7;
-}
+
 body .entry .panel,
 body .intake .panel {
   border-radius: 26px;

@@ -4,7 +4,7 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 26 and revisions 26a through 26w.
+- Done — steps 0 through 26 and revisions 26a through 26x.
 - In progress — step 27, awaiting staging access.
 - Up next — live staging verification for step 27.
 - Handoff notes — Use the private staging branch. Waiting for Render access, isolated staging Neon endpoints and live restore checks. Human review remains pending before production.
@@ -253,7 +253,13 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - Update web/components/CareerChat.tsx Coverage(report), app/dashboard/chat.css and e2e/chat.spec.ts. Use one percentage, per-term segments and a native details disclosure. Verify unchanged, improved, unscored and mobile states with synthetic scores.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
+- [x] 26x. Build a single-screen landing hero with a static header.
+  - Update web/components/Landing.tsx Landing() and Threads(), web/app/{page.tsx,hero.css,globals.css,theme.css}, web/e2e/home.spec.ts and docs/desktop.png. Keep guide, guest choices and before/after sample in accessible dialogs. Verify no page overflow at desktop and phone sizes, short screens, reduced motion, keyboard, backdrop and sample toggling.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
+
 ## Technical decisions
+
+- Use a static header and one viewport-height hero with decorative SVG threads. Retain normal overflow for zoom and move the example to a dialog.
 
 - Use one segment per job term and retain the expandable alignment explanation.
 
@@ -420,3 +426,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-19 — Step 26u. 74 offline tests passed with 21 skipped. Ruff, lint, types, two unit tests, static build and 20 browser tests passed including mobile preview and saved summary approval.
 - 2026-12-19 — Step 26v. 76 offline tests passed, 21 integrations skipped. Both linters, formatting, type checks and two web unit tests passed. Local PDF verification returned identical role fields with and without separators.
 - 2026-12-20 — Step 26w. Verified desktop and mobile 79 percent previews. Ruff, 76 offline checks with 21 integrations skipped, lint, types, unit tests and build passed. 19 browser checks passed immediately and interview passed on retry after a navigation timeout.
+- 2026-12-21 — Step 26x. 76 offline API tests passed, 21 skipped. Ruff, lint, types, unit tests, static build and 21 browser tests passed. Verified viewport fit across six sizes and refreshed README screenshots.

@@ -1,0 +1,272 @@
+.landing {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  color: #102f2c;
+  background:
+    radial-gradient(ellipse at 95% 100%, #9ce2c7, transparent 40%),
+    radial-gradient(ellipse at 0 98%, #b7e8d7, transparent 36%),
+    linear-gradient(167deg, #fcfbf5 12%, #fbfcf8 53%, #e7f5ed);
+}
+.loomThreads {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 43% 46% at center,
+    transparent 42%,
+    black 100%
+  );
+}
+.homeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(90%, 1320px);
+  margin: auto;
+  padding: clamp(16px, 3.7vh, 40px) 0;
+}
+.homeHeader nav {
+  display: flex;
+  gap: clamp(18px, 3vw, 44px);
+  font-size: 14px;
+}
+.homeHeader .brand {
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.homeHeader .dark {
+  border-radius: 50px;
+  padding: 10px 22px;
+  background: #123732;
+}
+.homeHeader .howTrigger {
+  font-weight: 650;
+}
+.homeIntro {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px clamp(65px, 13svh, 152px);
+  text-align: center;
+}
+.heroEyebrow,
+.heroTrust,
+.heroActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.heroEyebrow {
+  width: fit-content;
+  margin: auto;
+  color: #00664f;
+  background: #e7f6ed;
+  border: 1px solid #c9e8d9;
+  padding: 7px 15px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.landing .homeIntro h1 {
+  font:
+    740 clamp(58px, min(7.6vw, 12svh), 120px)/1.03 "Manrope Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.078em;
+  margin: clamp(18px, 3svh, 36px) 0 0;
+  text-wrap: initial;
+}
+.homeIntro h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.08em;
+  letter-spacing: -0.064em;
+  color: #007354;
+}
+.heroText {
+  max-width: 560px;
+  margin: clamp(16px, 3svh, 30px) auto;
+  color: #455f5a;
+  font-size: clamp(16px, 1.38vw, 20px);
+  line-height: 1.62;
+  text-wrap: balance;
+  font-weight: 500;
+}
+.heroActions {
+  gap: 14px;
+  margin: clamp(25px, 4.5svh, 46px) auto 17px;
+}
+.heroActions button,
+.exampleSwap {
+  border-radius: 48px;
+  border-color: #bed3c9;
+  min-height: 56px;
+  padding: 14px 25px;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px #11392d09;
+}
+.heroActions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px #11392d12;
+}
+.heroTrust {
+  color: #526963;
+  font-size: 13px;
+  font-weight: 550;
+}
+.heroTrust svg {
+  color: #087457;
+}
+.examplePage {
+  font-size: 14px;
+  border: 1px solid #d6e6dd;
+  border-radius: 16px;
+  background: white;
+  padding: 22px;
+}
+.examplePage strong {
+  font:
+    26px Georgia,
+    serif;
+}
+.examplePage h3 {
+  margin: 18px 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #07664f;
+}
+.exampleLine {
+  margin-top: 10px;
+  padding: 12px;
+  background: #f0f1f4;
+  border-radius: 10px;
+}
+.exampleLine[data-tailored="true"] {
+  background: #e3f6ec;
+}
+.landing .exampleSwap {
+  margin: 20px auto 0;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 20px;
+}
+@media (max-width: 690px) {
+  .homeHeader {
+    width: 92%;
+  }
+  .homeHeader .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .homeHeader .brand svg {
+    width: 26px;
+  }
+  .homeHeader .sampleLink {
+    display: none;
+  }
+  .homeHeader nav {
+    font-size: 12px;
+    gap: 14px;
+  }
+  .homeHeader .dark {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .homeHeader .dark svg {
+    display: none;
+  }
+  .landing .homeIntro h1 {
+    font-size: clamp(36px, 11.3vw, 68px);
+  }
+  .heroText {
+    max-width: 400px;
+    font-size: 16px;
+  }
+  .heroActions {
+    flex-direction: column;
+    max-width: 305px;
+    gap: 10px;
+  }
+  .heroActions button {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px;
+  }
+  .heroTrust {
+    font-size: 12px;
+  }
+  .loomThreads {
+    height: 60%;
+    top: auto;
+    mask-image: linear-gradient(transparent 15%, black 90%);
+  }
+}
+@media (max-height: 680px) {
+  .homeHeader {
+    padding-block: 10px;
+  }
+  .homeIntro {
+    padding-block: 8px 40px;
+  }
+  .heroEyebrow {
+    padding: 4px 12px;
+  }
+  .heroActions,
+  .heroText {
+    margin-block: 14px;
+  }
+  .heroText {
+    font-size: 15px;
+  }
+  .landing .homeIntro h1 {
+    margin-top: 12px;
+    font-size: min(10.8vw, 10svh);
+  }
+}
+@media (max-height: 480px) {
+  .landing .homeIntro h1 {
+    font-size: 10svh;
+  }
+  .homeIntro {
+    padding: 0 10px 10px;
+  }
+  .heroEyebrow {
+    display: none;
+  }
+  .heroText {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 8px auto;
+  }
+  .heroActions {
+    flex-direction: row;
+    max-width: none;
+    gap: 8px;
+    margin: 10px auto;
+  }
+  .heroActions button {
+    font-size: 13px;
+    min-height: 42px;
+    padding: 8px 12px;
+    width: auto;
+  }
+}
+@media (max-width: 355px) {
+  .homeHeader nav {
+    gap: 7px;
+  }
+  .homeHeader .dark {
+    padding: 6px 10px;
+  }
+  .homeHeader .brand {
+    font-size: 17px;
+  }
+}

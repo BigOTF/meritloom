@@ -16,11 +16,10 @@ test("home refresh, sample and keyboard", async ({ page }, info) => {
   });
   await page.keyboard.press("Escape");
   await expect(guide).toBeFocused();
-  await page.getByText("Explore").click();
-  await page.keyboard.press("Escape");
-  await expect(page.getByText("Resume example")).toBeHidden();
+  await page.getByRole("button", { name: "Resume example" }).click();
   await page.getByText("Show original").click();
   await expect(page.getByText(/Worked on/)).toBeVisible();
+  await page.keyboard.press("Escape");
   const upload = page.getByText("Upload a resume", { exact: true }).first();
   await upload.click();
   await page.keyboard.press("Escape");
@@ -45,4 +44,24 @@ test.describe("phone", () => {
     await page.touchscreen.tap(5, 5);
     await expect(page.getByRole("dialog")).toBeHidden();
   });
+});
+test("hero fits common viewport sizes without scrolling", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 640],
+    [768, 1024],
+    [360, 780],
+    [320, 568],
+    [740, 360],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.scrollHeight,
+      ]),
+    ).toEqual([width, height]);
+  }
 });
