@@ -24,6 +24,117 @@
   background: white;
   min-height: 44px;
 }
+.studioPane.docPane {
+  padding: 0;
+  overflow: hidden;
+  background: #e7eeeb;
+  border: 1px solid #d3e2dc;
+  max-height: none;
+}
+.paperTools,
+.paperTools span,
+.paperTools [role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.paperTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #195549;
+  font-size: 13px;
+  font-weight: 750;
+}
+.studioPane .paperTools {
+  padding: 10px 14px;
+  background: #fcfefd;
+  border-bottom: 1px solid #dae6e1;
+}
+.paperTools [role="group"] {
+  gap: 0;
+  padding: 2px;
+  background: #edf4f1;
+  border-radius: 12px;
+}
+.studioPane .paperTools button,
+.studioPane button.paperEdit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #135448;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 9px;
+  min-height: 36px;
+  font:
+    700 13px "Manrope Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.studioPane .paperTools button:hover:enabled,
+.studioPane .paperTools button:nth-child(2) {
+  background: white;
+  box-shadow: 0 1px 4px #15393118;
+}
+.paperCanvas {
+  overflow: auto;
+  max-height: calc(95dvh - 65px);
+  padding: clamp(10px, 1.5vw, 24px);
+  background-image: radial-gradient(#cadad3 0.8px, transparent 1px);
+  background-size: 15px 15px;
+}
+.paperScale {
+  container-type: inline-size;
+  margin-inline: auto;
+}
+.paperScale .document {
+  margin: 0;
+  font-size: 2.4cqi;
+}
+.paperScale [data-part] {
+  position: relative;
+}
+.paperScale [data-current="true"] {
+  outline: 1px solid #70b29f;
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+.studioPane button.paperEdit {
+  position: absolute;
+  right: -9.8%;
+  top: -4px;
+  width: 8%;
+  min-width: 23px;
+  padding: 0;
+  color: #436d61;
+  min-height: 28px;
+}
+.studioPane button.paperEdit:is(:hover, :focus-visible),
+.studioPane [data-current="true"] .paperEdit {
+  background: #096450;
+  color: white;
+}
+.editFields {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 800px) {
+  .studioPane .paperTools {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .paperScale .document {
+    padding-inline: 10%;
+    font-size: 3.5cqi;
+  }
+  .studioPane button.paperEdit {
+    right: -12%;
+  }
+  .paperCanvas {
+    max-height: 74dvh;
+  }
+}
 .editing {
   display: grid;
   grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);

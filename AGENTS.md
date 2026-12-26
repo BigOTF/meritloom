@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28b.
+- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28c.
 - In progress — no active implementation.
-- Up next — 28c, interactive editor.
-- Handoff notes — 28a and 28b remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
+- Up next — 28d, evidence-based wording.
+- Handoff notes — 28a through 28c remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -284,7 +284,9 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [x] 28b. Visual templates. Verify previews and exports for each design.
   - Move fictional sample PNGs to web/public and update README. Extend MotionChoice({options}) with optional preview path and caption in web/components/{MotionChoice,ResumeEditor}.tsx, style in web/app/editor/editor.css and check both images, keyboard dismissal and selection in web/e2e/editor.spec.ts. Preserve history controls and fit narrow screens.
   - In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. In web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e -- --workers=1 --config=playwright.local.config.ts using the temporary alternate port.
-- [ ] 28c. Interactive editor. Verify section navigation, zoom and mobile use.
+- [x] 28c. Interactive editor. Verify section navigation, zoom and mobile use.
+  - Update web/components/ResumeEditor.tsx, web/app/editor/editor.css, web/e2e/editor.spec.ts and README.md. choose(key: Section | "contact" | null) synchronizes the panel and preview. Local numeric zoom from 75 to 150 percent stays outside saved content. Keep the compact chat and original read-only. Test direct jumps, keyboard reset, narrow viewport overflow and existing undo/save behavior.
+  - In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. In web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e -- --workers=1 --config=playwright.local.config.ts with temporary port 4198 while 4100 is occupied.
 - [ ] 28d. Evidence-based wording. Verify suggested claims against approved facts.
 - [ ] 28e. Upload and generation. Verify progress and recovery.
 - [ ] 28f. Contextual chat. Verify accepted edits and isolation.
@@ -292,6 +294,8 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [ ] 28h. Landing page. Verify responsive sample interaction.
 - [ ] 28i. Export polish. Verify page breaks and independent extraction.
 - [ ] 28j. Release checks and deployment after permission. Verify staging and production.
+
+- Keep zoom and section selection local to the full editor so they never create document versions or change exports.
 
 - Use static fictional PDF thumbnails for template comparison without uploading user data.
 
@@ -485,3 +489,4 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - 2026-12-26 — Step 28 documentation finalized for the December 21 release. Verified CI 50784483825, synthetic evaluation, production migration, live HTTPS, registration, downloads, isolation, erasure and alert settings.
 - 2026-12-26 — Step 28a. Checked two fictional A4 PDF samples visually. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and 24 browser tests passed. Used an alternate local port because 4100 was occupied.
 - 2026-12-26 — Step 28b. Verified both previews and keyboard selection. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and all 24 browser tests passed. Removed temporary port override.
+- 2026-12-26 — Step 28c. Checked mobile zoom, keyboard fit and preview navigation. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and 24 browser tests passed on temporary port 4198.

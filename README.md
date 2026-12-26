@@ -4,6 +4,8 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 ## Resume samples
 
+In the full editor, choose a section to bring it into view or use its pencil in the live preview to open the matching fields. On phones, switch between Edit and Preview. Zoom from 75% to 150% and use the percentage button to fit the page again. Zoom affects only the preview.
+
 Compare [Classic](web/public/sample-classic.png) and [Modern](web/public/sample-modern.png) using the same fictional candidate. The template picker shows these exported A4 samples. The editor approximates the layout, and Word may paginate differently depending on available fonts.
 
 ![Meritloom landing page](docs/desktop.png)

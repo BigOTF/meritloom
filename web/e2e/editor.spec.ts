@@ -88,6 +88,16 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await expect(page.locator(".editFields")).toBeVisible();
   await page.getByText("Preview", { exact: true }).press("Enter");
   await expect(page.locator(".document")).toBeVisible();
+  const zoom = page.getByRole("button", { name: "Zoom in" });
+  await zoom.click();
+  await zoom.click();
+  await expect(zoom).toBeDisabled();
+  await expect(page.getByLabel("Fit to width")).toContainText("150%");
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+  await page.getByLabel("Fit to width").press("Enter");
+  await expect(page.getByLabel("Fit to width")).toContainText("100%");
+  await page.getByLabel("Edit Skills from preview").click();
+  await expect(page.locator(".editFields h2")).toHaveText("Skills");
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
 });
 test("edit one category, explicitly save and reopen its version", async ({
@@ -122,6 +132,13 @@ test("edit one category, explicitly save and reopen its version", async ({
     return route.fulfill({ json: doc });
   });
   await page.goto("/editor/#sample");
+  await page.getByLabel("Edit Projects from preview").press("Enter");
+  await expect(page.getByLabel("Project URL")).toBeVisible();
+  await expect(page.locator('[data-part="project"]')).toHaveAttribute(
+    "data-current",
+    "true",
+  );
+  await page.getByRole("button", { name: "All sections" }).click();
   await page.getByRole("button", { name: /^Skills/ }).click();
   await expect(page.getByLabel("Category title")).toHaveValue("Frontend");
   await expect(page.getByLabel("Skills, separated")).toHaveValue("React, CSS");

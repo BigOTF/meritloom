@@ -2,7 +2,17 @@ import MotionChoice from "./MotionChoice";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ChevronRight, Save, CheckCircle2 } from "lucide-react";
 import { useState, useRef } from "react";
-import { ArrowUp, ArrowDown, Undo2, Redo2 } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowDown,
+  Undo2,
+  Redo2,
+  Minus,
+  Plus,
+  Pencil,
+  Eye,
+  Scan,
+} from "lucide-react";
 import type { components } from "../lib/schema";
 import SummaryStudio from "./SummaryStudio";
 import { useDraft } from "../hooks/useDraft";
@@ -42,13 +52,47 @@ export default function ResumeEditor({
   const d = useDraft(initial);
   const [active, select] = useState<Section | "contact" | null>(null);
   const panel = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(100);
   const reduced = useReducedMotion();
+  function reveal(key: typeof active) {
+    const pane = canvas.current;
+    if (!pane || !key) return;
+    const target = pane.querySelector<HTMLElement>(`[data-part="${key}"]`);
+    if (!target) return;
+    pane.scrollTo({
+      top:
+        pane.scrollTop +
+        target.getBoundingClientRect().top -
+        pane.getBoundingClientRect().top -
+        24,
+      left: 0,
+      behavior: reduced ? "instant" : "smooth",
+    });
+  }
   function choose(key: typeof active) {
     select(key);
     requestAnimationFrame(() => {
       panel.current?.focus({ preventScroll: true });
-      panel.current?.scrollIntoView({ block: "nearest" });
+      panel.current?.scrollIntoView({ block: "start" });
+      reveal(key);
     });
+  }
+  function shortcut(key: NonNullable<typeof active>) {
+    if (compact || original) return null;
+    return (
+      <button
+        type="button"
+        className="paperEdit"
+        aria-label={"Edit " + names[key] + " from preview"}
+        onClick={() => {
+          view(false);
+          choose(key);
+        }}
+      >
+        <Pencil size={14} />
+      </button>
+    );
   }
   const { doc, body, edit } = d;
   const [original, show] = useState(false);
@@ -176,8 +220,18 @@ export default function ResumeEditor({
               })
             }
             options={[
-              { value: "classic", label: "Classic", preview: "/sample-classic.png", caption: "Traditional serif" },
-              { value: "modern", label: "Modern", preview: "/sample-modern.png", caption: "Clean sans serif" },
+              {
+                value: "classic",
+                label: "Classic",
+                preview: "/sample-classic.png",
+                caption: "Traditional serif",
+              },
+              {
+                value: "modern",
+                label: "Modern",
+                preview: "/sample-modern.png",
+                caption: "Clean sans serif",
+              },
             ]}
           />
         )}
@@ -267,7 +321,13 @@ export default function ResumeEditor({
             >
               {original ? "Show current" : "Compare original"}
             </button>
-            <button className="mobileView" onClick={() => view(!preview)}>
+            <button
+              className="mobileView"
+              onClick={() => {
+                view(!preview);
+                if (!preview) requestAnimationFrame(() => reveal(active));
+              }}
+            >
               {preview ? "Edit" : "Preview"}
             </button>
           </div>
@@ -592,109 +652,178 @@ export default function ResumeEditor({
             </motion.div>
           </section>
         )}
-        <section className="docPane">
-          <p className="kicker">
-            {original ? "Approved original" : "Live preview"}
-          </p>
-          <article className={"document " + body.template}>
-            <h2>{displayed.contact.name || "Your name"}</h2>
-            {[
-              [
-                displayed.contact.email,
-                displayed.contact.phone,
-                displayed.contact.location,
-              ],
-              [
-                displayed.contact.github,
-                displayed.contact.linkedin,
-                displayed.contact.website,
-              ],
-            ].map(
-              (line, i) =>
-                line.some(Boolean) && (
-                  <p className="resumeContact" key={i}>
-                    {line.filter(Boolean).join(" · ")}
-                  </p>
-                ),
+        <section className={compact ? "docPane" : "docPane studioPane"}>
+          <div className="paperTools">
+            <span>
+              <Eye size={16} />
+              {original ? "Approved original" : "Live preview"}
+            </span>
+            {!compact && (
+              <div role="group" aria-label="Preview zoom">
+                <button
+                  aria-label="Zoom out"
+                  disabled={zoom <= 75}
+                  onClick={() => setZoom(zoom - 25)}
+                >
+                  <Minus size={16} />
+                </button>
+                <button
+                  aria-label="Fit to width"
+                  title="Fit to width"
+                  onClick={() => setZoom(100)}
+                >
+                  <Scan size={15} />
+                  <span aria-live="polite">{zoom}%</span>
+                </button>
+                <button
+                  aria-label="Zoom in"
+                  disabled={zoom >= 150}
+                  onClick={() => setZoom(zoom + 25)}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
             )}
-            {!!summaries.length && (
-              <section>
-                <h3>Summary</h3>
-                {summaries.map((f) => (
-                  <p key={f.id}>{f.details}</p>
-                ))}
-              </section>
-            )}
-            {Array.from(new Set(remaining.map((f) => f.section))).map((key) => (
-              <section key={key}>
-                <h3>
-                  {
-                    {
-                      employment: "Experience",
-                      skill: "Skills",
-                      project: "Projects",
-                      goal: "Profile",
-                      education: "Education",
-                      certification: "Certifications",
-                      achievement: "Achievements",
-                    }[key]
-                  }
-                </h3>
-                {remaining
-                  .filter((f) => f.section === key)
-                  .map((f) => {
-                    if (f.section === "skill")
-                      return (
-                        <p key={f.id}>
-                          {f.title === "Skills" && f.details
-                            ? f.details
-                            : f.details
-                              ? f.title.replace(/:$/, "") +
-                                ": " +
-                                f.details.split("\n").filter(Boolean).join(", ")
-                              : f.title}
+          </div>
+          <div
+            ref={canvas}
+            className={compact ? undefined : "paperCanvas"}
+            tabIndex={compact ? undefined : 0}
+            aria-label="Resume preview"
+            role="region"
+          >
+            <div
+              className={compact ? undefined : "paperScale"}
+              style={{ width: zoom + "%" }}
+            >
+              <article className={"document " + body.template}>
+                <header
+                  data-part="contact"
+                  data-current={active === "contact" && !original}
+                >
+                  {shortcut("contact")}
+                  <h2>{displayed.contact.name || "Your name"}</h2>
+                  {[
+                    [
+                      displayed.contact.email,
+                      displayed.contact.phone,
+                      displayed.contact.location,
+                    ],
+                    [
+                      displayed.contact.github,
+                      displayed.contact.linkedin,
+                      displayed.contact.website,
+                    ],
+                  ].map(
+                    (line, i) =>
+                      line.some(Boolean) && (
+                        <p className="resumeContact" key={i}>
+                          {line.filter(Boolean).join(" · ")}
                         </p>
-                      );
-                    const base = doc.baseline.facts.find((o) => o.id === f.id);
-                    return (
-                      <div
-                        key={f.id}
-                        className={
-                          base &&
-                          (base.title !== f.title || base.details !== f.details)
-                            ? "edited"
-                            : ""
+                      ),
+                  )}
+                </header>
+                {!!summaries.length && (
+                  <section
+                    data-part="goal"
+                    data-current={active === "goal" && !original}
+                  >
+                    {shortcut("goal")}
+                    <h3>Summary</h3>
+                    {summaries.map((f) => (
+                      <p key={f.id}>{f.details}</p>
+                    ))}
+                  </section>
+                )}
+                {Array.from(new Set(remaining.map((f) => f.section))).map(
+                  (key) => (
+                    <section
+                      key={key}
+                      data-part={key}
+                      data-current={active === key && !original}
+                    >
+                      {key !== "goal" || !summaries.length
+                        ? shortcut(key)
+                        : null}
+                      <h3>
+                        {
+                          {
+                            employment: "Experience",
+                            skill: "Skills",
+                            project: "Projects",
+                            goal: "Profile",
+                            education: "Education",
+                            certification: "Certifications",
+                            achievement: "Achievements",
+                          }[key]
                         }
-                      >
-                        <strong>
-                          {[f.degree, f.title].filter(Boolean).join(", ")}
-                        </strong>
-                        <p className="resumeMeta">
-                          {[
-                            f.organization,
-                            [f.start, f.end].filter(Boolean).join(" – "),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                        {f.url && <p className="resumeMeta">{f.url}</p>}
-                        {f.stack && (
-                          <p className="resumeMeta">Technologies: {f.stack}</p>
-                        )}
-                        <ul>
-                          {f.details
-                            .split("\n")
-                            .filter(Boolean)
-                            .map((line, j) => (
-                              <li key={j}>{line}</li>
-                            ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
-              </section>
-            ))}
-          </article>
+                      </h3>
+                      {remaining
+                        .filter((f) => f.section === key)
+                        .map((f) => {
+                          if (f.section === "skill")
+                            return (
+                              <p key={f.id}>
+                                {f.title === "Skills" && f.details
+                                  ? f.details
+                                  : f.details
+                                    ? f.title.replace(/:$/, "") +
+                                      ": " +
+                                      f.details
+                                        .split("\n")
+                                        .filter(Boolean)
+                                        .join(", ")
+                                    : f.title}
+                              </p>
+                            );
+                          const base = doc.baseline.facts.find(
+                            (o) => o.id === f.id,
+                          );
+                          return (
+                            <div
+                              key={f.id}
+                              className={
+                                base &&
+                                (base.title !== f.title ||
+                                  base.details !== f.details)
+                                  ? "edited"
+                                  : ""
+                              }
+                            >
+                              <strong>
+                                {[f.degree, f.title].filter(Boolean).join(", ")}
+                              </strong>
+                              <p className="resumeMeta">
+                                {[
+                                  f.organization,
+                                  [f.start, f.end].filter(Boolean).join(" – "),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                              {f.url && <p className="resumeMeta">{f.url}</p>}
+                              {f.stack && (
+                                <p className="resumeMeta">
+                                  Technologies: {f.stack}
+                                </p>
+                              )}
+                              <ul>
+                                {f.details
+                                  .split("\n")
+                                  .filter(Boolean)
+                                  .map((line, j) => (
+                                    <li key={j}>{line}</li>
+                                  ))}
+                              </ul>
+                            </div>
+                          );
+                        })}
+                    </section>
+                  ),
+                )}
+              </article>
+            </div>
+          </div>
         </section>
       </div>
     </>
