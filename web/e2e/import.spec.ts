@@ -101,10 +101,18 @@ test("file upload opens local preview and replaces broken imports on explicit sa
     if (r.request().method() === "GET") return r.fulfill({ json: previous });
     writes++;
     const { content } = r.request().postDataJSON();
+    expect(content.contact.website).toBe("https://example.org");
+    expect(content.facts[2]).toMatchObject({
+      source: "manual",
+      section: "project",
+      url: "example.org/demo",
+      details: "Built a timer.",
+    });
     expect(content.facts[0].stack).toBe("React, Go, Rust");
     expect(content.facts.map((f: typeof job) => f.title)).toEqual([
       "Engineer",
       "Analyst",
+      "Clock",
     ]);
     return r.fulfill({ json: { ...previous, version: 3, content } });
   });
@@ -122,6 +130,24 @@ test("file upload opens local preview and replaces broken imports on explicit sa
     return r.fulfill({ json: { contact, facts: [job] } });
   });
   await page.goto("/import/");
+  let visits = 0;
+  await page.route("https://example.org/**", (route) => {
+    visits++;
+    return route.abort();
+  });
+  await page.getByText("Add links or a project").click();
+  await page.getByLabel("Portfolio website").fill("javascript:alert(1)");
+  const file = {
+    name: "Synthetic.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF"),
+  };
+  await page.locator("input[type=file]").setInputFiles(file);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Check the address");
+  await page.getByLabel("Portfolio website").fill("https://example.org");
+  await page.getByLabel("Project name").fill("Clock");
+  await page.getByLabel("Project link").fill("example.org/demo");
+  await page.getByLabel("Your contribution").fill("Built a timer.");
   await page.locator("input[type=file]").setInputFiles({
     name: "Synthetic.pdf",
     mimeType: "application/pdf",
@@ -147,4 +173,5 @@ test("file upload opens local preview and replaces broken imports on explicit sa
   await page.getByText("Save resume & continue").click();
   await page.waitForURL("**/dashboard/chat/");
   expect(writes).toBe(1);
+  expect(visits).toBe(0);
 });

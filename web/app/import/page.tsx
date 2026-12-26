@@ -27,7 +27,52 @@ async function ensureWorkspace() {
 }
 type Content = components["schemas"]["Content"];
 type Profile = components["schemas"]["Profile"];
+const linkFields = {
+  website: "Portfolio website",
+  github: "GitHub profile",
+  linkedin: "LinkedIn profile",
+  url: "Project link",
+};
+const linkKeys = Object.keys(linkFields) as (keyof typeof linkFields)[];
+const blankLinks = {
+  website: "",
+  github: "",
+  linkedin: "",
+  url: "",
+  title: "",
+  details: "",
+};
 export default function ImportPage() {
+  const [links, setLinks] = useState(blankLinks);
+  function validateLinks() {
+    for (const key of linkKeys) {
+      const value = links[key].trim();
+      if (!value) continue;
+      if (
+        !/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#][^\s<>\\]*)?$/i.test(
+          value,
+        )
+      )
+        return (
+          "Check the address for " +
+          linkFields[key] +
+          ". Use a public web address."
+        );
+      const host = value
+        .replace(/^https?:\/\//i, "")
+        .split(/[/?#]/)[0]
+        .toLowerCase();
+      if (
+        (key === "github" || key === "linkedin") &&
+        host !== key + ".com" &&
+        !host.endsWith("." + key + ".com")
+      )
+        return "Use a " + key + ".com link for your " + linkFields[key] + ".";
+    }
+    if ((links.details.trim() || links.url.trim()) && !links.title.trim())
+      return "Add a project name for your project link or notes.";
+    return "";
+  }
   const router = useRouter();
   const [text, setText] = useState("");
   const picker = useRef<HTMLInputElement>(null);
@@ -45,6 +90,11 @@ export default function ImportPage() {
     replaced: number;
   }>();
   async function upload(file: File) {
+    const issue = validateLinks();
+    if (issue) {
+      fail(issue);
+      return;
+    }
     wait(true);
     fail("");
     status("Reading your file…");
@@ -87,6 +137,11 @@ export default function ImportPage() {
   }
   async function review(source: string, connected = false) {
     if (!source.trim()) return;
+    const issue = validateLinks();
+    if (issue) {
+      fail(issue);
+      return;
+    }
     wait(true);
     status("Preparing your preview…");
     fail("");
@@ -112,6 +167,18 @@ export default function ImportPage() {
       const old = existing.data?.content;
       const kept = old?.facts.filter((f) => f.source !== "resume") ?? [];
       const facts = [...parsed.data.facts, ...kept];
+      if (links.title.trim())
+        facts.push({
+          id: crypto.randomUUID(),
+          section: "project",
+          organization: "",
+          degree: "",
+          stack: "",
+          title: links.title.trim(),
+          url: links.url.trim(),
+          details: links.details.trim(),
+          source: "manual",
+        });
       if (facts.length > 150) {
         fail(
           "This resume exceeds the limit of 150 entries. Shorten it and retry.",
@@ -130,6 +197,9 @@ export default function ImportPage() {
       ] as const) {
         const previous = old?.contact[key];
         if (!contact[key] && previous) contact[key] = previous;
+      }
+      for (const key of ["github", "linkedin", "website"] as const) {
+        if (links[key].trim()) contact[key] = links[key].trim();
       }
       show({
         profile: existing.data ?? null,
@@ -155,6 +225,7 @@ export default function ImportPage() {
                 confirm("Discard unsaved changes and choose another resume?")
               ) {
                 show(undefined);
+                setLinks(blankLinks);
                 clear();
               }
             }}
@@ -188,6 +259,72 @@ export default function ImportPage() {
         <h1>Bring your resume</h1>
         <p>Preview your resume, then save it for future applications.</p>
         <fieldset disabled={busy}>
+          <details className="portfolioIntake">
+            <summary>
+              Add links or a project <small>Optional</small>
+            </summary>
+            <p>
+              Fill in anything missing from your resume. These links take
+              priority in your preview. We never open them.
+            </p>
+            {(["website", "github", "linkedin"] as const).map((key) => (
+              <label key={key}>
+                {linkFields[key]}
+                <input
+                  inputMode="url"
+                  maxLength={500}
+                  placeholder={
+                    key === "website"
+                      ? "yourname.dev"
+                      : key +
+                        ".com/" +
+                        (key === "linkedin" ? "in/" : "") +
+                        "yourname"
+                  }
+                  value={links[key]}
+                  onChange={(e) => {
+                    fail("");
+                    setLinks({ ...links, [key]: e.target.value });
+                  }}
+                />
+              </label>
+            ))}
+            <label>
+              Project name
+              <input
+                maxLength={180}
+                value={links.title}
+                onChange={(e) => {
+                  fail("");
+                  setLinks({ ...links, title: e.target.value });
+                }}
+              />
+            </label>
+            <label>
+              Project link
+              <input
+                inputMode="url"
+                maxLength={500}
+                value={links.url}
+                onChange={(e) => {
+                  fail("");
+                  setLinks({ ...links, url: e.target.value });
+                }}
+              />
+            </label>
+            <label>
+              Your contribution
+              <textarea
+                rows={3}
+                maxLength={3000}
+                placeholder="What did you build or improve?"
+                value={links.details}
+                onChange={(e) =>
+                  setLinks({ ...links, details: e.target.value })
+                }
+              />
+            </label>
+          </details>
           <div className="inputMode">
             <button
               aria-pressed={!paste}
