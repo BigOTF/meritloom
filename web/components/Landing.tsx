@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -99,6 +100,30 @@ function Threads() {
 export default function Landing() {
   const [choice, choose] = useState("");
   const [tailored, setTailored] = useState(true);
+  const [style, setStyle] = useState<"Classic" | "Modern">("Modern");
+  const styles = (
+    <div className="sampleStyles" role="group" aria-label="Sample layout">
+      {(["Classic", "Modern"] as const).map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={style === name}
+          onClick={() => setStyle(name)}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+  const sample = (
+    <Image
+      unoptimized
+      src={"/sample-" + style.toLowerCase() + ".png"}
+      width={595}
+      height={842}
+      alt={style + " resume sample with a fictional candidate"}
+    />
+  );
   const modal = useRef<HTMLDialogElement>(null);
   function start(label: string) {
     choose(label);
@@ -138,22 +163,26 @@ export default function Landing() {
         </header>
         <section id="intro" className="homeIntro">
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.38 }}
           >
-            <span className="heroEyebrow">
+            <button
+              className="heroEyebrow"
+              onClick={() => start("Template preview")}
+              aria-haspopup="dialog"
+            >
               <Sparkles size={15} />
-              AI resume builder
-            </span>
+              Explore templates <ArrowUpRight size={14} />
+            </button>
             <h1>
               Your resume,
               <br />
               <em>tailored to the job.</em>
             </h1>
             <p className="heroText">
-              Share your resume and a job description. Meritloom helps you
-              highlight the experience that fits, in your own words.
+              Bring your resume and a job posting. See which skills match,
+              review suggested edits and download a PDF or Word file.
             </p>
             <div className="heroActions">
               <button
@@ -173,6 +202,28 @@ export default function Landing() {
               One free download · No account needed
             </p>
           </motion.div>
+          <aside className="heroGallery" aria-label="Resume templates">
+            <button
+              type="button"
+              className="samplePaper"
+              aria-haspopup="dialog"
+              aria-label="Enlarge sample resume"
+              onClick={() => start("Template preview")}
+            >
+              <motion.span
+                key={style}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24 }}
+              >
+                {sample}
+              </motion.span>
+              <span className="enlarge">
+                <ArrowUpRight size={19} />
+              </span>
+            </button>
+            {styles}
+          </aside>
         </section>
         <dialog
           ref={modal}
@@ -187,7 +238,15 @@ export default function Landing() {
             </button>
             <p className="kicker">Meritloom guide</p>
             <h2 id="dialog-title">{choice}</h2>
-            {choice === "Resume example" ? (
+            {choice === "Template preview" ? (
+              <div className="fullSample">
+                {styles}
+                {sample}
+                <Link className="action primary" href="/import/">
+                  Import my resume <ArrowRight size={16} />
+                </Link>
+              </div>
+            ) : choice === "Resume example" ? (
               <>
                 <article className="examplePage">
                   <strong>Ada Morgan</strong>

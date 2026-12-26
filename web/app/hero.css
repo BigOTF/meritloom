@@ -270,3 +270,130 @@
     font-size: 17px;
   }
 }
+
+.heroGallery {
+  display: none;
+}
+.landing .heroEyebrow {
+  min-height: 34px;
+  margin-inline: auto;
+}
+.sampleStyles {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 30px;
+  background: white;
+  border: 1px solid #dbe8df;
+  box-shadow: 0 8px 26px #14382a14;
+}
+.landing .sampleStyles button {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 19px;
+  min-height: 36px;
+  border-radius: 24px;
+  background: transparent;
+  border: 0;
+  color: #254c43;
+}
+.landing .sampleStyles button[aria-pressed="true"] {
+  background: #075b4b;
+  color: white;
+}
+.fullSample {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.fullSample img {
+  width: 100%;
+  box-shadow: 0 3px 22px #0d403819;
+  border: 1px solid #dde7e2;
+}
+.landing dialog:has(.fullSample) {
+  width: min(94%, 790px);
+}
+@media (min-width: 990px) and (min-height: 600px) {
+  .loomThreads {
+    mask-image: linear-gradient(135deg, transparent 45%, black 84%),
+      linear-gradient(transparent 82%, black);
+  }
+  .homeIntro {
+    width: min(90%, 1320px);
+    margin-inline: auto;
+    grid-template-columns: 55fr 45fr;
+    text-align: left;
+    padding: 0 0 5svh;
+    gap: 2vw;
+  }
+  .homeIntro > div {
+    justify-self: start;
+  }
+  .landing .homeIntro h1 {
+    font-size: min(5.7vw, 10svh, 89px);
+  }
+  .landing .heroEyebrow {
+    margin-left: 0;
+  }
+  .heroText {
+    margin-inline: 0;
+    max-width: 495px;
+    text-wrap: pretty;
+  }
+  .heroActions,
+  .heroTrust {
+    justify-content: flex-start;
+  }
+  .heroActions button {
+    padding-inline: 18px;
+  }
+  .heroGallery {
+    display: grid;
+    justify-items: center;
+    gap: 2.6svh;
+    isolation: isolate;
+  }
+  .landing .samplePaper {
+    display: block;
+    position: relative;
+    background: white;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    width: min(31vw, 42svh, 440px);
+    box-shadow:
+      0 24px 64px #0b413829,
+      0 2px 5px #083b341a;
+  }
+  .samplePaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(6deg);
+    z-index: -1;
+    background: #c4e8d8;
+    border: 1px solid #9ed5bf;
+    border-radius: 7px;
+  }
+  .samplePaper span,
+  .samplePaper img {
+    display: block;
+    border-radius: inherit;
+    width: 100%;
+    height: auto;
+  }
+  .samplePaper .enlarge {
+    position: absolute;
+    right: -14px;
+    top: 18px;
+    color: white;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #123d35;
+    display: grid;
+    place-items: center;
+  }
+}

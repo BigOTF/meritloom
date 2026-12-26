@@ -4,7 +4,23 @@ test("home refresh, sample and keyboard", async ({ page }, info) => {
   await page.reload();
   await expect(page).toHaveTitle(/Meritloom/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".samplePaper span").first()).toHaveCSS("opacity","1");
   await page.screenshot({ path: info.outputPath("desktop.png") });
+  await page.getByRole("button", { name: "Classic", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Enlarge sample resume" })
+    .press("Enter");
+  const sample = page.getByRole("dialog");
+  await expect(sample.getByRole("img")).toHaveAttribute(
+    "src",
+    "/sample-classic.png",
+  );
+  await sample.getByText("Modern", { exact: true }).click();
+  await expect(sample.getByRole("img")).toHaveAttribute(
+    "src",
+    "/sample-modern.png",
+  );
+  await page.keyboard.press("Escape");
   const guide = page.getByRole("button", { name: "How it works" });
   await guide.press("Enter");
   await expect(page.getByRole("dialog")).toContainText(
@@ -39,6 +55,9 @@ test.describe("phone", () => {
       fullPage: true,
     });
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+    await page.getByText("Explore templates").tap();
+    await expect(page.getByRole("dialog").getByRole("img")).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).tap();
     await page.getByText("Start from scratch").tap();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.touchscreen.tap(5, 5);
