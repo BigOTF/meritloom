@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Feedback } from "./Feedback";
+import ResumeProgress from "./ResumeProgress";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -12,7 +13,6 @@ import {
   ArrowUpRight,
   Files,
   FileCheck2,
-  LoaderCircle,
   RotateCcw,
   Sparkles,
   Upload,
@@ -453,12 +453,21 @@ export default function CareerChat({
             </details>
           )}
           {busy && (
-            <p role="status">
-              <LoaderCircle size={18} className="motion-safe:animate-spin" />{" "}
-              Matching your experience and preparing your resume…
+            <ResumeProgress
+              label="Matching your experience to the posting…"
+              hint="You’ll review the tailored copy and any gaps next."
+            />
+          )}
+          {error && (
+            <p role="alert">
+              {error}{" "}
+              {!result && message.trim() && !busy && (
+                <button type="button" onClick={send}>
+                  Retry with this posting
+                </button>
+              )}
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
           {result ? (
             <motion.div
               initial={{ opacity: 0 }}

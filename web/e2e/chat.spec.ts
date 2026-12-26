@@ -68,7 +68,8 @@ test("role, posting, retry, tailored preview and original", async ({
   await box.fill("Youwill use JavaScript. JavaScript required.");
   await box.press("Enter");
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
-  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(box).toHaveValue("Youwill use JavaScript. JavaScript required.");
+  await page.getByRole("button", { name: "Retry with this posting" }).click();
   await expect(page.locator(".document")).toContainText("JavaScript (JS)");
   await expect(page.getByText("1 matched", { exact: true })).toBeVisible();
   await expect(page.getByText("+100 points")).toBeVisible();

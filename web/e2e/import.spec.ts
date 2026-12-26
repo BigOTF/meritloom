@@ -5,8 +5,10 @@ test("import requires review before saving", async ({ page }, info) => {
     if (route.request().method() !== "GET") writes++;
     return route.fulfill({ body: "null", contentType: "application/json" });
   });
-  await page.route("**/api/extract", (route) =>
-    route.fulfill({
+  const pending = Promise.withResolvers<void>();
+  await page.route("**/api/extract", async (route) => {
+    await pending.promise;
+    return route.fulfill({
       json: {
         contact: { name: "Sample" },
         facts: [
@@ -25,8 +27,8 @@ test("import requires review before saving", async ({ page }, info) => {
           },
         ],
       },
-    }),
-  );
+    });
+  });
   await page.route("**/api/auth/guest", (route) =>
     route.fulfill({ json: { guest: true } }),
   );
@@ -42,6 +44,10 @@ test("import requires review before saving", async ({ page }, info) => {
   await page.getByLabel("Resume text").fill("Python");
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await page.getByRole("button", { name: "Preview resume" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Preparing your preview" }),
+  ).toBeVisible();
+  pending.resolve();
   await expect(page.getByText("Resume preview")).toBeVisible();
   await expect(page.getByPlaceholder("Add a skill")).toHaveCount(1);
   await expect(
@@ -128,7 +134,9 @@ test("file upload opens local preview and replaces broken imports on explicit sa
   ).toBeVisible();
   await page.getByRole("button", { name: "Remove SQL" }).first().click();
   await expect(page.getByRole("button", { name: "Remove SQL" })).toHaveCount(1);
-  await expect(page.locator(".profileBullets").first().locator("li")).toHaveCount(2);
+  await expect(
+    page.locator(".profileBullets").first().locator("li"),
+  ).toHaveCount(2);
   await page.getByRole("button", { name: "Add technology" }).first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox").fill("Go, Rust");

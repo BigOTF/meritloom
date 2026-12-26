@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { api } from "../../lib/api";
 import type { components } from "../../lib/schema";
 import ProfileEditor from "../../components/ProfileEditor";
+import ResumeProgress from "../../components/ResumeProgress";
 import {
   CloudUpload,
   ClipboardPaste,
@@ -11,7 +12,6 @@ import {
   FileUp,
   ArrowRight,
   ShieldCheck,
-  LoaderCircle,
   X,
   ChevronDown,
   Check,
@@ -301,7 +301,7 @@ export default function ImportPage() {
             <p role="alert">Import up to 32,000 characters at a time.</p>
           )}
           {error && <p role="alert">{error}</p>}
-          {(paste || fileName) && (
+          {!busy && (paste || fileName) && (
             <>
               <p className="privacy">
                 <ShieldCheck size={17} />
@@ -312,25 +312,16 @@ export default function ImportPage() {
                 className="primary analyze"
                 onClick={() => review(text)}
               >
-                {busy ? (
-                  <>
-                    <LoaderCircle className="spin" size={18} />
-                    {stage}
-                  </>
-                ) : (
-                  <>
-                    Preview resume
-                    <ArrowRight size={17} />
-                  </>
-                )}
+                Preview resume
+                <ArrowRight size={17} />
               </button>
             </>
           )}
-          {busy && !(paste || fileName) && (
-            <div className="busyFile" role="status">
-              <LoaderCircle className="spin" />
-              {stage}
-            </div>
+          {busy && (
+            <ResumeProgress
+              label={stage}
+              hint="You can check and edit the details before saving."
+            />
           )}
           {!paste && !fileName && (
             <p className="privacy">
