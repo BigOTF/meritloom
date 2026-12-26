@@ -598,18 +598,25 @@ export default function ResumeEditor({
           </p>
           <article className={"document " + body.template}>
             <h2>{displayed.contact.name || "Your name"}</h2>
-            <p>
-              {[
+            {[
+              [
                 displayed.contact.email,
                 displayed.contact.phone,
                 displayed.contact.location,
+              ],
+              [
                 displayed.contact.github,
                 displayed.contact.linkedin,
                 displayed.contact.website,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+              ],
+            ].map(
+              (line, i) =>
+                line.some(Boolean) && (
+                  <p className="resumeContact" key={i}>
+                    {line.filter(Boolean).join(" · ")}
+                  </p>
+                ),
+            )}
             {!!summaries.length && (
               <section>
                 <h3>Summary</h3>
@@ -662,7 +669,7 @@ export default function ResumeEditor({
                         <strong>
                           {[f.degree, f.title].filter(Boolean).join(", ")}
                         </strong>
-                        <p>
+                        <p className="resumeMeta">
                           {[
                             f.organization,
                             [f.start, f.end].filter(Boolean).join(" – "),
@@ -670,8 +677,10 @@ export default function ResumeEditor({
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
-                        {f.url && <p>{f.url}</p>}
-                        {f.stack && <p>Technologies: {f.stack}</p>}
+                        {f.url && <p className="resumeMeta">{f.url}</p>}
+                        {f.stack && (
+                          <p className="resumeMeta">Technologies: {f.stack}</p>
+                        )}
                         <ul>
                           {f.details
                             .split("\n")

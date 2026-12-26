@@ -2,6 +2,10 @@
 
 A career assistant for building truthful, job-specific resumes from a reusable, user-approved record of experience.
 
+## Resume samples
+
+Compare [Classic](docs/sample-classic.png) and [Modern](docs/sample-modern.png) using the same fictional candidate. These images show the exported A4 PDFs. The editor approximates the layout, and Word may paginate differently depending on available fonts.
+
 ![Meritloom landing page](docs/desktop.png)
 
 [Mobile preview](docs/phone.png) · [How it works dialog](docs/guide.png)

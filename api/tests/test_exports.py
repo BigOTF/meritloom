@@ -149,3 +149,30 @@ def test_skill_category():
         rejected=[],
     )
     assert ("info", "Frontend: React, JavaScript") in blocks(body)
+
+
+def test_header_and_breaks():
+    from app.services.exports import blocks, keep
+
+    body = Body(
+        content=Content(
+            contact=Contact(
+                name="Alex Rivers", github="github.com/demo", website="example.org"
+            ),
+            facts=[
+                Fact(
+                    id=uuid4(),
+                    section="employment",
+                    title="Senior Engineer",
+                    organization="Example Studio",
+                    details="Built a dashboard.",
+                )
+            ],
+        ),
+        template="classic",
+        rejected=[],
+    )
+    rows = blocks(body)
+    assert rows[1] == ("contact", "github.com/demo · example.org")
+    assert [keep(rows, i) for i in range(2, len(rows))] == [True, True, True, False]
+    assert b"Times-Bold" in render(body, "pdf")

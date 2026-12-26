@@ -1,4 +1,4 @@
-.editor {
+﻿.editor {
   padding-bottom: 64px;
   overflow-wrap: anywhere;
 }
@@ -365,6 +365,61 @@
 }
 .document {
   overflow-wrap: anywhere;
+  width: 100%;
+  min-height: auto;
+  aspect-ratio: 210 / 297;
+  padding: 7% 8.4%;
+  font-family: "Times New Roman", Times, serif;
+  line-height: 1.36;
+  color: #142c39;
+}
+.document.classic .resumeContact {
+  text-align: center;
+}
+.document .resumeContact,
+.document .resumeMeta {
+  color: #415565;
+  font-size: 0.9em;
+  margin: 3px 0;
+}
+.document h2,
+.document.modern h2 {
+  color: #142c39;
+
+  font-family: inherit;
+  font-size: 2.55em;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+.document h3 {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1.14em;
+  padding-bottom: 3px;
+  margin: 1.1em 0 0.55em;
+}
+.document section > div > strong {
+  font-size: 1.1em;
+  display: block;
+  margin-top: 0.65em;
+}
+.document li + li {
+  margin-top: 0.2em;
+}
+.document ul:empty,
+.document p:empty {
+  display: none;
+}
+@media (max-width: 540px) {
+  .document {
+    font-size: 13px;
+    padding: 6%;
+  }
+  .document h2 {
+    font-size: 2em;
+  }
 }
 @media (max-width: 450px) {
   .editFields {
