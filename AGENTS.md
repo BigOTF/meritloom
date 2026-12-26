@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28i.
+- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28j.
 - In progress — no active implementation.
-- Up next — 28j, local release checks.
-- Handoff notes — 28a through 28i remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
+- Up next — 29, saved jobs and application tracking.
+- Handoff notes — 28a through 28j remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -305,7 +305,11 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [x] 28i. Export polish. Verify page breaks and independent extraction.
   - Update api/app/services/exports.py and api/tests/test_exports.py. link_parts(kind: str, value: str, urls: set[str]) yields text and optional web target for explicit fields only. Verify PDF annotations and DOCX relationships, escaped query strings, page flow and extracted text for both templates. Keep unrelated text inert. Document in README.md.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. From web/ run npm run lint, npm run typecheck and npm test.
-- [ ] 28j. Release checks and deployment after permission. Verify staging and production.
+- [x] 28j. Verify the release locally. Deployment and all external operations deferred by owner.
+  - Adjust api/app/services/exports.py SPACE for contact lines if the independent PDF reader joins a name to a URL. Verify the first two lines remain distinct in the release runner.
+  - Check api/app/services/ingest.py and api/tests/test_ingest.py for repeated scheme-less URLs on reimport. visible_link(url: str, text: str) checks exact targets. Set $env:MERITLOOM_TEST_PORT='4198' before npm run test:e2e -- --workers=1.
+  - Local release only per owner. Add api/evaluation/local_release.py run() -> None with synthetic route and template cases, require static pages, assets, private admin exclusion and two-format text round trips. Update web/playwright.config.ts, docs/production.md and README.md. Run uv run python -m evaluation.runner and uv run python -m evaluation.local_release from api/ after the web build. No external actions.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. From web/ run npm run lint, npm run typecheck and npm test. Also run npm run build and npm run test:e2e -- --workers=1 on port 4198.
 
 - Rank relevant outcomes and ground optional summaries in the best matching role. Use exact approved lines and bounded wording rules.
 - Show import and matching progress and retry the same generation safely. Avoid invented progress percentages.
@@ -313,6 +317,7 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - Preview portfolio links and a manual project before approving an import. Never fetch supplied links.
 - Show interactive resume samples in a responsive single hero. Keep small screens focused with a template dialog.
 - Embed verified web links in PDF and Word and improve page breaks. Regenerated both web/public/sample PNG previews from the one-page fictional exports.
+- Verify the local release and preserve contact lines on document reimport. Local only by owner request. Verified four round trips and static routes. 85 backend tests passed, 21 skipped, 3 frontend unit tests and 24 browser checks passed. Fixture self-check only. No live provider or Neon verification.
 - Keep zoom and section selection local to the full editor so they never create document versions or change exports.
 
 - Use static fictional PDF thumbnails for template comparison without uploading user data.
@@ -514,3 +519,4 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - 2026-12-26 — 28g. Preview portfolio links and a manual project before approving an import. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.
 - 2026-12-26 — 28h. Show interactive resume samples in a responsive single hero. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.
 - 2026-12-26 — 28i. Embed verified web links in PDF and Word and improve page breaks. Both linters, formatting, pytest, typecheck and unit tests passed.
+- 2026-12-26 — 28j. Verify the local release and preserve contact lines on document reimport. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.

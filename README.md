@@ -2,7 +2,9 @@
 
 A career assistant for building truthful, job-specific resumes from a reusable, user-approved record of experience.
 
-## Resume samples
+## Local redesign
+
+The screenshots and features below describe the local redesign. The public beta still runs the earlier release documented in [production notes](docs/production.md).
 
 PDF and Word exports preserve the visible text of professional and project links. Web links without a scheme use HTTPS. Exporting never requests those pages.
 
@@ -15,6 +17,10 @@ Compare [Classic](web/public/sample-classic.png) and [Modern](web/public/sample-
 ![Meritloom landing page](docs/desktop.png)
 
 [Mobile preview](docs/phone.png) · [How it works dialog](docs/guide.png)
+
+### Local release check
+
+In `web/`, run `npm run build` and `npm run test:e2e -- --workers=1`. If another service uses port 4100, set `$env:MERITLOOM_TEST_PORT='4198'` in PowerShell before the browser tests. In `api/`, run `uv run python -m evaluation.local_release` after building. It checks the static pages served through FastAPI and reimports synthetic PDF and Word files for both templates. It needs no live credentials.
 
 ## Architecture
 

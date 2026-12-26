@@ -49,7 +49,7 @@ SIZE = {
     "info": 10.5,
     "bullet": 10.5,
 }
-SPACE = {"section": 13, "title": 7, "name": 0}
+SPACE = {"section": 13, "title": 7, "name": 0, "contact": 5}
 BOLD = {"name", "section", "title"}
 
 

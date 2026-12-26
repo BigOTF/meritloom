@@ -56,3 +56,11 @@ def test_embedded_link():
     canvas.linkURL("https://example.org/demo", (20, 48, 80, 65))
     canvas.save()
     assert parse("pdf", pdf.getvalue()) == "Portfolio https://example.org/demo"
+
+
+def test_visible_https_target():
+    from app.services.ingest import visible_link
+
+    assert visible_link("https://example.org", "Sample · example.org")
+    assert not visible_link("https://example.org", "anotherexample.org")
+    assert not visible_link("https://example.org/demo", "example.org")

@@ -1,5 +1,13 @@
 # Meritloom public beta release
 
+## Local candidate · 26 December 2026
+
+The redesign remains on the local staging branch at the owner's request. Both hosted services are unchanged. The checks in the README exercise a local production build, synthetic imports and exports and mocked browser flows. They do not exercise hosted storage or paid services. The evaluation runner without predictions checks the fixtures only.
+
+If publication is authorized later, review changes since the deployed commit, confirm free capacity, run private CI and the disposable database checks, then verify the pinned candidate on staging. Repeat the guest and owner checks below before promoting that same application code. Keep the current production commit as the rollback target. No database migration was introduced by the redesign.
+
+## Previous hosted release
+
 [Meritloom](https://meritloom.onrender.com/) runs [verified main revision 53d5a90](https://github.com/BigOTF/meritloom/actions/runs/50784483825). Deployment `dep-dckgcartqb8s73ceo9ag` went live on 2026-12-21 at 10:59:58 UTC with separate Neon Free storage at Alembic revision 0010 and pooled TLS access. Keep manual deployment and the exact HTTPS origin. Never copy the development environment file.
 
 The owner approved the synthetic matching review. Public HTTPS checks passed for home, import, account, chat, editor, health and database readiness. The initial request took 45.73 seconds during rollout. Guest export returned 200 then 402. Registration preserved the guest document through logout and login. PDF and DOCX downloads, Groq extraction and a sourced Tavily explanation passed. Another account received 404 for the document and export. Admin access returned 401 anonymously and 403 for the ordinary account. Both disposable accounts were deleted and their sessions rejected. No tested sensitive patterns appeared in the 100 sampled log lines.

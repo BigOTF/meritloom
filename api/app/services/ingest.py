@@ -15,6 +15,10 @@ def clean(text: str) -> str:
     return value
 
 
+def visible_link(url: str, text: str) -> bool:
+    return url in text or url.removeprefix("https://") in text.split()
+
+
 def pdf_text(page):
     # Map URI annotations to the text on the same baseline, never open a link.
     positions = []
@@ -34,7 +38,7 @@ def pdf_text(page):
             not isinstance(uri, str)
             or not uri.startswith(("https://", "http://"))
             or len(uri) > 500
-            or uri in text
+            or visible_link(uri, text)
             or any(c.isspace() for c in uri)
         ):
             continue
@@ -87,7 +91,7 @@ def parse(kind: str, data: bytes) -> str:
             h.url
             for h in p.hyperlinks
             if h.url.startswith(("http://", "https://"))
-            and h.url not in p.text
+            and not visible_link(h.url, p.text)
             and len(h.url) <= 500
             and not any(c.isspace() for c in h.url)
         ]
