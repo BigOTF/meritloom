@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 27 and revisions 26a through 26ab.
-- In progress — production approval pending.
-- Up next — step 28, independent human review and production readiness.
-- Handoff notes — Synthetic staging is live on Render at commit 37b96c0. Auto-deploy is off. Recheck delayed usage counters before production. See docs/staging.md.
+- Done — steps 0 through 28 and revisions 26a through 26ab.
+- In progress — no active implementation.
+- Up next — step 29, saved jobs and application tracking.
+- Handoff notes — Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -47,6 +47,8 @@ Help people turn a resume or an interview into an approved, reusable career reco
 Each entry includes its acceptance check in addition to the working agreement. Expand only the active entry before coding.
 
 ### MVP — complete application and deployment
+
+Step 28 execution details — Update AGENTS.md, README.md and docs/production.md for domain, costs, retention, monitoring, backups, rollback and measured provider results. No new runtime functions or schema expected. Verify synthetic matching and independent review, outage recovery, guest limits, owner access, sign-in, exports and deletion. From api/ run uv run python -m evaluation.release, uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run alembic upgrade head and uv run alembic current only on the dedicated production endpoint. From web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e. Verify gh run view --exit-status for the candidate and check HTTPS and alerts.
 
 - [x] 0. Initialize Git after approval, add ignore rules, guide and README baseline. Verify repository root, ignored secrets, trackable example files and staged contents.
   - Goal and files — establish main, AGENTS.md, README.md and .gitignore. No functions or data structures.
@@ -163,7 +165,7 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - [x] 27. Deploy a synthetic-data staging demo on Render with Neon and GitHub Actions. Document environment setup, migration procedure and rollback. Verify HTTPS, health, restart persistence, export, restore rehearsal and free-tier resource usage.
   - Prepare render.yaml, docs/staging.md, README, api/.env.example, app/config/settings.py, routes/auth.py and tests/test_staging.py. register(data,request,response,db) restricts the demo to one operator email identifier. No migration credentials at runtime.
   - Check wrong mailbox, empty configuration and deployment isolation. In api/ run uv run ruff check ., uv run ruff format --check ., uv run pytest, uv run pytest --live-neon tests/test_staging.py, uv run python -m app.contract and against staging only uv run alembic upgrade head. In web/ run npm run contract, npm run lint, npm run typecheck, npm run test, npm run build and npm run test:e2e. Verify gh run view --exit-status with the candidate ID and perform docs/staging.md live checks.
-- [ ] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
+- [x] 28. Review operating costs, provider data policies, domain, retention, monitoring and backups before production approval. Deploy approved configuration, verify production smoke tests, alerts and rollback readiness. Finalize README with screenshots, evaluation report and live URL. Keep demo status until production gates pass.
 
 ### Subsequent enhancements
 
@@ -275,6 +277,8 @@ Each entry includes its acceptance check in addition to the working agreement. E
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. From web/ run npm run lint, npm run typecheck and npm run test. For UI run npm run build and npm run test:e2e -- --workers=1. For contracts run uv run python -m app.contract in api/ and npm run contract in web/.
 
 ## Technical decisions
+
+- Use a public beta on the free Render plan with separate production Neon storage. Keep automatic deploys off and enable Groq and Tavily only. Gemini remains evaluation-only because of audience and territory restrictions.
 
 - Deploy a pinned staging commit on the free Render service with a separate free Neon project. Keep the runtime free of migration credentials and AI provider keys. Verify recovery against a disposable point-in-time branch.
 
@@ -459,3 +463,4 @@ Each entry includes its acceptance check in addition to the working agreement. E
 - 2026-12-21 — Step 26aa. Ruff and format, 80 pytest passes with 21 skips, web lint, types, Vitest, static build and 23 Playwright checks passed including save and reload.
 - 2026-12-21 — Step 26ab. Ruff, formatting, pytest (80 passed, 21 skipped), frontend lint, types, three unit checks, build and 24 browser tests passed.
 - 2026-12-21 — Step 27. Candidate 37b96c0 passed CI 50775405245, live Neon signup test, isolated migration, HTTPS journeys, restart, exports and restore comparison. Free plans verified. Delayed usage metrics recorded in docs/staging.md.
+- 2026-12-26 — Step 28 documentation finalized for the December 21 release. Verified CI 50784483825, synthetic evaluation, production migration, live HTTPS, registration, downloads, isolation, erasure and alert settings.

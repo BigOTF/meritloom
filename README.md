@@ -16,7 +16,9 @@ The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI w
 
 Start with Git, uv and Python 3.12. See [the engineering guide](AGENTS.md) for the implementation sequence and verification rules. Keep credentials in ignored local environment files and use synthetic data for tests.
 
-[Try the staging demo](https://meritloom-staging.onrender.com/) with fictional data only. The guest trial supports local tailoring and one download per guest session. Registration is restricted. The free service can take time to wake up.
+[Open Meritloom](https://meritloom.onrender.com/) · [Import a resume](https://meritloom.onrender.com/import/) · [Sign in](https://meritloom.onrender.com/account/)
+
+The public beta includes one download per guest session. Create an account in the same session to keep your work. Optional AI features use Groq and glossary lookup uses Tavily. The free host can take time to wake up. Use fictional data only on the separate [staging demo](https://meritloom-staging.onrender.com/).
 
 ## API
 
@@ -176,18 +178,20 @@ Counts include retained accounts and their successful PDF or Word imports, tailo
 
 Run `uv run python -m evaluation.release` in api/ with both provider keys. Each provider gets up to four attempts on fixed synthetic data. The command fails below 90% precision or recall for facts, job requirements or evidence links, on unavailable output, or on any unsupported acceptance or injection failure.
 
-| Provider and model | extract.v1 ms / tokens | jobs.v1 ms / tokens | Facts | Requirements | Evidence links |
+Release check on 2026-12-21 for the [public beta candidate](docs/production.md).
+
+| Provider and model | extract.v1 ms / tokens | jobs.v2 ms / tokens | Facts | Requirements | Evidence links |
 | --- | --- | --- | --- | --- | --- |
-| Groq openai/gpt-oss-20b | 1297 / 581 | 905 / 680 | 6/6 | 4/4 | 3/3 |
-| Gemini 3.1 Flash Lite | 1079 / 404 | 1110 / 393 | 6/6 | 4/4 | 3/3 |
+| Groq openai/gpt-oss-20b | 1077 / 579 | 968 / 702 | 6/6 | 4/4 | 3/3 |
+| Gemini 3.1 Flash Lite | 1266 / 405 | 17780 / 417 | 6/6 | 4/4 | 3/3 |
 
 Both first runs had 100% precision and recall on these sets with zero unsupported outputs. JS matched JavaScript, Postgres matched PostgreSQL, Python matched directly and Rust remained a gap. The input filters removed the COBOL instruction from both documents before inference. Neither pipeline accepted it. This tests the whole filter path and cannot establish model resistance to novel attacks. Matching runs locally. The separate tailoring suite rejects forged dates, titles, responsibilities, quantities and citations.
 
-One held-out synthetic profile and one posting give single observations. Repeated runs are regression checks. Independent human review remains pending before production.
+One held-out synthetic profile and one posting give single observations. Repeated runs are regression checks. The project owner reviewed and approved the three matches, the missing Rust skill and the rejection of the injected COBOL instruction on 2026-12-21.
 
 ## Privacy and recovery checks
 
-The [staging runbook](docs/staging.md) records the verified Render deployment and Neon recovery rehearsal. Independent review and production approval remain pending.
+The [staging runbook](docs/staging.md) records the Neon recovery rehearsal. The [public beta runbook](docs/production.md) covers launch checks, data handling and rollback.
 
 Run `uv run pytest --live-neon tests/test_journeys.py` from api/ against the isolated Neon test branch. Both cases simulate loss and recovery of the database connection, then register, approve synthetic facts, tailor, download both formats and delete the account. The paste path uses a simulated extractor. The interview runs locally. Checks cover captured application logs, discarded sessions and cascading deletion of versions, usage and contact records. Shared IP throttling remains in force after deletion.
 
