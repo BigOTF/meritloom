@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 28 and revisions 26a through 26ab and 28a.
+- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28b.
 - In progress — no active implementation.
-- Up next — 28b, visual template collection.
-- Handoff notes — 28a remains local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
+- Up next — 28c, interactive editor.
+- Handoff notes — 28a and 28b remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -281,7 +281,9 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 ### Meritloom redesign sequence before step 29
 
 - [x] 28a. Improve document typography and reading order. Update api/app/services/exports.py, tests/test_exports.py, web/components/ResumeEditor.tsx and app/editor/editor.css. blocks(body) returns semantic rows, make_pdf and make_docx share type rules. Test long titles, wrapped contacts, Unicode, section breaks and selectable A4 text. Render a synthetic sample. In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest. In web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e -- --workers=1.
-- [ ] 28b. Visual templates. Verify previews and exports for each design.
+- [x] 28b. Visual templates. Verify previews and exports for each design.
+  - Move fictional sample PNGs to web/public and update README. Extend MotionChoice({options}) with optional preview path and caption in web/components/{MotionChoice,ResumeEditor}.tsx, style in web/app/editor/editor.css and check both images, keyboard dismissal and selection in web/e2e/editor.spec.ts. Preserve history controls and fit narrow screens.
+  - In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. In web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e -- --workers=1 --config=playwright.local.config.ts using the temporary alternate port.
 - [ ] 28c. Interactive editor. Verify section navigation, zoom and mobile use.
 - [ ] 28d. Evidence-based wording. Verify suggested claims against approved facts.
 - [ ] 28e. Upload and generation. Verify progress and recovery.
@@ -290,6 +292,8 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [ ] 28h. Landing page. Verify responsive sample interaction.
 - [ ] 28i. Export polish. Verify page breaks and independent extraction.
 - [ ] 28j. Release checks and deployment after permission. Verify staging and production.
+
+- Use static fictional PDF thumbnails for template comparison without uploading user data.
 
 - Share semantic rows across PDF and Word with browser typography approximating the printed document. Keep the heading chain with the first bullet where possible.
 
@@ -480,3 +484,4 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - 2026-12-21 — Step 27. Candidate 37b96c0 passed CI 50775405245, live Neon signup test, isolated migration, HTTPS journeys, restart, exports and restore comparison. Free plans verified. Delayed usage metrics recorded in docs/staging.md.
 - 2026-12-26 — Step 28 documentation finalized for the December 21 release. Verified CI 50784483825, synthetic evaluation, production migration, live HTTPS, registration, downloads, isolation, erasure and alert settings.
 - 2026-12-26 — Step 28a. Checked two fictional A4 PDF samples visually. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and 24 browser tests passed. Used an alternate local port because 4100 was occupied.
+- 2026-12-26 — Step 28b. Verified both previews and keyboard selection. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and all 24 browser tests passed. Removed temporary port override.

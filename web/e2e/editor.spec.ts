@@ -46,10 +46,15 @@ test("edit, compare and recover a conflicting save", async ({ page }) => {
   await expect(page.getByText("Create account")).toBeVisible();
   const template = page.getByRole("button", { name: /Resume template/ });
   await template.click();
+  await expect(page.locator(".sampleSheet")).toHaveCount(2);
+  for (const style of ["classic", "modern"]) {
+    const response = await page.request.get(`/sample-${style}.png`);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  }
   await page.keyboard.press("Escape");
   await expect(template).toBeFocused();
   await template.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: /^Skills/ }).click();
   await expect(page.locator(".document")).toHaveClass(/modern/);

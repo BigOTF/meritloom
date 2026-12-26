@@ -10,7 +10,7 @@ export default function MotionChoice({
   onChange,
 }: {
   label: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; preview?: string; caption?: string }[];
   value: string;
   disabled?: boolean;
   onChange: (value: string) => void;
@@ -38,7 +38,7 @@ export default function MotionChoice({
   }
   return (
     <div
-      className="motionChoice"
+      className={selected?.preview ? "motionChoice templateGallery" : "motionChoice"}
       ref={root}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
@@ -50,7 +50,9 @@ export default function MotionChoice({
           close();
           return;
         }
-        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+        const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+        if (selected?.preview) keys.push("ArrowLeft", "ArrowRight");
+        if (!keys.includes(e.key)) return;
         e.preventDefault();
         if (!visible) {
           toggle(true);
@@ -66,7 +68,7 @@ export default function MotionChoice({
             ? 0
             : e.key === "End"
               ? n - 1
-              : (i + (e.key === "ArrowDown" ? 1 : -1) + n) % n
+              : (i + (["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : -1) + n) % n
         ]?.focus();
       }}
     >
@@ -80,7 +82,7 @@ export default function MotionChoice({
         disabled={disabled}
         onClick={() => toggle(!open)}
       >
-        <span>{selected?.label ?? label}</span>
+        <span>{selected?.preview && "Template · "}{selected?.label ?? label}</span>
         <ChevronDown size={16} />
       </button>
       {visible && (
@@ -104,7 +106,11 @@ export default function MotionChoice({
                 if (value !== o.value) onChange(o.value);
               }}
             >
+              {o.preview && (
+                <span aria-hidden="true" className="sampleSheet" style={{ backgroundImage: `url(${o.preview})` }} />
+              )}
               {o.label}
+              {o.caption && <small>{o.caption}</small>}
               {value === o.value && <Check size={16} />}
             </button>
           ))}

@@ -4,7 +4,7 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 ## Resume samples
 
-Compare [Classic](docs/sample-classic.png) and [Modern](docs/sample-modern.png) using the same fictional candidate. These images show the exported A4 PDFs. The editor approximates the layout, and Word may paginate differently depending on available fonts.
+Compare [Classic](web/public/sample-classic.png) and [Modern](web/public/sample-modern.png) using the same fictional candidate. The template picker shows these exported A4 samples. The editor approximates the layout, and Word may paginate differently depending on available fonts.
 
 ![Meritloom landing page](docs/desktop.png)
 

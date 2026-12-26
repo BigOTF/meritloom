@@ -176,8 +176,8 @@ export default function ResumeEditor({
               })
             }
             options={[
-              { value: "classic", label: "Classic" },
-              { value: "modern", label: "Modern" },
+              { value: "classic", label: "Classic", preview: "/sample-classic.png", caption: "Traditional serif" },
+              { value: "modern", label: "Modern", preview: "/sample-modern.png", caption: "Clean sans serif" },
             ]}
           />
         )}
