@@ -98,9 +98,11 @@ export default function CareerChat({
     result?.body.content.facts.filter((f) =>
       ["employment", "project", "achievement"].includes(f.section),
     ) ?? [];
-  const gap = result?.alignment?.missing.find(
-    (term) => !skipped.includes(term),
-  );
+  const [topic, setTopic] = useState("");
+  const pending =
+    result?.alignment?.missing.filter((term) => !skipped.includes(term)) ?? [];
+  const gap = pending.includes(topic) ? topic : pending[0];
+  const excerpt = gap ? postingExcerpt(message, gap) : "";
   const [exampleMode, askExample] = useState(false);
   const skillGap = !!gap && !result?.alignment.groups.Domain?.includes(gap);
   const [addSummary, include] = useState(false);
@@ -381,6 +383,7 @@ export default function CareerChat({
     }
   }
   function clear() {
+    setTopic("");
     record([]);
     resetAnswer();
     skip([]);
@@ -506,6 +509,37 @@ export default function CareerChat({
                   {notice}
                 </p>
               )}
+              {pending.length > 1 && (
+                <div
+                  className="topicPicker"
+                  role="group"
+                  aria-label="Choose a question"
+                >
+                  <span>Start with a skill you know</span>
+                  {pending.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      aria-pressed={gap === term}
+                      disabled={saving || drafting || !!answer.trim()}
+                      onClick={() => {
+                        if (term === gap) return;
+                        resetAnswer();
+                        setTopic(term);
+                        setNotice("");
+                        fail("");
+                      }}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                  {answer.trim() && (
+                    <small>
+                      Confirm, clear or skip your answer before switching.
+                    </small>
+                  )}
+                </div>
+              )}
               {gap && (skillGap || entries.length > 0) ? (
                 <motion.section
                   key={gap}
@@ -536,6 +570,12 @@ export default function CareerChat({
                           ? "If you’ve used it, add it directly to Skills on this copy. You can also include an example."
                           : "What did you do, and what changed as a result?"}
                       </p>
+                      {excerpt && (
+                        <blockquote className="postingQuote">
+                          <strong>From the job posting</strong>
+                          {excerpt}
+                        </blockquote>
+                      )}
                       <Definition term={gap} />
                     </div>
                   </div>
@@ -966,4 +1006,28 @@ function Rescore({ report: r }: { report: S["Alignment"] }) {
       )}
     </>
   );
+}
+
+function postingExcerpt(message: string, term: string) {
+  const lower = message.toLowerCase();
+  const needle = term.toLowerCase();
+  if (!needle) return "";
+  for (
+    let i = lower.indexOf(needle);
+    i >= 0;
+    i = lower.indexOf(needle, i + 1)
+  ) {
+    const end = i + needle.length;
+    if (/[\p{L}\p{N}+#]/u.test((lower[i - 1] ?? "") + (lower[end] ?? "")))
+      continue;
+    const from = Math.max(i - 90, message.lastIndexOf("\n", i) + 1);
+    const lineEnd = message.indexOf("\n", end);
+    const to = Math.min(end + 100, lineEnd < 0 ? message.length : lineEnd);
+    return (
+      (from === i - 90 ? "…" : "") +
+      message.slice(from, to).trim() +
+      (to === end + 100 ? "…" : "")
+    );
+  }
+  return "";
 }

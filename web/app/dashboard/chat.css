@@ -965,3 +965,19 @@ details[open] .coverageLink svg {
     gap: 1px;
   }
 }
+.conversation .topicPicker {
+  display:flex; flex-wrap:wrap; align-items:center;
+  margin:18px 0; gap:8px; font-size:14px;
+}
+.conversation .topicPicker span { font-weight:700; margin-right:6px; }
+.conversation .topicPicker button {
+  background:white; border:1px solid #b7d8cd; border-radius:24px;
+  padding:8px 14px; color:#13584b; overflow-wrap:anywhere;
+}
+.conversation .topicPicker button[aria-pressed=true] { background:#095f50; color:white; }
+.conversation .topicPicker small { flex-basis:100%; }
+.conversation .postingQuote {
+  border-left:3px solid #569784; padding:3px 12px;
+  margin:14px 0; font-size:14px; color:#294e46; overflow-wrap:anywhere;
+}
+.postingQuote strong { display:block; font-size:12px; margin-bottom:4px; }

@@ -152,6 +152,13 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await expect(page.getByText("Same as original")).toBeVisible();
   await expect(page.locator(".coverageSegments i")).toHaveCount(3);
   await expect(page.getByText("Have you used SQL?")).toBeVisible();
+  const topics = page.getByRole("group", { name: "Choose a question" });
+  await topics.getByText("Rust").click();
+  await expect(page.getByText("Have you used Rust?")).toBeVisible();
+  await expect(page.locator(".postingQuote")).toContainText(
+    "Required skills: React, SQL, Rust",
+  );
+  await topics.getByText("SQL").click();
   await expect(page.getByText("Download PDF")).toHaveCount(0);
   await page.route("**/api/documents/explain", (r) => {
     expect(r.request().postDataJSON()).toEqual({ term: "SQL" });
@@ -194,6 +201,7 @@ test("resolve evidence before download and keep skipped gaps visible", async ({
   await expect(page.getByLabel("Your resume line")).toHaveValue(/Used SQL/);
   await expect(page.getByText("Confirm & rescore")).toBeDisabled();
   await page.getByLabel("Your resume line").fill(example);
+  await expect(topics.getByText("Rust")).toBeDisabled();
   await page.getByText("Confirm & rescore").click();
   await expect(page.getByText("Have you used Rust?")).toBeVisible();
   await expect(page.getByRole("log")).toContainText(example);
