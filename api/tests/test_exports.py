@@ -46,6 +46,38 @@ def test_round_trip(template, count):
         assert f"Projet {count - 1}" in value
 
 
+@pytest.mark.parametrize("template", ["classic", "modern"])
+def test_only_explicit_links_are_active(template):
+    from docx import Document
+
+    url = "https://example.org/demo?a=1&b=2"
+    project = Fact(
+        id=uuid4(),
+        section="project",
+        title="Timer",
+        url=url,
+        details="See https://other.example.org for background.",
+    )
+    body = Body(
+        content=Content(
+            contact=Contact(
+                name="Sample", github="github.com/demo", website="example.org"
+            ),
+            facts=[project],
+        ),
+        template=template,
+        rejected=[],
+    )
+    expected = {url, "https://github.com/demo", "https://example.org"}
+    pdf = PdfReader(BytesIO(render(body, "pdf")))
+    assert {a.get_object()["/A"]["/URI"] for a in pdf.pages[0]["/Annots"]} == expected
+    assert url in pdf.pages[0].extract_text()
+    doc = Document(BytesIO(render(body, "docx")))
+    assert {r.target_ref for r in doc.part.rels.values() if r.is_external} == expected
+    assert any(p.text == url for p in doc.paragraphs)
+    assert all(p.paragraph_format.widow_control for p in doc.paragraphs)
+
+
 def test_current_role():
     from pydantic import ValidationError
 

@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28h.
+- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28i.
 - In progress — no active implementation.
-- Up next — 28i, export polish.
-- Handoff notes — 28a through 28h remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
+- Up next — 28j, local release checks.
+- Handoff notes — 28a through 28i remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -302,7 +302,9 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [x] 28h. Landing page. Verify responsive sample interaction.
   - Rebuild the single hero around an interactive document preview in web/components/Landing.tsx and web/app/hero.css. Landing() keeps local classic or modern state and opens a larger sample dialog. Check switching, keyboard dismissal, touch and six screen sizes in web/e2e/home.spec.ts. Inspect captured renders.
   - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. From web/ run npm run lint, npm run typecheck and npm test. Also run npm run build and npm run test:e2e -- --workers=1 --config=playwright.local.config.ts using temporary port 4198.
-- [ ] 28i. Export polish. Verify page breaks and independent extraction.
+- [x] 28i. Export polish. Verify page breaks and independent extraction.
+  - Update api/app/services/exports.py and api/tests/test_exports.py. link_parts(kind: str, value: str, urls: set[str]) yields text and optional web target for explicit fields only. Verify PDF annotations and DOCX relationships, escaped query strings, page flow and extracted text for both templates. Keep unrelated text inert. Document in README.md.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. From web/ run npm run lint, npm run typecheck and npm test.
 - [ ] 28j. Release checks and deployment after permission. Verify staging and production.
 
 - Rank relevant outcomes and ground optional summaries in the best matching role. Use exact approved lines and bounded wording rules.
@@ -310,6 +312,7 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - Let applicants choose a gap and see it in the original posting. Keep excerpts local and out of approved evidence.
 - Preview portfolio links and a manual project before approving an import. Never fetch supplied links.
 - Show interactive resume samples in a responsive single hero. Keep small screens focused with a template dialog.
+- Embed verified web links in PDF and Word and improve page breaks. Regenerated both web/public/sample PNG previews from the one-page fictional exports.
 - Keep zoom and section selection local to the full editor so they never create document versions or change exports.
 
 - Use static fictional PDF thumbnails for template comparison without uploading user data.
@@ -510,3 +513,4 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - 2026-12-26 — 28f. Let applicants choose a gap and see it in the original posting. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.
 - 2026-12-26 — 28g. Preview portfolio links and a manual project before approving an import. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.
 - 2026-12-26 — 28h. Show interactive resume samples in a responsive single hero. Both linters, formatting, pytest, typecheck and unit tests passed. Production build and browser suite passed.
+- 2026-12-26 — 28i. Embed verified web links in PDF and Word and improve page breaks. Both linters, formatting, pytest, typecheck and unit tests passed.

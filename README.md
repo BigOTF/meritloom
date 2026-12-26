@@ -4,6 +4,8 @@ A career assistant for building truthful, job-specific resumes from a reusable, 
 
 ## Resume samples
 
+PDF and Word exports preserve the visible text of professional and project links. Web links without a scheme use HTTPS. Exporting never requests those pages.
+
 Open **Add links or a project** before uploading or pasting a resume to include a portfolio, GitHub, LinkedIn or a project missing from the file. Typed links take priority in the preview. Meritloom does not fetch these pages. Review the draft before saving.
 
 In the full editor, choose a section to bring it into view or use its pencil in the live preview to open the matching fields. On phones, switch between Edit and Preview. Zoom from 75% to 150% and use the percentage button to fit the page again. Zoom affects only the preview.
