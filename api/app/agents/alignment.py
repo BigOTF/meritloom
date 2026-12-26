@@ -133,9 +133,19 @@ def summary(f: Fact) -> bool:
 
 
 def direct(text: str) -> str:
-    text = re.sub(r"\bspearheaded\b", "Led", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bspearheaded\b", "led", text, flags=re.IGNORECASE)
+    text = re.sub(r"^led\b", "Led", text)
+    text = re.sub(
+        r"^(?:I was |Was )?responsible for (building|designing|testing|managing|"
+        r"implementing|maintaining|developing|automating|supporting)\b",
+        lambda m: "Responsible for " + m[1],
+        text,
+        flags=re.IGNORECASE,
+    )
     return re.sub(
-        r"^I (built|designed|implemented|led|managed|created|developed|tested|improved|automated)\b",
+        r"^I (built|designed|implemented|led|managed|created|developed|tested|"
+        r"improved|automated|reduced|supported|maintained|delivered|optimized|"
+        r"collaborated|contributed|assisted|increased|wrote|deployed)\b",
         lambda m: m[1].capitalize(),
         text,
         flags=re.IGNORECASE,
@@ -162,10 +172,19 @@ def bullets(f: Fact, terms: list[str], diverse: bool) -> str:
     available = set(terms)
     limit = 6 if f.section == "employment" else 2
     scored = [
-        (line, {term for term in terms if contains(line, term)}) for line in lines
+        (line, {term for term in terms if contains(line, term)})
+        for line in dict.fromkeys(lines)
     ]
     while scored and len(ranked) < limit:
-        best = max(range(len(scored)), key=lambda i: len(scored[i][1] & available))
+        best = max(
+            range(len(scored)),
+            key=lambda i: (
+                len(scored[i][1] & available),
+                bool(
+                    re.search(r"\d+(?:\.\d+)?(?:%|x\b| ms\b| hours?\b)", scored[i][0])
+                ),
+            ),
+        )
         line, hits = scored.pop(best)
         ranked.append(line)
         if diverse:
@@ -239,9 +258,12 @@ def optimize(
             and not any(summary(f) for f in trial.facts)
             and len(trial.facts) < 150
         ):
-            role = next(
+            role = max(
                 (f for f in trial.facts if f.section == "employment" and f.details),
-                None,
+                key=lambda f: sum(
+                    contains(f.title + " " + f.details, t) for t in terms
+                ),
+                default=None,
             )
             if role:
                 excerpt = role.details.splitlines()[0]

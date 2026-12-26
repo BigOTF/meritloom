@@ -4,10 +4,10 @@ This is the single source of truth for project scope, working agreements, decisi
 
 ## Status
 
-- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28c.
+- Done — steps 0 through 28 and revisions 26a through 26ab and 28a through 28d.
 - In progress — no active implementation.
-- Up next — 28d, evidence-based wording.
-- Handoff notes — 28a through 28c remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
+- Up next — 28e, upload and generation.
+- Handoff notes — 28a through 28d remain local. Public beta https://meritloom.onrender.com runs 53d5a90 from main. Synthetic staging runs 37b96c0. Both are manually deployed. Monitor shared free limits. See docs/production.md.
 
 ## Scope
 
@@ -287,7 +287,9 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [x] 28c. Interactive editor. Verify section navigation, zoom and mobile use.
   - Update web/components/ResumeEditor.tsx, web/app/editor/editor.css, web/e2e/editor.spec.ts and README.md. choose(key: Section | "contact" | null) synchronizes the panel and preview. Local numeric zoom from 75 to 150 percent stays outside saved content. Keep the compact chat and original read-only. Test direct jumps, keyboard reset, narrow viewport overflow and existing undo/save behavior.
   - In api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. In web/ run npm run lint, npm run typecheck, npm test, npm run build and npm run test:e2e -- --workers=1 --config=playwright.local.config.ts with temporary port 4198 while 4100 is occupied.
-- [ ] 28d. Evidence-based wording. Verify suggested claims against approved facts.
+- [x] 28d. Evidence-based wording. Verify suggested claims against approved facts.
+  - Improve direct(text: str) and bullets(f: Fact, terms: list[str], diverse: bool) in api/app/agents/alignment.py. Test approved action phrases, negation, duplicate bullets, measurable outcomes and job relevance in api/tests/test_alignment.py. Preserve source facts and stable order on ties.
+  - From api/ run uv run ruff check ., uv run ruff format --check . and uv run pytest -q. From web/ run npm run lint, npm run typecheck and npm test.
 - [ ] 28e. Upload and generation. Verify progress and recovery.
 - [ ] 28f. Contextual chat. Verify accepted edits and isolation.
 - [ ] 28g. Portfolio intake. Verify untrusted source handling and approval.
@@ -295,6 +297,7 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - [ ] 28i. Export polish. Verify page breaks and independent extraction.
 - [ ] 28j. Release checks and deployment after permission. Verify staging and production.
 
+- Rank relevant outcomes and ground optional summaries in the best matching role. Use exact approved lines and bounded wording rules.
 - Keep zoom and section selection local to the full editor so they never create document versions or change exports.
 
 - Use static fictional PDF thumbnails for template comparison without uploading user data.
@@ -490,3 +493,4 @@ Step 28 execution details — Update AGENTS.md, README.md and docs/production.md
 - 2026-12-26 — Step 28a. Checked two fictional A4 PDF samples visually. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and 24 browser tests passed. Used an alternate local port because 4100 was occupied.
 - 2026-12-26 — Step 28b. Verified both previews and keyboard selection. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and all 24 browser tests passed. Removed temporary port override.
 - 2026-12-26 — Step 28c. Checked mobile zoom, keyboard fit and preview navigation. Ruff, formatting, pytest (81 passed, 21 skipped), lint, types, 3 unit tests, build and 24 browser tests passed on temporary port 4198.
+- 2026-12-26 — 28d. Rank relevant outcomes and ground optional summaries in the best matching role. Both linters, formatting, pytest, typecheck and unit tests passed.

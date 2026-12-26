@@ -12,6 +12,28 @@ def generate(posting, facts, summary=False):
     return optimize(job, content, content, summary)
 
 
+def test_outcomes_and_summary_keep_their_role():
+    first = Fact(
+        id=uuid4(), section="employment", title="Writer", details="Wrote FAQs."
+    )
+    role = Fact(
+        id=uuid4(),
+        section="employment",
+        title="Developer",
+        details="I tested Python tools.\nI reduced Python runtime by 15%.\n"
+        "I tested Python tools.\nI did not lead the team.",
+    )
+    result, _ = generate("Python required.", [first, role], True)
+    assert result.facts[0].details == "Developer.\nReduced Python runtime by 15%."
+    assert result.facts[0].evidence == str(role.id)
+    assert result.facts[2].details.splitlines() == [
+        "Reduced Python runtime by 15%.",
+        "Tested Python tools.",
+        "I did not lead the team.",
+    ]
+    assert role.details.startswith("I tested")
+
+
 def test_alignment():
     facts = [
         Fact(id=uuid4(), section="skill", title="JS"),
