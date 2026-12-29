@@ -1,10 +1,24 @@
 # Meritloom
 
-A career assistant for building truthful, job-specific resumes from a reusable, user-approved record of experience.
+**[Open Meritloom](https://meritloom-umber.vercel.app/)** | [Import a resume](https://meritloom-umber.vercel.app/import/) | [Architecture](#architecture) | [CI runs](https://github.com/BigOTF/meritloom/actions/workflows/ci.yml)
 
-## Local redesign
+Meritloom helps you tailor a resume to a job while keeping track of where each claim came from. Build a career profile once, then create a separate version for each application.
 
-The screenshots and features below describe the local redesign. The public beta still runs the earlier release documented in [production notes](docs/production.md).
+## Try the workflow
+
+1. Paste a fictional resume or start from scratch. Review the extracted roles, projects and skills.
+2. Approve the facts you want to reuse and add a job description.
+3. Compare the suggested changes with your original experience, edit the draft and export a PDF or Word document.
+
+## How the suggestions work
+
+The [tailoring workflow](api/app/agents/tailoring.py) links suggested edits to approved facts and checks the supporting evidence. You can change a draft without overwriting the profile used for other applications.
+
+Vercel serves the [Next.js frontend](https://github.com/BigOTF/meritloom/tree/vercel-web/web). The FastAPI service runs on Render and stores career records in Neon PostgreSQL. The first API request can take longer after inactivity.
+
+## Editor and templates
+
+See the [production notes](docs/production.md) for release details.
 
 PDF and Word exports preserve the visible text of professional and project links. Web links without a scheme use HTTPS. Exporting never requests those pages.
 
@@ -32,7 +46,7 @@ The Next.js workspace talks to a FastAPI service backed by Neon PostgreSQL. AI w
 
 Start with Git, uv and Python 3.12. See [the engineering guide](AGENTS.md) for the implementation sequence and verification rules. Keep credentials in ignored local environment files and use synthetic data for tests.
 
-[Open Meritloom](https://meritloom.onrender.com/) · [Import a resume](https://meritloom.onrender.com/import/) · [Sign in](https://meritloom.onrender.com/account/)
+[Open Meritloom](https://meritloom-umber.vercel.app/) · [Import a resume](https://meritloom-umber.vercel.app/import/) · [Sign in](https://meritloom-umber.vercel.app/account/)
 
 The public beta includes one download per guest session. Create an account in the same session to keep your work. Optional AI features use Groq and glossary lookup uses Tavily. The free host can take time to wake up. Use fictional data only on the separate [staging demo](https://meritloom-staging.onrender.com/).
 
