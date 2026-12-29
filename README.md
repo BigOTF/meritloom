@@ -2,12 +2,12 @@
 
 **[Open Meritloom](https://meritloom-umber.vercel.app/)** | [Import a resume](https://meritloom-umber.vercel.app/import/) | [Architecture](#architecture) | [CI runs](https://github.com/BigOTF/meritloom/actions/workflows/ci.yml)
 
-Meritloom helps you tailor a resume to a job while keeping track of where each claim came from. Build a career profile once, then create a separate version for each application.
+Meritloom helps you tailor a résumé to each job using experience you’ve verified. Build a career profile once, review suggested edits against the original facts and save a separate draft for each application.
 
 ## Try the workflow
 
-1. Paste a fictional resume or start from scratch. Review the extracted roles, projects and skills.
-2. Approve the facts you want to reuse and add a job description.
+1. Paste a fictional résumé or start from scratch. Review the extracted roles, projects and skills.
+2. Confirm the experience you want to include and add a job description.
 3. Compare the suggested changes with your original experience, edit the draft and export a PDF or Word document.
 
 ## How the suggestions work
